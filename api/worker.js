@@ -1,6 +1,6 @@
 // TTS API on Cloudflare (worker 'tts-api'): guards with a password,
 // talks to Notion with the app's own key, and gets live routes from Google.
-// Secrets (set in Cloudflare, never in this file): APP_PASSWORD, NOTION_KEY, GMAPS_KEY
+// Secrets (set in Cloudflare, never in this file): APP_PASSWORD, NOTION_KEY, GMAPS_KEY, GAPPS_URL, GAPPS_SECRET
 const NV = '2025-09-03';
 const nodash = id => String(id || '').replace(/-/g, '');
 const nid = u => { const m = String(u || '').replace(/-/g, '').match(/([0-9a-f]{32})(?!.*[0-9a-f]{32})/i); return m ? m[1] : null; };
@@ -27,6 +27,16 @@ async function handle(req, env) {
   return new Response('TTS API ok', { status: 200 });
 }
 
+// ---------------- Gmail + Calendar (Google Apps Script in google/Code.gs) ----------------
+async function gapps(env, tool, input) {
+  if (!env.GAPPS_URL || !env.GAPPS_SECRET) throw new Error('Gmail/Calendar not set up yet: add GAPPS_URL and GAPPS_SECRET in Cloudflare');
+  const r = await fetch(env.GAPPS_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: env.GAPPS_SECRET, tool, input }), redirect: 'follow' });
+  const j = await r.json().catch(() => null);
+  if (!j) throw new Error('Google script did not answer (HTTP ' + r.status + '). Check it is deployed with access: Anyone');
+  if (j.error) throw new Error('Google: ' + j.error.message);
+  return j.result;
+}
+
 // ---------------- Notion ----------------
 async function N(env, path, method = 'GET', body) {
   if (!env.NOTION_KEY) throw new Error('NOTION_KEY not set in Cloudflare');
@@ -41,7 +51,8 @@ async function N(env, path, method = 'GET', body) {
 
 async function mcp(b, env) {
   const { server, tool, input = {} } = b;
-  if (server !== 'Notion') return fail(server + ' runs through Claude for now. Use the Claude app or ask Claude.');
+  if (server === 'Gmail' || server === 'Google Calendar') return json({ result: await gapps(env, tool, input) });
+  if (server !== 'Notion') return fail(server + ' is not connected to the TTS app.');
   if (tool === 'notion-query-data-sources') return json({ result: await qds(env, input) });
   if (tool === 'notion-fetch') return json({ result: await fetchPage(env, input.id) });
   if (tool === 'notion-update-page') return json({ result: await updatePage(env, input) });
