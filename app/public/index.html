@@ -870,15 +870,16 @@ const mkVals=()=>{const nc=v=>v==='NC'||!v?{t:'Not checked',c:'var(--color-neutr
   prices:MK_P.map(x=>({...x,price:'£'+x.p.toFixed(2),st:'Verified',dated:dLong(MK_CHK)})),
   rules:'No universal trade discount is assumed. Enter Travis Perkins and Selco prices only after the account or branch price is confirmed. Lowest price only counts once stock, collection and delivery are checked.'};};
 const WA_RE=/^\[(\d{1,2}):(\d{2}),\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\]\s*([^:]{1,60}?):\s?(.*)$/,WA_RE2=/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})\s*[-–]\s*([^:]{1,140}?):\s?(.*)$/;
-const WA_RE3=/^\[(\d{1,2})\/(\d{1,2})\/(\d{2,4}),\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?\]\s*([^:]{1,140}?):\s?(.*)$/i;
+const WA_RE3=/^\[(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?,\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?\]\s*([^:]{1,140}?):\s?(.*)$/i;
+const waY=(d,mo)=>{const n=new Date(),y=n.getFullYear();return String(new Date(y,mo-1,d)>new Date(y,n.getMonth(),n.getDate()+1)?y-1:y);};
 const waH=(h,ap)=>{h=Number(h);if(ap){const p=/^p/i.test(ap);if(p&&h<12)h+=12;if(!p&&h===12)h=0;}return String(h).padStart(2,'0');};
 const waMedia=t=>(t=t.replace(/[\u200e\u200f\ufeff]/g,''),/^<?\s*(media omitted|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|attached:[^>]*)\s*>?$/i.test(t.trim())?(/audio/i.test(t)?'🎤 Voice note':/document|pdf/i.test(t)?'📄 Document':/video/i.test(t)?'🎥 Video':'📷 Photo'):t);
 const waMe=n=>/sher|trust tiger|^you$/i.test(String(n).trim());
 const waParse=t=>{const out=[];String(t||'').replace(/\r/g,'').split('\n').forEach(l=>{l=l.replace(/^[\u200e\u200f\u202a-\u202e\ufeff]+/,'').replace(/[\u202f\u00a0]/g,' ');let m=l.match(WA_RE),o=null;if(m){const y=m[5].length===2?'20'+m[5]:m[5];o={ts:`${y}-${m[4].padStart(2,'0')}-${m[3].padStart(2,'0')}T${m[1].padStart(2,'0')}:${m[2]}`,who:m[6].trim(),txt:m[7]};}else if((m=l.match(WA_RE2))){const y=m[3].length===2?'20'+m[3]:m[3];o={ts:`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${m[4].padStart(2,'0')}:${m[5]}`,who:m[6].trim(),txt:m[7]};}
-  if(!o&&(m=l.match(WA_RE3))){const y=m[3].length===2?'20'+m[3]:m[3];o={ts:`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${waH(m[4],m[6])}:${m[5]}`,who:m[7].trim(),txt:m[8]};}
+  if(!o&&(m=l.match(WA_RE3))){const y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):waY(m[1],m[2]);o={ts:`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${waH(m[4],m[6])}:${m[5]}`,who:m[7].trim(),txt:m[8]};}
   if(o){o.txt=waMedia(o.txt);o.me=waMe(o.who);out.push(o);}else if(out.length&&!/^#TTS-WA/.test(l))out[out.length-1].txt+='\n'+l;});
   out.forEach(o=>o.txt=o.txt.replace(/\s+$/,''));return out;};
-const waMerge=(a,b)=>{const k=o=>o.ts+'|'+o.me+'|'+o.txt.replace(/\s+/g,' ').trim().slice(0,80);const seen=new Set(),r=[];[...(a||[]),...(b||[])].forEach(o=>{const x=k(o);if(!seen.has(x)){seen.add(x);r.push(o);}});return r.sort((x,y)=>x.ts<y.ts?-1:x.ts>y.ts?1:0);};
+const waMerge=(a,b)=>{const k=o=>o.ts+'|'+o.me+'|'+o.txt.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim().slice(0,80);const seen=new Set(),r=[];[...(a||[]),...(b||[])].forEach(o=>{const x=k(o);if(!seen.has(x)){seen.add(x);r.push(o);}});return r.sort((x,y)=>x.ts<y.ts?-1:x.ts>y.ts?1:0);};
 const waLine=o=>{const [d,t]=o.ts.split('T'),[y,mo,da]=d.split('-');return `[${t}, ${da}/${mo}/${y}] ${o.who}: ${o.txt}`;};
 const waBody=(msgs,stamp)=>'#TTS-WA synced '+stamp+'\n'+msgs.map(waLine).join('\n');
 const drFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n#TTS-DRAFT[^\n]*\n([\s\S]*?)\n```/);return m?m[1].trim():'';};
