@@ -46,6 +46,7 @@ async function mcp(b, env) {
   if (tool === 'notion-fetch') return json({ result: await fetchPage(env, input.id) });
   if (tool === 'notion-update-page') return json({ result: await updatePage(env, input) });
   if (tool === 'notion-create-pages') return json({ result: await createPages(env, input) });
+  if (tool === 'notion-delete-pages') return json({ result: await trashQuotes(env, input) });
   return fail('Unknown tool ' + tool);
 }
 
@@ -257,6 +258,20 @@ async function createPages(env, inp) {
     out.push({ id: p.id, url: 'https://www.notion.so/' + nodash(p.id) });
   }
   return { pages: out };
+}
+
+// Delete = move to Notion trash. Only TTS QUOTES rows can be trashed from the app.
+const QUOTES_DS = '3a34ba6b-d4a7-80f7-938d-000be0b6098e';
+async function trashQuotes(env, inp) {
+  const out = [];
+  for (const id of (inp.page_ids || []).slice(0, 20)) {
+    const pid = nid(id); if (!pid) continue;
+    const p = await N(env, 'pages/' + pid);
+    if (nodash(p.parent && p.parent.data_source_id) !== nodash(QUOTES_DS)) throw new Error('Only TTS QUOTES pages can be deleted from the app');
+    await N(env, 'pages/' + pid, 'PATCH', { in_trash: true });
+    out.push(pid);
+  }
+  return { trashed: out };
 }
 
 // ---------------- Google Routes (live traffic) ----------------

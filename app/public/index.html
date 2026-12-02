@@ -124,10 +124,9 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       </sc-if>
     </div>
     <div style="display:flex;flex-direction:column;border:1px solid var(--color-divider);border-left:3px solid var(--color-accent);background:var(--color-bg)">
-      <div style="display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--color-divider)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700)">Quotes · {{ QL.n }}</span><button class="btn btn-ghost" onClick="{{ QL.newQ }}" style="margin-left:auto;font-size:12px;padding:2px 6px">+ New quote</button></div>
+      <div style="display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--color-divider)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700)">Quotes · {{ QL.n }}</span><sc-if value="{{ QL.none }}"><button class="btn btn-ghost" onClick="{{ QL.newQ }}" style="margin-left:auto;font-size:12px;padding:2px 6px">+ New quote</button></sc-if></div>
       <sc-if value="{{ QL.noneAll }}"><div style="padding:10px 12px;font-size:14px;color:var(--color-neutral-700)">No quote yet.</div></sc-if>
-      <sc-for list="{{ JD.nq }}" as="n" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.short }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ n.tot }}</span><span style="font-size:12px;color:var(--color-neutral-700)">In Notion</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ n.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ n.edit }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button></span></div></sc-for>
-      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ x.total }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ x.stL }}</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ x.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ x.open }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button></span></div></sc-for>
+      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ x.total }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ x.stL }}</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ x.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ x.open }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button><sc-if value="{{ x.noAsk }}"><button type="button" onClick="{{ x.ask }}" style="all:unset;cursor:pointer;font-size:13px;color:#c5221f">Delete</button></sc-if></span><sc-if value="{{ x.asking }}"><span style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding-top:6px"><span>Are you sure? This deletes {{ x.ref }}{{ x.delWhere }}.</span><button class="btn btn-primary" onClick="{{ x.del }}" style="background:#c5221f;border-color:#c5221f">Yes, delete</button><button class="btn btn-ghost" onClick="{{ x.cancel }}">Cancel</button></span></sc-if></div></sc-for>
     </div>
     <sc-if value="{{ JD.show }}"><div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:14px">
       <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Job details</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ JD.stL }}</span><button onClick="{{ JD.refresh }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Refresh</button></div>
@@ -314,15 +313,13 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <span style="font-size:11px;color:var(--color-neutral-700)">{{ Q.terms }}</span>
     </div>
     <div style="display:flex;flex-direction:column;gap:6px">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-primary" onClick="{{ QL.save }}" style="min-height:42px">{{ QL.saveL }}</button><button class="btn btn-secondary" onClick="{{ QL.saveNew }}" style="min-height:42px">Save as new option</button></div>
+      <button class="btn btn-primary" onClick="{{ QL.save }}" style="min-height:42px">{{ QL.saveL }}</button>
       <span style="font-size:12px;color:var(--color-neutral-700)">{{ QL.curL }}</span>
     </div>
-    <sc-if value="{{ QL.has }}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700)">Saved quotes · {{ QL.n }}</span>
-      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="2"><button type="button" onClick="{{ x.open }}" style="all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 11px;border:1px solid {{ x.bd }};background:{{ x.bg }}"><span style="font-weight:600;font-size:13px">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:17px">{{ x.total }}</span><span style="font-size:11px;color:var(--color-neutral-700)">{{ x.sub }}</span><span style="font-size:11px;color:{{ x.stC }}">{{ x.stL }}</span></button></sc-for>
-      <button class="btn btn-ghost" onClick="{{ QL.newQ }}" style="align-self:flex-start;font-size:12px;padding-left:0">+ Start a blank option</button>
-    </div></sc-if>
-    <sc-if value="{{ QL.hasNq }}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700)">Quotes on the Notion page</span>
-      <sc-for list="{{ JD.nq }}" as="n" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 11px;border:1px solid var(--color-divider)"><span style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.short }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:17px">{{ n.tot }}</span><button type="button" onClick="{{ n.view }}" style="all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--color-accent-700)">View full quote</button><span style="font-size:11px;color:var(--color-neutral-700)">Edit in Notion</span></div></sc-for>
+    <sc-if value="{{ QL.has }}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-neutral-700)">Saved quote</span>
+      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="2"><button type="button" onClick="{{ x.open }}" style="all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 11px;border:1px solid {{ x.bd }};background:{{ x.bg }}"><span style="font-weight:600;font-size:13px">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:17px">{{ x.total }}</span><span style="font-size:11px;color:var(--color-neutral-700)">{{ x.sub }}</span><span style="font-size:11px;color:{{ x.stC }}">{{ x.stL }}</span></button>
+        <sc-if value="{{ x.noAsk }}"><button class="btn btn-ghost" onClick="{{ x.ask }}" style="align-self:flex-start;font-size:12px;padding-left:0;color:#c5221f">Delete this quote</button></sc-if>
+        <sc-if value="{{ x.asking }}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px"><span>Are you sure? This deletes {{ x.ref }}{{ x.delWhere }}.</span><button class="btn btn-primary" onClick="{{ x.del }}" style="background:#c5221f;border-color:#c5221f">Yes, delete</button><button class="btn btn-ghost" onClick="{{ x.cancel }}">Cancel</button></div></sc-if></sc-for>
     </div></sc-if>
     <sc-if value="{{ Q.notSent }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-primary" onClick="{{ Q.sendWA }}" style="min-height:42px">Send on WhatsApp</button><button class="btn btn-secondary" onClick="{{ Q.sendGM }}" style="min-height:42px">Send by Gmail</button></div></sc-if>
     <sc-if value="{{ Q.gmHas }}"><div style="display:flex;gap:8px;align-items:center;font-size:12px"><span>{{ Q.gmL }}</span><a href="{{ Q.gmOpen }}" target="_blank" rel="noopener">Open Gmail drafts</a></div></sc-if>
@@ -805,8 +802,23 @@ const quoteMd=(J,q,ref,lab)=>{q=q||J.q;ref=ref||qRef(J);const T=qTotals(q);const
   L.push(q.sent?'*Sent on '+q.sent.via+', '+d2(q.sent.d)+'.*':'*Draft in TTS App Live. Not sent yet.*');
   L.push('```json\n'+JSON.stringify({tts:1,ref,label:lab||'',q}).replace(/```/g,'')+'\n```');
   return L.join('\n\n');};
-const qBase=J=>'Q-'+TODAY.slice(2,7).replace('-','')+'-'+String(J.pc||'').replace(/\s/g,'').toUpperCase();
-const qsOf=J=>J.qs||(J.qid&&J.q?[{ref:qRef(J),n:1,q:J.q,qid:J.qid,total:qTotals(J.q).total,H:qTotals(J.q).H,st:'ok'}]:[]);
+/* One quote per job: if old data holds several, keep the latest */
+const qsOf=J=>{if(J.qs){if(J.qs.length<2)return J.qs;const L=[...J.qs].sort((a,b)=>String(a.d||'').localeCompare(String(b.d||''))||(a.n||0)-(b.n||0));return [L[L.length-1]];}return J.qid&&J.q?[{ref:qRef(J),n:1,q:J.q,qid:J.qid,total:qTotals(J.q).total,H:qTotals(J.q).H,st:'ok'}]:[];};
+/* Read a quote written straight into Notion (price table or "- item · £x" list) */
+const pMoney=s=>{const m=String(s||'').replace(/,/g,'').match(/£\s*(\d+(?:\.\d+)?)/);return m?Number(m[1]):null;};
+const qCell=c=>jdText(c).replace(/<\/?[bi]>/g,'').replace(/\s+/g,' ').trim();
+const qTables=txt=>{txt=String(txt||'');const out=[];
+  (txt.match(/<table\b[\s\S]*?<\/table>/g)||[]).forEach(t=>out.push((t.match(/<tr\b[\s\S]*?<\/tr>/g)||[]).map(r=>(r.match(/<td\b[^>]*>[\s\S]*?<\/td>/g)||[]).map(qCell))));
+  let cur=null;txt.split('\n').forEach(l=>{l=l.trim();if(/^\|.*\|$/.test(l)){if(/^\|[\s\-:|]+\|$/.test(l))return;if(!cur){cur=[];out.push(cur);}cur.push(l.slice(1,-1).split('|').map(qCell));}else cur=null;});
+  return out;};
+const pageQuote=txt=>{const skip=d=>!d||/total|^balance|^deposit|^paid|^description$/i.test(d);let tasks=[];
+  const tb=qTables(txt).filter(rows=>rows.some(r=>/total/i.test(r[0]||'')&&pMoney(r[r.length-1])!=null)).pop();
+  if(tb)tb.forEach(r=>{if(r.length<2)return;const d=r[0],p=pMoney(r[r.length-1]);if(p!=null&&!skip(d))tasks.push({t:d,h:0,fp:p});});
+  if(!tasks.length)String(txt||'').split('\n').forEach(l=>{const m=l.trim().match(/^[-*]\s+(.*?)\s+·\s+(£[\d,.]+)\s*$/);if(m&&!skip(qCell(m[1])))tasks.push({t:qCell(m[1]),h:0,fp:pMoney(m[2])});});
+  return tasks.length?{tasks,rate:40,adds:{},items:[],margin:15,mats:0,sent:null}:null;};
+const refIn=t=>((String(t||'').match(/\b(?:Q|TTS)-\d{4}-[A-Z0-9]+(?:-[A-Z0-9]+)?\b/)||[])[0]||'');
+/* Several saved quotes for one job: keep the one matching the job value, else the newest */
+const pickQ=(L,val)=>{const m=L.filter(r=>val!=null&&Math.round(qTotals(r.q).total)===Math.round(val));return (m.length?m:L)[(m.length?m:L).length-1]||null;};
 const qLines=q=>{const T=qTotals(q);const L=q.tasks.filter(t=>t.h>0||t.fp).map(t=>({t:t.t,p:g0(tPrice(t,q))}));ADD.filter(a=>q.adds[a.k]).forEach(a=>L.push({t:a.l,p:a.p?g0(a.p):'Included'}));if(q.mats)L.push({t:'Materials',p:g0(q.mats)});return L;};
 const jdBox=txt=>{txt=String(txt||'');const ci=txt.indexOf('<content>'),ce=txt.lastIndexOf('</content>');let c=ci>=0?txt.slice(ci+9,ce>ci?ce:undefined):txt;
   let st=c.indexOf('<callout icon="🧰"');if(st<0){const k=c.indexOf('JOB DETAILS');if(k>=0)st=c.lastIndexOf('<callout',k);}
@@ -977,7 +989,7 @@ class Component extends DCLogic {
       const all=rows.map(rowToJob).filter(j=>j.nid);const nj=all.filter(j=>j.ctype!=='Supplier');const sups=all.filter(j=>j.ctype==='Supplier');let retry=[];
       this.setState(st=>{const old={};st.jobs.forEach(j=>{if(j.nid)old[j.nid]=j;});
         const merged=nj.map(j=>{const o=old[j.nid];if(o&&this._q[j.nid])return o;this._snap[j.nid]=liveSnap(j);
-          return o?{...o,...j,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
+          return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
         return {jobs,sel,sups:sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})),lv:{st:'ok',msg:'ttsAppv3 live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
@@ -1025,14 +1037,25 @@ class Component extends DCLogic {
     this._dl=this._dl||{};if(this._dl[id])return;this._dl[id]=1;this.setState(st=>({detSt:{...(st.detSt||{}),[id]:'loading'}}));
     try{const p=await mcpCall(SV_N,'notion-fetch',{id:j.nid});const txt=typeof p==='string'?p:(p&&p.text)||JSON.stringify(p||'');
       const raw=jdBox(txt),nq=jdQuotes(txt),waRaw=waFind(txt),draft=drFind(txt),wa=waRaw?waParse(waRaw):[],waAt=waRaw?((waRaw.match(/^#TTS-WA synced ([^\n]*)/)||[])[1]||''):'';
-      const rq=[];const pm=(txt.match(/<properties>([\s\S]*?)<\/properties>/)||[])[1]||'';const pu=(pm.match(/https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/(?:p\/)?[0-9a-f]{32}/g)||[]).filter(u=>nIdOf(u)!==nIdOf(j.nid));const qus=[...new Set([...(j.qurls||[]),...pu])];for(const u of qus.slice(0,8)){try{const pq=await mcpCall(SV_N,'notion-fetch',{id:u});const tq=typeof pq==='string'?pq:(pq&&pq.text)||'';const m=tq.match(/```json\s*(\{"tts":1[\s\S]*?\})\s*```/);if(m){const d=JSON.parse(m[1]);if(d&&d.q&&d.ref)rq.push({ref:d.ref,lbl:d.label||'',q:d.q,qid:nIdOf(u)});}}catch(e){}}
-      this.upd(x=>{let qs=x.qs||[];rq.forEach((r,ix)=>{const T=qTotals(r.q);const loc=qs.find(e=>e.ref===r.ref);if(loc&&loc.st&&loc.st!=='ok')return;const ent={ref:r.ref,n:loc?loc.n:(qs.reduce((m,e)=>Math.max(m,e.n||0),0)+1),lbl:r.lbl,q:r.q,qid:r.qid,total:T.total,H:T.H,st:'ok',d:TODAY};qs=loc?qs.map(e=>e.ref===r.ref?ent:e):[...qs,ent];});if(this.state.waRFor===id&&draft)this.setState({waReply:null,waRFor:null});const f=(x.qcur&&rq.find(r=>r.ref===x.qcur))||(!x.qcur&&rq[0]);const sw=!!f;return {...x,qs,...(sw?{q:JSON.parse(JSON.stringify(f.q)),qcur:f.ref}:{}),det:{raw,nq,at:Date.now(),waRaw,wa,waAt,draft}};},id);this.setState(st=>({detSt:{...(st.detSt||{}),[id]:'ok'}}));}
+      const rq=[];const pm=(txt.match(/<properties>([\s\S]*?)<\/properties>/)||[])[1]||'';const gone=j.qgone||[];let qrel=[];try{const P=JSON.parse(pm),v=P.Quotes;qrel=typeof v==='string'?JSON.parse(v||'[]'):(Array.isArray(v)?v:[]);}catch(e){}
+      const rel=new Set([...(j.qurls||[]),...qrel].map(nIdOf).filter(Boolean));const pu=(pm.match(/https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/(?:p\/)?[0-9a-f]{32}/g)||[]).map(nIdOf).filter(u=>u!==nIdOf(j.nid));
+      const qus=[...new Set([...rel,...pu])].filter(u=>!gone.includes(u));
+      for(const u of qus.slice(0,8)){try{const pq=await mcpCall(SV_N,'notion-fetch',{id:u});const tq=typeof pq==='string'?pq:(pq&&pq.text)||'';const m=tq.match(/```json\s*(\{"tts":1[\s\S]*?\})\s*```/);
+        if(m){const d=JSON.parse(m[1]);if(d&&d.q&&d.ref)rq.push({ref:d.ref,lbl:d.label||'',q:d.q,qid:u});}
+        else if(rel.has(u)){const q=pageQuote(tq);if(q){const ti=(tq.match(/"CLIENT":"([^"]*)"/)||[])[1]||'';rq.push({ref:refIn(ti)||refIn(tq)||qRef(j),lbl:'',q,qid:u});}}}catch(e){}}
+      const pgq=!rq.length&&!gone.includes('page')?pageQuote(txt):null;
+      this.upd(x=>{const cur=qsOf(x)[0];const keep=cur&&['saving','err','local'].includes(cur.st);
+        const pick=rq.length?pickQ(rq,x.val):(pgq?{ref:refIn(txt)||qRef(x),lbl:'',q:pgq,qid:null,page:true}:null);let qs=qsOf(x);
+        if(pick){if(keep)qs=[{...cur,qid:cur.qid||pick.qid}];else{const T=qTotals(pick.q);qs=[{ref:pick.ref,n:1,lbl:pick.lbl,q:pick.q,qid:pick.qid||(cur&&cur.qid)||null,total:T.total,H:T.H,st:pick.page&&!(cur&&cur.qid)?'page':'ok',d:TODAY}];}}
+        if(this.state.waRFor===id&&draft)this.setState({waReply:null,waRFor:null});
+        const ent=qs[0],edited=x.q&&x.qcur&&cur&&JSON.stringify(cur.q)!==JSON.stringify(x.q);const sw=!!ent&&!keep&&!edited;
+        return {...x,qs,...(sw?{q:JSON.parse(JSON.stringify(ent.q)),qcur:ent.ref}:{}),det:{raw,nq,at:Date.now(),waRaw,wa,waAt,draft}};},id);this.setState(st=>({detSt:{...(st.detSt||{}),[id]:'ok'}}));}
     catch(e){this.setState(st=>({detSt:{...(st.detSt||{}),[id]:'err:'+errMsg(e,SV_N)}}));}
     finally{delete this._dl[id];}}
   qvVals(J){const v=this.state.qv;const close=()=>this.setState({qv:null});if(!v)return {show:false,close};
     if(v.src==='nq'){const n=(this.jdVals(J).nq||[])[v.i];if(!n)return {show:false,close};return {stop:e=>e.stopPropagation(),show:true,close,title:n.short,tot:n.tot,rows:n.rows,isNq:true,isQl:false,notionU:/^https:/.test(J.nurl||'')?J.nurl:'',edit:()=>this.setState({qv:null,view:'quote'})};}
     const e=qsOf(J).find(x=>x.ref===v.ref);if(!e)return {show:false,close};const rows=qLines(e.q).map(l=>({isR:true,isP:false,l:[{t:l.t,w:'400',fs:'normal'}],r:l.p,rw:'400',segs:[]}));rows.push({isR:true,isP:false,l:[{t:'Total',w:'600',fs:'normal'}],r:g0(e.total),rw:'600',segs:[]});
-    return {stop:ev=>ev.stopPropagation(),show:true,close,title:e.ref+' · Option '+e.n,tot:g0(e.total),rows,isNq:false,isQl:true,notionU:'',edit:()=>{this.setState({qv:null});this.qOpen(e.ref);}};}
+    return {stop:ev=>ev.stopPropagation(),show:true,close,title:e.ref+(e.lbl?' · '+e.lbl:''),tot:g0(e.total),rows,isNq:false,isQl:true,notionU:'',edit:()=>{this.setState({qv:null});this.qOpen(e.ref);}};}
   async waSave(id,add){const j=this.state.jobs.find(x=>x.id===id);if(!j||!j.nid)return;const d=j.det||{};const msgs=waMerge(d.wa||[],add);const now=new Date(),stamp=now.toISOString().slice(0,10)+' '+now.toTimeString().slice(0,5);const body=waBody(msgs,stamp);
     this.setState({waSt:'Saving…'});
     try{if(d.waRaw)await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'update_content',content_updates:[{old_str:d.waRaw,new_str:body}],allow_async:false});
@@ -1054,17 +1077,16 @@ class Component extends DCLogic {
         const rows=bl.filter(b=>b!==first).map(b=>({isP:b.kind==='p',isR:b.kind==='r',segs:b.segs||[],l:b.l||[],r:b.r||'',rw:b.rb?'600':'400'}));
         const totRow=bl.filter(b=>b.kind==='r'&&/total/i.test((b.l||[]).map(g=>g.t).join(''))).pop();const opts=bl.filter(b=>b.kind==='p'&&/^OPTION\s+[A-Z]\b/.test(b.segs.map(g=>g.t).join('').trim())).map(b=>((b.segs.map(g=>g.t).join('').match(/£[\d,]+/g)||[]).pop()||'')).filter(Boolean);const tot=opts.length>1?opts.join(' · '):(totRow?totRow.r:((title.match(/£[\d,]+/g)||[]).pop()||''));const short=title.replace(/\s*·\s*(draft|<).*$/i,'').slice(0,60);return {short,view:()=>this.setState({qv:{src:'nq',i}}),edit:()=>this.setState({view:'quote'}),title,tot,open:o,chev:o?'▾':'▸',rows,tog:()=>this.setState(st2=>({detOpen:{...(st2.detOpen||{}),[key]:!o}}))};}),
       blocks:blocks.map((b,i)=>{const key=J.id+'|'+i,o=!!open[key];return {isP:b.kind==='p',isT:b.kind==='t',segs:b.segs||[],title:b.title||'',open:o,chev:o?'▾':'▸',kids:b.kids||[],tog:()=>this.setState(st2=>({detOpen:{...(st2.detOpen||{}),[key]:!o}}))};})};}
-  qSaveBtn(asNew){const J=this.cur();if(!J||!J.q)return;const id=J.id,qs=qsOf(J),T=qTotals(J.q);let ref=J.qcur||(J.qid&&!J.qs?qRef(J):null),ent=qs.find(x=>x.ref===ref);
-    let nqs;if(!asNew&&ent){nqs=qs.map(x=>x.ref===ref?{...x,q:JSON.parse(JSON.stringify(J.q)),total:T.total,H:T.H,st:'saving',d:TODAY}:x);}
-    else{const n=qs.reduce((m,x)=>Math.max(m,x.n||0),0)+1;ref=qBase(J)+'-'+n;nqs=[...qs,{ref,n,q:JSON.parse(JSON.stringify(J.q)),total:T.total,H:T.H,st:MCP?'saving':'local',d:TODAY}];}
-    this.upd(j=>({...j,qs:nqs,qcur:ref,val:Math.round(T.total),hrs:T.H,log:[...j.log,{d:TODAY,t:'Quote '+ref+' saved · '+g0(T.total)}]}),id);
+  qSaveBtn(){const J=this.cur();if(!J||!J.q)return;const id=J.id,cur=qsOf(J)[0],T=qTotals(J.q);const ref=(cur&&cur.ref)||J.qcur||qRef(J);
+    const ent={...(cur||{}),ref,n:1,q:JSON.parse(JSON.stringify(J.q)),total:T.total,H:T.H,st:MCP?'saving':'local',d:TODAY,qid:(cur&&cur.qid)||null};
+    this.upd(j=>({...j,qs:[ent],qcur:ref,val:Math.round(T.total),hrs:T.H,log:[...j.log,{d:TODAY,t:'Quote '+ref+' saved · '+g0(T.total)}]}),id);
     if(MCP)setTimeout(()=>this.qPush(id,ref),80);else this.lvNote('Quote '+ref+' saved in the app (Notion not connected)');}
   async qPush(id,ref){const j=this.state.jobs.find(x=>x.id===id);if(!j)return;const ent=(j.qs||[]).find(x=>x.ref===ref);if(!ent)return;
     const setE=o=>this.upd(x=>({...x,qs:(x.qs||[]).map(e=>e.ref===ref?{...e,...o}:e)}),id);
     if(!j.nid){setE({st:'err'});this.lvNote('Quote kept in the app: this job is not in Notion yet',true);return;}
-    const T=qTotals(ent.q),lab='Option '+ent.n,md=quoteMd(j,ent.q,ref,(j.qs||[]).length>1||ent.n>1?lab:'');
+    const T=qTotals(ent.q),md=quoteMd(j,ent.q,ref,ent.lbl||'');const gone=j.qgone||[],oq=nIdOf(j.qurl);
     const qp={CLIENT:ref+' · '+(j.full||j.name),POSTCODE:j.pc||'','LABOUR £':Math.round(T.lab),'MATERIALS £':Math.round(ent.q.mats||0),'TOTAL £':Math.round(T.total)};
-    try{let qid=ent.qid;
+    try{let qid=ent.qid||j.qid||(oq&&!gone.includes(oq)?oq:null);
       if(!qid){const p=await mcpCall(SV_N,'notion-create-pages',{parent:{type:'data_source_id',data_source_id:QDS_ID},pages:[{properties:{...qp,'JOB LINK':[j.nid]},content:md}],allow_async:false});
         const pg=(p&&(p.pages||p.results))||[];qid=pg[0]&&(nIdOf(pg[0].url)||nIdOf(pg[0].id));
         if(!qid){const all=(JSON.stringify(p).replace(/-/g,'').match(/[0-9a-f]{32}/gi)||[]).filter(x=>![QDS_ID,NDS_ID,j.nid].map(y=>y.replace(/-/g,'')).includes(x.toLowerCase()));qid=all[0]||null;}
@@ -1072,17 +1094,22 @@ class Component extends DCLogic {
         try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE '+ref+'</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · '+g0(T.total)+' · from ttsAppv3\n</callout>',allow_async:false});}catch(e){}}
       else{await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'update_properties',properties:qp,allow_async:false});
         await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'replace_content',new_str:md,allow_async:false});}
-      setE({st:'ok',qid});this.lvNote('Quote '+ref+' saved to Notion · '+g0(T.total));}
+      setE({st:'ok',qid});this.upd(x=>({...x,qid}),id);this.lvNote('Quote '+ref+' saved to Notion · '+g0(T.total));}
     catch(e){setE({st:'err'});this.lvNote('Quote '+ref+' not saved to Notion. '+errMsg(e,SV_N),true);}}
   qOpen(ref){const J=this.cur(),ent=qsOf(J).find(x=>x.ref===ref);if(!ent)return;this.upd(j=>({...j,qs:qsOf(j),q:JSON.parse(JSON.stringify(ent.q)),qcur:ref}));this.setState({view:'quote'});}
   qNew(){this.upd(j=>({...j,qs:qsOf(j),q:newQ(j),qcur:null}));this.setState({view:'quote'});}
-  qlVals(J){const s=this.state,qs=qsOf(J),open=s.qPrev;const stL={saving:'Saving to Notion…',ok:'In Notion ✓',err:'Not in Notion · tap Save again',local:'Saved in app'};
+  async qDel(ref){const J=this.cur();if(!J)return;const id=J.id,ent=qsOf(J).find(x=>x.ref===ref);this.setState({qDelAsk:null,qv:null});if(!ent)return;const qid=ent.qid||null;
+    const gone=[...(J.qgone||[]),...(qid?[qid]:[]),...(ent.st==='page'?['page']:[])];
+    this.upd(j=>({...j,qs:[],q:null,qcur:null,qid:null,qgone:gone,log:[...j.log,{d:TODAY,t:'Quote '+ref+' deleted'}]}),id);
+    if(qid&&MCP){try{await mcpCall(SV_N,'notion-delete-pages',{page_ids:[qid],user_confirmed:true});this.lvNote('Quote '+ref+' deleted (moved to Notion trash)');}catch(e){this.lvNote('Quote removed from the app, but not from Notion. '+errMsg(e,SV_N),true);}}
+    else this.lvNote('Quote '+ref+' deleted');}
+  qlVals(J){const s=this.state,qs=qsOf(J),open=s.qPrev;const stL={saving:'Saving to Notion…',ok:'In Notion ✓',err:'Not in Notion · tap Save again',local:'Saved in app',page:'From the Notion job page'};
     const dirty=J.q&&J.qcur&&(()=>{const e=qs.find(x=>x.ref===J.qcur);return e&&JSON.stringify(e.q)!==JSON.stringify({...J.q});})();
-    const nn=qs.some(e=>e.qid)?0:((J.det&&J.det.nq)||[]).length;return {hasNq:nn>0,n:qs.length+nn,noneAll:!qs.length&&!nn,none:!qs.length,has:qs.length>0,multi:qs.length>1,
+    const nn=0;return {hasNq:nn>0,n:qs.length+nn,noneAll:!qs.length&&!nn,none:!qs.length,has:qs.length>0,multi:qs.length>1,
       saveL:J.qcur?'Save '+J.qcur:'Save quote',curL:J.qcur?(dirty?'Editing '+J.qcur+' · unsaved changes':'Editing '+J.qcur+' · saved'):'New quote · not saved yet',
-      save:()=>this.qSaveBtn(false),saveNew:()=>this.qSaveBtn(true),newQ:()=>this.qNew(),
-      items:qs.map(x=>{const isOpen=open===J.id+'|'+x.ref,cur=J.qcur===x.ref;return {view:()=>this.setState({qv:{src:'ql',ref:x.ref}}),ref:x.ref,label:x.lbl||('Option '+x.n),total:g0(x.total),sub:hrs(x.H)+' · '+x.q.tasks.filter(t=>t.h>0).length+' tasks'+(x.q.sent?' · sent '+d2(x.q.sent.d):''),stL:stL[x.st]||'',stC:x.st==='err'?'#c5221f':x.st==='ok'?'#188038':'var(--color-neutral-700)',
-        bg:cur?'var(--color-accent-100)':'var(--color-bg)',bd:cur?'var(--color-accent)':'var(--color-divider)',open:()=>this.qOpen(x.ref),isOpen,lines:isOpen?qLines(x.q):[],prev:()=>this.setState({qPrev:isOpen?null:J.id+'|'+x.ref}),chev:isOpen?'▴':'▾'};})};}
+      save:()=>this.qSaveBtn(),newQ:()=>this.qNew(),
+      items:qs.map(x=>{const isOpen=open===J.id+'|'+x.ref,cur=J.qcur===x.ref;return {view:()=>this.setState({qv:{src:'ql',ref:x.ref}}),ref:x.ref,label:x.lbl||(x.st==='page'?'From Notion page':'Quote'),total:g0(x.total),sub:(x.H?hrs(x.H)+' · ':'')+x.q.tasks.length+' items'+(x.q.sent?' · sent '+d2(x.q.sent.d):''),stL:stL[x.st]||'',stC:x.st==='err'?'#c5221f':x.st==='ok'?'#188038':'var(--color-neutral-700)',
+        bg:cur?'var(--color-accent-100)':'var(--color-bg)',bd:cur?'var(--color-accent)':'var(--color-divider)',open:()=>this.qOpen(x.ref),asking:s.qDelAsk===J.id+'|'+x.ref,noAsk:s.qDelAsk!==J.id+'|'+x.ref,ask:()=>this.setState({qDelAsk:J.id+'|'+x.ref}),cancel:()=>this.setState({qDelAsk:null}),del:()=>this.qDel(x.ref),delWhere:x.qid?' here and in Notion TTS QUOTES':x.st==='page'?' from the app (the Notion job page text stays)':'',isOpen,lines:isOpen?qLines(x.q):[],prev:()=>this.setState({qPrev:isOpen?null:J.id+'|'+x.ref}),chev:isOpen?'▴':'▾'};})};}
   async gmDraft(kind,subj,body){const J=this.cur(),id=J.id,key=kind+':'+id;const g0s=(this.state.gm||{})[key];if(g0s&&g0s.busy)return;
     if(kind==='quote'){subj='Your quote · '+(J.job||'')+' · Trust Tiger Solutions';body=quoteText(J);}
     const setG=o=>this.setState(st=>({gm:{...(st.gm||{}),[key]:o}}));setG({busy:true,l:'Saving to Gmail…'});
@@ -1371,7 +1398,7 @@ class Component extends DCLogic {
         verified:`Benchmarks verified ${dLong(CHK)} · ${(P.reviewCadence??'Monthly').toLowerCase()} review · next update ${dLong(nx)}`,
         showForums:P.showForums??true,forums:FORUMS,
         notSent:!q.sent,sent:!!q.sent,sentL:q.sent?`Sent on ${q.sent.via}, ${d2(q.sent.d)}. Job moved to Quoted. Follow-up due ${d2(J.nad)}.`:'',
-        sendWA:()=>{this.send('WhatsApp');setTimeout(()=>this.qSaveBtn(false),30);},sendGM:()=>{this.send('Gmail');setTimeout(()=>this.qSaveBtn(false),30);if(MCP)this.gmDraft('quote');},gmHas:!!(s.gm||{})['quote:'+J.id],gmL:((s.gm||{})['quote:'+J.id]||{}).l||'',gmOpen:((s.gm||{})['quote:'+J.id]||{}).u||'',
+        sendWA:()=>{this.send('WhatsApp');setTimeout(()=>this.qSaveBtn(),30);},sendGM:()=>{this.send('Gmail');setTimeout(()=>this.qSaveBtn(),30);if(MCP)this.gmDraft('quote');},gmHas:!!(s.gm||{})['quote:'+J.id],gmL:((s.gm||{})['quote:'+J.id]||{}).l||'',gmOpen:((s.gm||{})['quote:'+J.id]||{}).u||'',
         items:q.items.map((it,i)=>({n:it.n,qty:it.qty,line:g2(it.p[it.sup]*it.qty),inc:()=>mapI(i,y=>({...y,qty:y.qty+1})),dec:()=>mapI(i,y=>({...y,qty:Math.max(1,y.qty-1)})),del:()=>setQ(q=>({...q,items:q.items.filter((y,k)=>k!==i)})),
           prices:[0,1,2,3].map(k=>it.p[k]).map((p,k)=>({label:p==null||p===''?'—':g2(p),...(it.sup===k?{bg:'var(--color-accent-100)',fg:'var(--color-accent-900)',w:'600'}:{bg:'transparent',fg:'var(--color-text)',w:'400'}),onClick:()=>{if(p!=null&&p!=='')mapI(i,y=>({...y,sup:k}));}}))})),
         noItems:!q.items.length,
