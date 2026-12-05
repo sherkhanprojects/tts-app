@@ -19,9 +19,14 @@
 .tmj.vw-map>*:nth-child(1){display:none!important}
 @media (min-width:761px),(pointer:fine){
 .tmj.vw-jobs{grid-template-columns:minmax(300px,2fr) minmax(420px,3fr)!important}
-.tmj.vw-map{grid-template-columns:minmax(0,1fr) minmax(300px,380px)!important}
+.tmj.vw-map{grid-template-columns:minmax(0,1fr) minmax(560px,680px)!important}
 }
-@media (max-width:760px) and (pointer:coarse){.tmj.vw-map>div:nth-child(2){height:62vh!important}}
+@media (max-width:760px) and (pointer:coarse){.tmj.vw-map>div:nth-child(2){height:62vh!important}
+.rsplit{gap:10px!important}.rsplit>div+div{padding-left:10px!important}.slegend{display:none!important}
+.srow{grid-template-columns:auto minmax(0,1fr) auto!important;row-gap:2px!important;padding:6px 2px!important}
+.srow>span:nth-child(1){justify-self:start;font-size:9px!important}.srow>span:nth-child(2){grid-column:1/-1;grid-row:2;white-space:normal!important}
+.rsplit [style*="text-overflow"]{white-space:normal!important;word-break:break-word}
+.srow>span:nth-child(3){grid-column:2;justify-self:end}.srow>button{grid-column:3;grid-row:1}}
 </style>
 <style>.th,.th button:not(.btn),.th .btn-ghost{color:#fff!important}.th{border-bottom-color:#14281d!important}</style>
 <style>@media (max-width:760px) and (pointer:coarse){
@@ -102,9 +107,9 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     </div>
   </div>
   <aside style="padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto">
-    <div style="display:grid;grid-template-columns:repeat({{ pTabN }},minmax(0,1fr));margin:-20px -20px 0;border-bottom:1px solid var(--color-divider);position:sticky;top:-20px;background:var(--color-bg);z-index:2">
+    <sc-if value="{{ notMap }}"><div style="display:grid;grid-template-columns:repeat({{ pTabN }},minmax(0,1fr));margin:-20px -20px 0;border-bottom:1px solid var(--color-divider);position:sticky;top:-20px;background:var(--color-bg);z-index:2">
       <sc-for list="{{ pTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="font:inherit;font-family:{{ t.ff }};font-size:{{ t.fs }};font-weight:{{ t.fw }};padding:12px 8px;border:0;background:{{ t.bg }};color:{{ t.fg }};box-shadow:{{ t.bar }};cursor:pointer;white-space:nowrap">{{ t.label }}</button></sc-for>
-    </div>
+    </div></sc-if>
     <sc-if value="{{ notMap }}"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ J.job }}</span></sc-if>
     <sc-if value="{{ pt.job }}">
     <div style="display:flex;flex-direction:column;gap:12px;border:1px solid var(--color-divider);padding:14px">
@@ -210,12 +215,14 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       </div>
     </sc-if>
     </sc-if>
-    <sc-if value="{{ pt.rt }}">
-    <div style="display:flex;flex-direction:column;gap:8px">
+    <sc-if value="{{ pt.rt }}"><div class="rsplit" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:16px">Route</span>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--color-neutral-700)">Start from</span><div class="seg"><sc-for list="{{ RT.startOpts }}" as="o" hint-placeholder-count="2"><span class="seg-opt" onClick="{{ o.onClick }}" style="cursor:pointer;font-size:12px;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div><span style="font-size:12px;color:var(--color-neutral-700)">{{ RT.startNote }}</span></div>
             <sc-if value="{{ RT.noBase }}"><button class="btn btn-ghost" onClick="{{ toSet }}" style="align-self:flex-start;padding-left:0;font-size:12px">Set your base in Settings</button></sc-if>
       <sc-if value="{{ RT.has }}">
         <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:-2px 0 -4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.1">{{ RT.min }}</span><span style="font-size:14px;color:var(--color-neutral-800)">{{ RT.mi }}</span><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ RT.cost }}</span></div>
+        <sc-if value="{{ RT.why }}"><span style="font-size:11px;color:#c5221f">{{ RT.why }}</span></sc-if>
         <div style="display:flex;flex-direction:column">
           <sc-for list="{{ RT.legs }}" as="g" hint-placeholder-count="3">
             <div draggable="true" onDragStart="{{ g.dStart }}" onDragOver="{{ g.dOver }}" onDrop="{{ g.dDrop }}" onDragEnd="{{ g.dEnd }}" style="display:grid;grid-template-columns:18px 28px minmax(0,1fr) 28px;gap:6px;align-items:center;padding:8px 4px;cursor:grab;background:{{ g.bg }};box-shadow:{{ g.line }};opacity:{{ g.op }}" style-hover="background:var(--color-accent-100)">
@@ -228,21 +235,20 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
           </sc-for>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;padding-top:4px">
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><a class="btn btn-primary" href="{{ RT.sendU }}" target="_blank" rel="noopener" title="{{ RT.sendNote }}" style="text-align:center;opacity:{{ RT.sendOp }};pointer-events:{{ RT.sendPe }}">{{ RT.sendL }}</a><button type="button" onClick="{{ RT.clearTap }}" style="font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;border:1px solid #c5221f;background:{{ RT.clrBg }};color:{{ RT.clrFg }};white-space:nowrap">{{ RT.clrL }}</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-primary" href="{{ RT.sendU }}" target="_blank" rel="noopener" title="{{ RT.sendNote }}" style="flex:1 1 120px;text-align:center;opacity:{{ RT.sendOp }};pointer-events:{{ RT.sendPe }}">{{ RT.sendL }}</a><button type="button" onClick="{{ RT.clearTap }}" style="font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;border:1px solid #c5221f;background:{{ RT.clrBg }};color:{{ RT.clrFg }};white-space:nowrap">{{ RT.clrL }}</button></div>
           <span style="font-size:11px;color:var(--color-neutral-700)">Add clients and stores from their map pins. Change app in Settings.</span>
         </div>
       </sc-if>
     </div>
-    </sc-if>
-    <sc-if value="{{ pt.st }}">
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:11px;color:var(--color-neutral-700)" title="Shown on the map. Green outline = on the way.">{{ SH.countL }}</span><span style="margin-left:auto;display:flex;gap:8px;font-size:11px;color:var(--color-neutral-700)"><span title="Store is on the route" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent-200);box-shadow:inset 2px 0 0 var(--color-accent)"></span>On route</span><span title="Collection list sent to this store" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent)"></span>Collection</span></span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0;padding-left:14px;border-left:1px solid var(--color-divider)">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:16px">Hardware stores</span>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:11px;color:var(--color-neutral-700)" title="Shown on the map. Green outline = on the way.">{{ SH.countL }}</span><span class="slegend" style="margin-left:auto;display:flex;gap:8px;font-size:11px;color:var(--color-neutral-700)"><span title="Store is on the route" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent-200);box-shadow:inset 2px 0 0 var(--color-accent)"></span>On route</span><span title="Collection list sent to this store" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent)"></span>Collection</span></span></div>
       <sc-if value="{{ SH.routeL }}"><span style="font-size:12px;color:var(--color-neutral-700)">{{ SH.routeL }}</span></sc-if>
       <sc-if value="{{ SH.status }}"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--color-neutral-700);flex:1">{{ SH.status }}</span><sc-if value="{{ SH.isErr }}"><button class="btn btn-ghost" onClick="{{ SH.retry }}" title="Retry store search" style="font-size:12px;padding:2px 6px">↻</button></sc-if></div></sc-if>
       <sc-if value="{{ SH.coll }}"><span style="font-size:12px;color:var(--color-accent-800)" title="Collection list logged in History">✓ {{ SH.coll }}</span></sc-if>
       <div style="display:flex;flex-direction:column">
         <sc-for list="{{ SH.list }}" as="x" hint-placeholder-count="3">
-          <div onClick="{{ x.addStop }}" title="{{ x.tip }}" style="display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:5px 6px;cursor:pointer;background:{{ x.rowBg }};box-shadow:{{ x.rowBar }};border-top:1px solid var(--color-divider)">
+          <div class="srow" onClick="{{ x.addStop }}" title="{{ x.tip }}" style="display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:5px 6px;cursor:pointer;background:{{ x.rowBg }};box-shadow:{{ x.rowBar }};border-top:1px solid var(--color-divider)">
             <span style="font:800 10px/1 Arial,Helvetica,sans-serif;padding:3px 5px;border-radius:3px;text-align:center;background:{{ x.bbg }};color:{{ x.bfg }}">{{ x.brand }}</span>
             <span style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span>
             <span title="{{ x.timeTip }}" style="font-size:11px;white-space:nowrap;color:{{ x.tC }}">{{ x.time }}</span>
@@ -252,7 +258,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       </div>
       <sc-if value="{{ SH.none }}"><span style="font-size:12px;color:var(--color-neutral-700)">No branches found for this filter.</span></sc-if>
     </div>
-    </sc-if>
+    </div></sc-if>
   </aside>
 </main>
 
@@ -1157,8 +1163,8 @@ class Component extends DCLogic {
   loadFor(){const J=this.cur(),jl=this.jll(J),b=this.start(),key=this.skey();this.setState({storeSel:null});
     const fl=this.full();
     if(fl.length>=2){const pts=fl.map(x=>x.ll);
-    (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():Promise.reject(0)):Promise.reject(0)).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this.fitSoon(key);})
-    .catch(()=>{if(this.skey()!==key)return;const legs=pts.slice(1).map((p,k)=>({min:Math.round(est(pts[k],p)),mi:hav(pts[k],p)*1.35/1.609}));this.setState({route:{key,min:legs.reduce((a,l)=>a+l.min,0),mi:legs.reduce((a,l)=>a+l.mi,0),legs,coords:pts,estd:true}});this.fitSoon(key);});}
+    (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():r.text().then(t=>{let m=t;try{m=JSON.parse(t).error||t;}catch(e){}return Promise.reject(String(m||('HTTP '+r.status)).slice(0,160));})):Promise.reject('not on Cloudflare')).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this.fitSoon(key);})
+    .catch(why=>{if(this.skey()!==key)return;const legs=pts.slice(1).map((p,k)=>({min:Math.round(est(pts[k],p)),mi:hav(pts[k],p)*1.35/1.609}));this.setState({route:{key,min:legs.reduce((a,l)=>a+l.min,0),mi:legs.reduce((a,l)=>a+l.mi,0),legs,coords:pts,estd:true,why:typeof why==='string'?why:(why&&why.message)||'no connection'}});this.fitSoon(key);});}
     else this.setState({route:null});
     this.loadStores();
   }
@@ -1356,7 +1362,7 @@ class Component extends DCLogic {
           open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);},
           back:e=>{e.stopPropagation();if(ci>0)move(j.id,STG[ci-1]);},fwd:e=>{e.stopPropagation();if(ci<STG.length-1)move(j.id,STG[ci+1]);}}))};})};
     return {BD,PP,covRef:this.covRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
-      pt:s.view==='map'?{job:false,con:false,rt:s.rTab!=='st',st:s.rTab==='st'}:{job:!['con'].includes(s.pTab),con:s.pTab==='con',rt:false,st:false},pTabN:2,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route'],['st','Hardware stores']]:[['job','Job'],['con','Messages']]).map(([k,l])=>{const on=s.view==='map'?((s.rTab==='st'?'st':'rt')===k):((s.pTab==='con'?'con':'job')===k);return {fs:'13px',ff:'inherit',label:l,onClick:()=>set(s.view==='map'?{rTab:k}:{pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
+      pt:s.view==='map'?{job:false,con:false,rt:true,st:true}:{job:!['con'].includes(s.pTab),con:s.pTab==='con',rt:false,st:false},pTabN:2,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route'],['st','Hardware stores']]:[['job','Job'],['con','Messages']]).map(([k,l])=>{const on=s.view==='map'?((s.rTab==='st'?'st':'rt')===k):((s.pTab==='con'?'con':'job')===k);return {fs:'13px',ff:'inherit',label:l,onClick:()=>set(s.view==='map'?{rTab:k}:{pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
       C,DR,F,P2,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
   renderVals(){
     this.sched();
@@ -1404,7 +1410,7 @@ class Component extends DCLogic {
     const c=s.cap,setC=o=>this.setState(st=>({cap:{...st.cap,...o}})),setP=k=>e=>{const val=e.target.value;this.setState(st=>({cap:{...st.cap,p:{...st.cap.p,[k]:val}}}));};
     const stops=this.stops(),fl=this.full(),rtv=s.route&&s.route.key===this.skey()?s.route:null,pur=(s.purposeBy||{})[J.id]||'Job visit',fmi=m=>m.toFixed(1)+' mi',jl0=this.jll(J);
     const nodes=fl;let nn=0;const nums=fl.map(x=>x.base?'⌂':String(++nn));
-    const RT={clear:()=>{this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();},clrL:s.rClr?'Tap again to clear':'Clear route',clrBg:s.rClr?'#c5221f':'#fff',clrFg:s.rClr?'#fff':'#c5221f',clearTap:()=>{if(s.rClr){clearTimeout(this._clrT);this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();this.lvNote('Route cleared');}else{this.setState({rClr:true});clearTimeout(this._clrT);this._clrT=setTimeout(()=>this.setState({rClr:false}),4000);}},has:!!this.start(),noBase:!this.start(),startOpts:[['gps','My location'],['base','Base']].map(([k,l])=>({label:l,...((s.startMode||'gps')===k?ON:OFF),onClick:()=>{set({startMode:k});if(k==='gps')setTimeout(()=>this.locate(),0);}})),startNote:(s.startMode||'gps')==='gps'?(s.here?'':(s.hereErr||'Finding your location…')):(s.base?'':'No base set yet.'),mi:rtv?fmi(rtv.mi):fl.length<2?'0 mi':'…',min:rtv?rtv.min+' min drive'+(rtv.estd?' (estimate)':''):fl.length<2?'Add a stop to plan a route':'Calculating route…',cost:rtv?`Mileage at HMRC 45p/mi: ${g2(rtv.mi*0.45)}`:'',
+    const RT={clear:()=>{this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();},clrL:s.rClr?'Tap again to clear':'Clear route',clrBg:s.rClr?'#c5221f':'#fff',clrFg:s.rClr?'#fff':'#c5221f',clearTap:()=>{if(s.rClr){clearTimeout(this._clrT);this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();this.lvNote('Route cleared');}else{this.setState({rClr:true});clearTimeout(this._clrT);this._clrT=setTimeout(()=>this.setState({rClr:false}),4000);}},has:!!this.start(),noBase:!this.start(),startOpts:[['gps','My location'],['base','Base']].map(([k,l])=>({label:l,...((s.startMode||'gps')===k?ON:OFF),onClick:()=>{set({startMode:k});if(k==='gps')setTimeout(()=>this.locate(),0);}})),startNote:(s.startMode||'gps')==='gps'?(s.here?'':(s.hereErr||'Finding your location…')):(s.base?'':'No base set yet.'),mi:rtv?fmi(rtv.mi):fl.length<2?'0 mi':'…',min:rtv?rtv.min+' min drive'+(rtv.estd?' (estimate)':''):fl.length<2?'Add a stop to plan a route':'Calculating route…',why:rtv&&rtv.estd?'Straight lines: road route failed ('+rtv.why+')':'',cost:rtv?`Mileage at HMRC 45p/mi: ${g2(rtv.mi*0.45)}`:'',
       legs:nodes.map((n,k)=>{const dg=s.rDrag,ov=s.rOver,nx=rtv&&rtv.legs&&rtv.legs[k];return {num:nums[k],label:n.label,kind:n.kind,canDel:!n.base,
         leg:k<nodes.length-1?(nx?nx.min+' min · '+fmi(nx.mi):''):'',
         cBg:n.base?'var(--color-accent)':'var(--color-bg)',cFg:n.base?'#fff':'var(--color-accent-800)',cBd:n.base?'var(--color-accent)':'var(--color-accent)',
