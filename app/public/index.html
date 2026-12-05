@@ -104,49 +104,61 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <div style="display:grid;grid-template-columns:repeat({{ pTabN }},minmax(0,1fr));margin:-20px -20px 0;border-bottom:1px solid var(--color-divider);position:sticky;top:-20px;background:var(--color-bg);z-index:2">
       <sc-for list="{{ pTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="font:inherit;font-family:{{ t.ff }};font-size:{{ t.fs }};font-weight:{{ t.fw }};padding:12px 8px;border:0;background:{{ t.bg }};color:{{ t.fg }};box-shadow:{{ t.bar }};cursor:pointer;white-space:nowrap">{{ t.label }}</button></sc-for>
     </div>
-    <sc-if value="{{ notMap }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag tag-accent">{{ J.src }}</span><span class="tag tag-neutral">{{ J.st }}</span></div>
-    <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-weight:600;font-size:26px;line-height:1.1">{{ J.job }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ J.name }} · {{ J.pc }} · {{ J.cat }}</span></div></sc-if>
+    <sc-if value="{{ notMap }}"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ J.job }}</span></sc-if>
     <sc-if value="{{ pt.job }}">
-    <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:14px">
-      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Contact</h6><button onClick="{{ C.toggle }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ C.editL }}</button></div>
-      <sc-if value="{{ C.view }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;flex-direction:column;gap:3px">
-          <span style="font-size:17px;font-weight:600">{{ C.nameL }}</span>
-          <span style="font-size:15px;color:{{ C.phC }}">{{ C.phoneL }}</span>
-          <span style="font-size:15px;color:{{ C.emC }};overflow-wrap:anywhere">{{ C.emailL }}</span>
+    <div style="display:flex;flex-direction:column;gap:12px;border:1px solid var(--color-divider);padding:14px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px 20px">
+        <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:600;flex:1;min-width:0">{{ C.nameL }}</span><button onClick="{{ C.toggle }}" style="font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ C.editL }}</button></div>
+          <sc-if value="{{ C.view }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:5px 6px;font-size:15px;align-items:baseline">
+              <span aria-hidden="true">📍</span><span style="overflow-wrap:anywhere">{{ C.addrL }}</span>
+              <span aria-hidden="true">📞</span><span style="color:{{ C.phC }}">{{ C.phoneL }}</span>
+              <span aria-hidden="true">✉️</span><span style="color:{{ C.emC }};overflow-wrap:anywhere">{{ C.emailL }}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ C.editing }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ C.phone }}" onChange="{{ C.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ C.email }}" onChange="{{ C.onEmail }}" placeholder="Email" style="min-width:0"></div>
+            <span style="font-size:12px;color:var(--color-neutral-700)">Edits save to Notion TTS JOBS automatically.</span>
+          </sc-if>
         </div>
-        <sc-if value="{{ CJ.has }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700)">Other jobs for {{ CJ.first }}:</span><sc-for list="{{ CJ.items }}" as="o" hint-placeholder-count="1"><button type="button" onClick="{{ o.open }}" style="font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);cursor:pointer">{{ o.label }} · {{ o.st }}</button></sc-for></div></sc-if>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><a class="btn btn-secondary" href="{{ C.telU }}" style="font-size:13px;text-align:center;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">Call</a><a class="btn btn-secondary" href="{{ C.waU }}" target="_blank" rel="noopener" style="font-size:13px;text-align:center;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">WhatsApp</a><a class="btn btn-secondary" href="{{ C.mailU }}" style="font-size:13px;text-align:center;opacity:{{ C.emOp }};pointer-events:{{ C.emPe }}">Email</a></div>
-      </sc-if>
-      <sc-if value="{{ C.editing }}">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ C.phone }}" onChange="{{ C.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ C.email }}" onChange="{{ C.onEmail }}" placeholder="Email" style="min-width:0"></div>
-        <span style="font-size:12px;color:var(--color-neutral-700)">Edits save to Notion TTS JOBS automatically.</span>
-      </sc-if>
+        <div style="flex:1 1 170px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px;align-content:start;padding-left:12px;border-left:1px solid var(--color-divider)">
+          <sc-for list="{{ C.facts }}" as="f" hint-placeholder-count="5"><span style="color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-weight:500">{{ f.v }}</span></sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+        <a class="btn btn-primary" href="{{ C.waU }}" target="_blank" rel="noopener" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">WhatsApp</a>
+        <a class="btn btn-secondary" href="{{ C.telU }}" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">Call</a>
+        <a class="btn btn-secondary" href="{{ C.smsU }}" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">Text</a>
+        <a class="btn btn-secondary" href="{{ C.mailU }}" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.emOp }};pointer-events:{{ C.emPe }}">Email</a>
+      </div>
+      <sc-if value="{{ CJ.has }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700)">Other jobs for {{ CJ.first }}:</span><sc-for list="{{ CJ.items }}" as="o" hint-placeholder-count="1"><button type="button" onClick="{{ o.open }}" style="font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);cursor:pointer">{{ o.label }} · {{ o.st }}</button></sc-for></div></sc-if>
     </div>
-    <div style="display:flex;flex-direction:column;border:1px solid var(--color-divider);border-left:3px solid var(--color-accent);background:var(--color-bg)">
-      <div style="display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--color-divider)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700)">Quotes · {{ QL.n }}</span><sc-if value="{{ QL.none }}"><button class="btn btn-ghost" onClick="{{ QL.newQ }}" style="margin-left:auto;font-size:12px;padding:2px 6px">+ New quote</button></sc-if></div>
-      <sc-if value="{{ QL.noneAll }}"><div style="padding:10px 12px;font-size:14px;color:var(--color-neutral-700)">No quote yet.</div></sc-if>
-      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ x.total }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ x.stL }}</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ x.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ x.open }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button><sc-if value="{{ x.noAsk }}"><button type="button" onClick="{{ x.ask }}" style="all:unset;cursor:pointer;font-size:13px;color:#c5221f">Delete</button></sc-if></span><sc-if value="{{ x.asking }}"><span style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding-top:6px"><span>Are you sure? This deletes {{ x.ref }}{{ x.delWhere }}.</span><button class="btn btn-primary" onClick="{{ x.del }}" style="background:#c5221f;border-color:#c5221f">Yes, delete</button><button class="btn btn-ghost" onClick="{{ x.cancel }}">Cancel</button></span></sc-if></div></sc-for>
-    </div>
-    <sc-if value="{{ JD.show }}"><div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:14px">
-      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Job details</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ JD.stL }}</span><button onClick="{{ JD.refresh }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Refresh</button></div>
-      <sc-if value="{{ JD.none }}"><span style="font-size:15px;color:var(--color-neutral-700)">No job details on this Notion page yet.</span></sc-if>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Job details</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ JD.stL }}</span><sc-if value="{{ JD.show }}"><button onClick="{{ JD.refresh }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Refresh</button></sc-if></div>
+      <sc-if value="{{ JD.useReq }}"><p style="margin:0;font-size:15px;line-height:1.5;text-wrap:pretty">{{ J.req }}</p></sc-if>
       <sc-for list="{{ JD.blocks }}" as="b" hint-placeholder-count="4">
         <sc-if value="{{ b.isP }}"><p style="margin:0;font-size:15px;line-height:1.5;text-wrap:pretty"><sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="2"><span style="font-weight:{{ g.w }};font-style:{{ g.fs }}">{{ g.t }}</span></sc-for></p></sc-if>
         <sc-if value="{{ b.isT }}"><div style="display:flex;flex-direction:column;gap:4px"><button type="button" onClick="{{ b.tog }}" style="all:unset;cursor:pointer;font-size:15px;font-weight:600;padding:2px 0">{{ b.chev }} {{ b.title }}</button><sc-if value="{{ b.open }}"><div style="display:flex;flex-direction:column;gap:4px;padding:2px 0 4px 16px;border-left:2px solid var(--color-divider)"><sc-for list="{{ b.kids }}" as="k" hint-placeholder-count="2"><p style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"><sc-for list="{{ k.segs }}" as="g2" hint-placeholder-count="1"><span style="font-weight:{{ g2.w }};font-style:{{ g2.fs }}">{{ g2.t }}</span></sc-for></p></sc-for></div></sc-if></div></sc-if>
       </sc-for>
-    </div></sc-if>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-if value="{{ QL.none }}"><button class="btn btn-primary" onClick="{{ QL.newQ }}" style="min-height:44px">Build quote</button></sc-if>
+      <sc-if value="{{ QL.has }}"><div style="display:flex;flex-direction:column;border:1px solid var(--color-divider);border-left:3px solid var(--color-accent)">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--color-divider)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700)">Quote</span></div>
+      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ x.total }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ x.stL }}</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ x.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ x.open }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button><sc-if value="{{ x.noAsk }}"><button type="button" onClick="{{ x.ask }}" style="all:unset;cursor:pointer;font-size:13px;color:#c5221f">Delete</button></sc-if></span><sc-if value="{{ x.asking }}"><span style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding-top:6px"><span>Are you sure? This deletes {{ x.ref }}{{ x.delWhere }}.</span><button class="btn btn-primary" onClick="{{ x.del }}" style="background:#c5221f;border-color:#c5221f">Yes, delete</button><button class="btn btn-ghost" onClick="{{ x.cancel }}">Cancel</button></span></sc-if></div></sc-for>
+      </div></sc-if>
+    </div>
     </sc-if>
     <sc-if value="{{ pt.job }}" hint-placeholder-val="{{ true }}">
-    <p style="margin:0;font-size:15px;color:var(--color-neutral-800);text-wrap:pretty">{{ J.req }}</p>
 
     <div style="display:flex;flex-direction:column;gap:3px"><h6 style="margin:0;color:var(--color-neutral-700)">Next action · {{ J.due }}</h6><span style="font-size:14px">{{ J.nact }}</span></div>
-    <sc-if value="{{ isLead }}"><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn btn-primary" onClick="{{ buildQuote }}" style="min-height:42px">{{ quoteL }}</button><button class="btn btn-secondary" onClick="{{ markLost }}">Mark lost</button></div></sc-if>
+    <sc-if value="{{ isLead }}"><button class="btn btn-ghost" onClick="{{ markLost }}" style="align-self:flex-start;padding-left:0;font-size:13px">Mark as lost</button></sc-if>
     <sc-if value="{{ isQuoted }}">
       <div style="display:flex;flex-direction:column;gap:8px">
         <h6 style="margin:0;color:var(--color-neutral-700)">Book a slot</h6>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ slots }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.onClick }}" style="font:inherit;font-size:13px;padding:8px;cursor:pointer;border:1px solid var(--color-divider);background:{{ s.bg }};color:{{ s.fg }}">{{ s.label }}</button></sc-for></div>
-        <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn btn-primary" onClick="{{ book }}" style="min-height:42px">Book and confirm on WhatsApp</button><button class="btn btn-secondary" onClick="{{ buildQuote }}">Edit quote</button></div>
+        <button class="btn btn-primary" onClick="{{ book }}" style="min-height:42px">Book and confirm on WhatsApp</button>
       </div>
     </sc-if>
     <sc-if value="{{ isBooked }}"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px">Booked for <b>{{ J.bookedL }}</b></span><button class="btn btn-primary" onClick="{{ markDone }}" style="min-height:42px">Mark job done and start aftercare</button></div></sc-if>
@@ -821,6 +833,8 @@ const jdQuotes=txt=>{txt=String(txt||'');const out=[];const re=/<callout\b[^>]*>
   const tb=[];txt.replace(/\n\n(\|[^\n]+\|\n)+/g,(x,_,i)=>{tb.push(x);return x;});return out;};
 const jdText=t=>String(t).replace(/<mention[^>]*>([^<]*)<\/mention>/g,'$1').replace(/<mention[^>]*\/>/g,'(link)').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<(?!\/?(b|i)>)[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\\([\\`*_{}\[\]()#+\-.!:|>~])/g,'$1');
 const jdSegs=line=>{const out=[];let b=false,it=false;String(line).split(/(<\/?b>|<\/?i>|\*\*)/).forEach(tk=>{if(tk==='<b>'||(tk==='**'&&!b)){b=true;return;}if(tk==='</b>'||(tk==='**'&&b)){b=false;return;}if(tk==='<i>'){it=true;return;}if(tk==='</i>'){it=false;return;}if(tk)out.push({t:tk,w:b?'600':'400',fs:it?'italic':'normal'});});return out;};
+// Address for the contact card: the "Where:" line in the Notion JOB DETAILS box, plus the postcode if missing.
+const jdWhere=J=>{const pc=String(J.pc||'').trim();const m=J.det&&jdText(String(J.det.raw||'')).match(/Where\s*:\s*(?:<\/b>|\*\*)?\s*([^·\n<]+)/i);let a=m?m[1].replace(/\*\*/g,'').trim().replace(/[,.;\s]+$/,''):'';if(!a)return pc;return pc&&!a.toUpperCase().replace(/\s/g,'').includes(pc.toUpperCase().replace(/\s/g,''))?a+', '+pc:a;};
 const jdParse=raw=>{const blocks=[];let tog=null,waitTitle=false;
   String(raw||'').split('\n').forEach(l0=>{let l=l0.trim();if(!l)return;
     if(/^<callout\b/.test(l)||l==='</callout>')return;
@@ -1067,8 +1081,8 @@ class Component extends DCLogic {
       paste:s.waPaste||'',onPaste:e=>this.setState({waPaste:e.target.value}),add:()=>{const raw=String(this.state.waPaste||'').trim();if(!raw){this.setState({waSt:'Paste messages first.'});return;}if(!J.nid){this.setState({waSt:'Not saved: this job has no Notion page yet.'});return;}if(!J.det){this.detLoad(J.id,true);this.setState({waSt:'Loading the saved thread first. Tap Add again in a moment.'});return;}const a=waParse(raw);if(!a.length){this.setState({waSt:'No time or date found. In WhatsApp select 2 or more messages, then copy and paste again.'});return;}const old=(J.det&&J.det.wa)||[],n=waMerge(old,a).length-old.length;if(!n){this.setState({waSt:'Nothing new: all '+a.length+' already in the thread.',waPaste:''});return;}this.waSave(J.id,a,n,a.length-n);},
       st:s.waSt||'',
       open:waLink(J.phone,''),refresh:()=>this.detLoad(J.id,true)};}
-  jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^Contact\s*:/i.test(t);});
-    return {show:!!J.nid,has:blocks.length>0,none:!blocks.length&&st!=='loading',stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
+  jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^(Contact|Where|Received|Source)\b[^:]{0,12}:/i.test(t);}).filter(b=>!(b.kind==='t'&&/verbatim|checkatrade request/i.test(b.title||'')));
+    return {show:!!J.nid,has:blocks.length>0,useReq:!blocks.length,none:!blocks.length&&st!=='loading',stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
       refresh:()=>this.detLoad(J.id,true),
       nq:(qsOf(J).some(e=>e.qid)?[]:((J.det&&J.det.nq)||[])).map((raw,i)=>{const bl=jdParse(raw);const key=J.id+'|nq'+i,o=!!open[key];const first=bl.find(b=>b.kind==='p');const title=first?first.segs.map(g=>g.t).join('').replace(/\s+/g,' ').slice(0,90):'Quote';
         const rows=bl.filter(b=>b!==first).map(b=>({isP:b.kind==='p',isR:b.kind==='r',segs:b.segs||[],l:b.l||[],r:b.r||'',rw:b.rb?'600':'400'}));
@@ -1274,7 +1288,8 @@ class Component extends DCLogic {
       markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};
     const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit,fromN=!!ncon(J);
-    const C={view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),srcL:fromN?'from Notion':'',
+    const addr=jdWhere(J);const C={view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),srcL:fromN?'from Notion':'',addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
+      facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
       nameL:J.full||J.name,phoneL:ph||'Not on file',emailL:em||'Not on file',phC:ph?'var(--color-text)':'var(--color-neutral-500)',emC:em?'var(--color-text)':'var(--color-neutral-500)',
       telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,phOp:ph?'1':'0.4',phPe:ph?'auto':'none',emOp:em?'1':'0.4',emPe:em?'auto':'none',
       phone:J.phone||'',email:J.email||'',onPhone:e=>{const v=e.target.value;this.upd(j=>({...j,phone:v}));},onEmail:e=>{const v=e.target.value;this.upd(j=>({...j,email:v}));}};
@@ -1363,7 +1378,7 @@ class Component extends DCLogic {
           open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);},
           back:e=>{e.stopPropagation();if(ci>0)move(j.id,STG[ci-1]);},fwd:e=>{e.stopPropagation();if(ci<STG.length-1)move(j.id,STG[ci+1]);}}))};})};
     return {BD,PP,TH,FN,themeName:curT,fontName:curF,covRef:this.covRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
-      pt:s.view==='map'?{job:false,con:false,rt:true}:{job:!['con'].includes(s.pTab),con:s.pTab==='con',rt:false},pTabN:s.view==='map'?1:2,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route planner']]:[['job','Job'],['con','Messages & drafts']]).map(([k,l])=>{const on=s.view==='map'?true:((s.pTab==='con'?'con':'job')===k);return {fs:s.view==='map'?'28px':'13px',ff:s.view==='map'?'var(--font-heading)':'inherit',label:l,onClick:()=>set({pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
+      pt:s.view==='map'?{job:false,con:false,rt:true}:{job:!['con'].includes(s.pTab),con:s.pTab==='con',rt:false},pTabN:s.view==='map'?1:2,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route planner']]:[['job','Job'],['con','Messages']]).map(([k,l])=>{const on=s.view==='map'?true:((s.pTab==='con'?'con':'job')===k);return {fs:s.view==='map'?'28px':'13px',ff:s.view==='map'?'var(--font-heading)':'inherit',label:l,onClick:()=>set({pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
       C,DR,F,P2,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
   renderVals(){
     this.sched();
