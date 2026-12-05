@@ -212,6 +212,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     </sc-if>
     <sc-if value="{{ pt.rt }}">
     <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--color-neutral-700)">Start from</span><div class="seg"><sc-for list="{{ RT.startOpts }}" as="o" hint-placeholder-count="2"><span class="seg-opt" onClick="{{ o.onClick }}" style="cursor:pointer;font-size:12px;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div><span style="font-size:12px;color:var(--color-neutral-700)">{{ RT.startNote }}</span></div>
             <sc-if value="{{ RT.noBase }}"><button class="btn btn-ghost" onClick="{{ toSet }}" style="align-self:flex-start;padding-left:0;font-size:12px">Set your base in Settings</button></sc-if>
       <sc-if value="{{ RT.has }}">
         <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:-2px 0 -4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.1">{{ RT.min }}</span><span style="font-size:14px;color:var(--color-neutral-800)">{{ RT.mi }}</span><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ RT.cost }}</span></div>
@@ -896,7 +897,7 @@ const NX={"SYDENHAM|becky":["Commercial","WhatsApp","Home staging business (Litt
 const nx=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NX[p+'|'+f]||null;};
 const ncon=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NCON[p+'|'+f]||null;};
 const withCon=j=>{const c=ncon(j);if(!c)return j;return {...j,phone:j.phone||c[0],email:j.email||c[1],full:j.full||c[2]};};
-const PERSIST=['pcLL','jobs','nextId','sel','base','navApp','rList','purposeBy','finds','cover','preset','minVal','jobTypes','alerts','pros'];
+const PERSIST=['pcLL','jobs','nextId','sel','base','navApp','rList','purposeBy','finds','cover','preset','startMode','minVal','jobTypes','alerts','pros'];
 const SRC=[{k:'Facebook group',c:'FB'},{k:'Facebook Marketplace',c:'FM'},{k:'Gumtree',c:'GT'},{k:'Google',c:'GG'},{k:'Google Maps',c:'GM'},{k:'Nextdoor',c:'ND'},{k:'Job board',c:'JB'},{k:'Letting agent',c:'LA'},{k:'Facilities company',c:'FC'}];
 const SRC_C=Object.fromEntries(SRC.map(x=>[x.k,x.c]));
 const JT=['Handyman / small repairs','Carpentry','Decorating','Kitchens / bathrooms','Building / extensions','Maintenance contracts','End-of-tenancy / voids','Subcontract labour'];
@@ -1114,16 +1115,16 @@ class Component extends DCLogic {
     if(PERSIST.some(k=>ps[k]!==s[k])){try{const o={};PERSIST.forEach(k=>o[k]=s[k]);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
     if(s.view==='set'){if(!this.cmap)setTimeout(()=>this.initCover(),30);else if(ps.view!=='set')setTimeout(()=>this.cmap&&this.cmap.invalidateSize(),50);}
     if(ps.cover!==s.cover)this.styleCover();if(ps.base!==s.base)this.drawCentre();
-    if(ps.sel!==s.sel||ps.base!==s.base||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
+    if(ps.sel!==s.sel||ps.base!==s.base||ps.here!==s.here||ps.startMode!==s.startMode||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
     if(ps.jobs!==s.jobs&&(!s.route||s.route.key!==this.skey()))this.loadFor();
     if(!this.map)return;
     if(ps.jobs!==s.jobs)this.geocode();
     if(ps.pcLL!==s.pcLL&&this.map){const J=this.cur(),c=J&&this.ll(J);this._fitted=null;}
     if(ps.jobs!==s.jobs||ps.sel!==s.sel||ps.filt!==s.filt||ps.q!==s.q||ps.cover!==s.cover||ps.pcLL!==s.pcLL||ps.rList!==s.rList||ps.view!==s.view)this.drawPins();
-    if(ps.stores!==s.stores||ps.route!==s.route||ps.sel!==s.sel||ps.sMode!==s.sMode||ps.base!==s.base||ps.rList!==s.rList)this.drawStores();
+    if(ps.stores!==s.stores||ps.route!==s.route||ps.sel!==s.sel||ps.sMode!==s.sMode||ps.base!==s.base||ps.here!==s.here||ps.startMode!==s.startMode||ps.rList!==s.rList)this.drawStores();
     if(ps.storeSel!==s.storeSel)this.markSel(ps.storeSel,s.storeSel);
     if(ps.navApp!==s.navApp)Object.values(this._sm||{}).forEach(m=>{if(m.isPopupOpen())m.getPopup().setContent(()=>this.storePopup(m._x));});
-    if(ps.view!==s.view&&(s.view==='jobs'||s.view==='map'))[50,250].forEach(t=>setTimeout(()=>this.map&&this.map.invalidateSize(),t));if(ps.view!==s.view&&s.view==='map')setTimeout(()=>{if(!this.map)return;const J=this.cur(),c=J&&this.ll(J);this.map.invalidateSize();if(c)this.map.setView(c,12,{animate:false});[150,700,1500].forEach(t=>setTimeout(()=>{if(this.map&&this.state.view==='map'){const m=this.map;m.invalidateSize({pan:false});const rs=new Set();m.eachLayer(l=>{try{if(l instanceof window.L.Path){const r=m.getRenderer(l);if(r)rs.add(r);}}catch(e){}});rs.forEach(r=>{try{r._update();}catch(e){}});m.panBy([0,1],{animate:false});}},t));},900);
+    if(ps.view!==s.view&&(s.view==='jobs'||s.view==='map'))[50,250].forEach(t=>setTimeout(()=>this.map&&this.map.invalidateSize(),t));if(ps.view!==s.view&&s.view==='map')setTimeout(()=>{if(!this.map)return;const J=this.cur(),c=J&&this.ll(J);this.map.invalidateSize();if(c){if(s.route&&s.route.key===this.skey())this.fitAll();else this.map.setView(c,12,{animate:false});}[150,700,1500].forEach(t=>setTimeout(()=>{if(this.map&&this.state.view==='map'){const m=this.map;m.invalidateSize({pan:false});const rs=new Set();m.eachLayer(l=>{try{if(l instanceof window.L.Path){const r=m.getRenderer(l);if(r)rs.add(r);}}catch(e){}});rs.forEach(r=>{try{r._update();}catch(e){}});m.panBy([0,1],{animate:false});}},t));},900);
     if(ps.sel!==s.sel&&ps.sel!=null&&window.matchMedia&&window.matchMedia('(max-width:760px) and (pointer:coarse)').matches&&s.mv!=='job'){setTimeout(()=>{this.setState({mv:'job'});window.scrollTo(0,0);},0);}
     if(ps.sel!==s.sel){const j=s.jobs.find(x=>x.id===s.sel),c=j&&this.ll(j);if(c)this.map.setView(c,Math.min(Math.max(this.map.getZoom(),12),13),{animate:true});}
     {const rt=s.route&&s.route.key===this.skey(),k=this.skey()+'|'+s.sMode+'|'+(rt?'r':''),st=s.stores.all;if(((st&&st.status==='ok')||rt)&&k!==this._fitted){this._fitted=k;this.fitAll();}}
@@ -1134,17 +1135,22 @@ class Component extends DCLogic {
   geocode(){const nk=p=>(p||'').toUpperCase().replace(/\s/g,'');const s=this.state,have=s.pcLL||{},todo=[...new Set(s.jobs.map(j=>nk(j.pc)).filter(p=>p.length>4&&/\d[A-Z]{2}$/.test(p)&&!(p in have)&&!(this._gq||{})[p]))];
     if(!todo.length)return;this._gq={...(this._gq||{}),...Object.fromEntries(todo.map(p=>[p,1]))};
     geoPC().then(tb=>{const add={};todo.forEach(p=>{add[p]=tb[p]||null;});this.setState(st=>({pcLL:{...(st.pcLL||{}),...add}}));});}
-  skey(){const b=this.state.base;return (b?b.pc:'')+'|'+this.full().map(x=>x.k+':'+x.ll.join(',')).join(';');}
+  // Route start: your live location (default) or the saved base.
+  start(){const s=this.state;if(s.startMode!=='base'&&s.here)return {pc:'My location',ll:s.here,gps:true};return s.base||null;}
+  locate(){if(this.state.startMode==='base'||!navigator.geolocation||this._loc)return;this._loc=true;
+    navigator.geolocation.getCurrentPosition(p=>{this._loc=false;this.setState({here:[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)],hereErr:''});},
+      e=>{this._loc=false;this.setState({hereErr:e&&e.code===1?'Location is blocked for this app. Using your base.':'Could not get your location. Using your base.'});},{enableHighAccuracy:false,timeout:10000,maximumAge:120000});}
+  skey(){const b=this.start();return (b?b.pc:'')+'|'+this.full().map(x=>x.k+':'+x.ll.join(',')).join(';');}
   rawRoute(){const s=this.state;return s.rList||[{k:'base'},{k:'lead:'+s.sel}];}
   full(){const s=this.state;return this.rawRoute().map(x=>{
-      if(x.k==='base')return s.base?{k:'base',base:true,ll:s.base.ll,label:'Base · '+s.base.pc,kind:'Start / finish'}:null;
+      if(x.k==='base'){const b=this.start();return b?{k:'base',base:true,ll:b.ll,label:b.gps?'My location':'Base · '+b.pc,kind:'Start'}:null;}
       if(x.k.startsWith('lead:')){const j=s.jobs.find(y=>'lead:'+y.id===x.k);if(!j)return null;return {k:x.k,lead:j.id,ll:this.ll(j),label:(j.full||j.name)+' · '+j.job+' · '+(j.pc||''),kind:x.kind||(s.purposeBy||{})[j.id]||'Job visit'};}
       return x;}).filter(x=>x&&x.ll);}
   setFull(fn){const n=fn(this.full()).map(x=>x.base?{k:'base'}:x.lead!=null?{k:x.k,kind:x.kind}:x);if(!n.some(x=>x.k==='base'))n.unshift({k:'base'});this.setState({rList:n});}
   onRoute(k){return this.rawRoute().some(x=>x.k===k);}
   stops(){return this.full().filter(x=>!x.base);}
   addStop(st){this.setFull(a=>{if(a.some(x=>x.k===st.k))return a;const n=[...a];if(n.length>1&&n[n.length-1].base)n.splice(n.length-1,0,st);else n.push(st);return n;});}
-  loadFor(){const J=this.cur(),jl=this.jll(J),b=this.state.base,key=this.skey();this.setState({storeSel:null});
+  loadFor(){const J=this.cur(),jl=this.jll(J),b=this.start(),key=this.skey();this.setState({storeSel:null});
     const fl=this.full();
     if(fl.length>=2){const pts=fl.map(x=>x.ll);
     (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():Promise.reject(0)):Promise.reject(0)).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this.fitSoon(key);})
@@ -1167,7 +1173,7 @@ class Component extends DCLogic {
       this._sLoading=false;this.setState(st=>({stores:{...st.stores,all:{status:'ok',list}}}));
     }).catch(()=>{this._sLoading=false;this.setState(st=>({stores:{...st.stores,all:{status:'err'}}}));});
   }
-  shops(){const s=this.state,J=this.cur(),jl=this.jll(J),b=s.base,st=s.stores.all;if(!jl||!st||st.status!=='ok')return [];
+  shops(){const s=this.state,J=this.cur(),jl=this.jll(J),b=this.start(),st=s.stores.all;if(!jl||!st||st.status!=='ok')return [];
     const direct=b?est(b.ll,jl):0;
     return st.list.map(x=>{const tJob=est(x.ll,jl),det=b?est(b.ll,x.ll)+tJob-direct:null;return {...x,tJob,det,near:tJob<=20,onWay:b?det<=6:false};})
       .filter(x=>s.sMode==='Near job'?x.near:s.sMode==='On the way'?x.onWay:(x.near||x.onWay))
@@ -1180,7 +1186,8 @@ class Component extends DCLogic {
   drawStores(){const L=window.L;if(!this.map)return;if(!this.sLayer)this.sLayer=L.layerGroup().addTo(this.map);this.sLayer.clearLayers();this._sm={};const s=this.state,J=this.cur(),jl=this.jll(J);
     if(s.route&&s.route.key===this.skey()){L.polyline(s.route.coords,{color:'#1967d2',weight:9,opacity:1,interactive:false}).addTo(this.sLayer);L.polyline(s.route.coords,{color:'#4285f4',weight:6,opacity:1,dashArray:s.route.estd?'8 8':null,interactive:false}).addTo(this.sLayer);}
     if(jl)L.circle(jl,{radius:5400,color:'#4285f4',weight:1.5,dashArray:'5 6',fillColor:'#4285f4',fillOpacity:0.04,interactive:false}).addTo(this.sLayer);
-    if(s.base)L.marker(s.base.ll,{icon:L.divIcon({html:`<div style="width:30px;height:30px;box-sizing:border-box;background:#1a73e8;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ICON_HOME}</div>`,className:'',iconSize:[30,30]}),zIndexOffset:900}).bindTooltip('Base · '+s.base.pc,{direction:'top',offset:[0,-12]}).addTo(this.sLayer);
+    const sp=this.start();if(sp&&sp.gps)L.circleMarker(sp.ll,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('You are here',{direction:'top'}).addTo(this.sLayer);
+    else if(s.base)L.marker(s.base.ll,{icon:L.divIcon({html:`<div style="width:30px;height:30px;box-sizing:border-box;background:#1a73e8;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ICON_HOME}</div>`,className:'',iconSize:[30,30]}),zIndexOffset:900}).bindTooltip('Base · '+s.base.pc,{direction:'top',offset:[0,-12]}).addTo(this.sLayer);
     let nS=0;this.full().forEach((st)=>{if(st.base)return;const k=nS++;L.marker(st.ll,{icon:L.divIcon({html:`<div style="width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:#fff;border:3px solid #1a73e8;color:#1a73e8;font:700 12px/18px Arial;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${k+1}</div>`,className:'',iconSize:[24,24]}),zIndexOffset:1800}).bindTooltip(`<b>Stop ${k+1}</b> · ${esc(st.kind)}<br>${esc(st.label)}`,{direction:'top',offset:[0,-12],className:'sel'}).bindPopup(()=>{const el=document.createElement('div');const R=this.routeCtl(st.k,()=>{});const lid=st.lead!=null?st.lead:null;el.innerHTML=`<div style="font:600 14px var(--font-body);color:#202124">Stop ${k+1} · ${esc(st.kind)}</div><div style="font:13px var(--font-body);color:#3c4043;margin:2px 0 6px">${esc(st.label)}</div>${R.html}`+(lid!=null?`<button data-a="open" style="width:100%;margin-top:6px;font:12px var(--font-body);padding:7px;border:1px solid #dadce0;border-radius:6px;background:#fff;cursor:pointer">Open job</button>`:'');R.bind(el);const ob=el.querySelector('[data-a=open]');if(ob)ob.onclick=()=>{this.map&&this.map.closePopup();this.setState({sel:lid,view:'jobs'});};return el;},{offset:[0,-8],minWidth:230}).addTo(this.sLayer);});
     this.shops().forEach(x=>{const on=x.id===s.storeSel,B=BADGE[x.brand],w=B.w;
       const html=`<div style="position:relative;width:${w}px;height:22px;box-sizing:border-box;background:${B.bg};color:${B.fg};border:2px solid ${x.onWay?'#188038':'#fff'};border-radius:5px;display:flex;align-items:center;justify-content:center;font:800 11px/1 Arial,Helvetica,sans-serif;letter-spacing:-0.2px;box-shadow:0 1px 4px rgba(0,0,0,.35);${on?'transform:scale(1.2);':''}">${B.t}${x.onWay?'<span style="position:absolute;top:-7px;right:-7px;width:14px;height:14px;border-radius:50%;background:#188038;color:#fff;border:1.5px solid #fff;font:700 9px/11px Arial;text-align:center">✓</span>':''}</div>`;
@@ -1221,7 +1228,7 @@ class Component extends DCLogic {
   upd(fn,id){this.setState(s=>{const k=id??s.sel;return {jobs:s.jobs.map(j=>j.id===k?fn(j):j)};});}
   cur(){return this.state.jobs.find(j=>j.id===this.state.sel)||this.state.jobs[0];}
   ensureQ(){const J=this.cur();if(!J.q){const e=qsOf(J)[0];if(e)this.upd(j=>({...j,q:JSON.parse(JSON.stringify(e.q)),qcur:e.ref}));else this.upd(j=>({...j,q:newQ(j)}))};}
-  go(view){if(view==='quote'||view==='mat')this.ensureQ();this.setState({view});window.scrollTo(0,0);}
+  go(view){if(view==='quote'||view==='mat')this.ensureQ();if(view==='map')this.locate();this.setState({view});window.scrollTo(0,0);}
   send(via){const J=this.cur(),T=qTotals(J.q);this.upd(j=>({...j,st:'Quoted',qd:TODAY,val:Math.round(T.total),hrs:T.H,q:{...j.q,sent:{via,d:TODAY}},nact:'Follow up on quote',nad:addD(TODAY,2),log:[...j.log,{d:TODAY,t:`Quote ${g0(T.total)} sent on ${via}`}]}));}
   ctx(){return {min:this.state.minVal,jt:this.state.jobTypes,inCover:pc=>this.inCover(pc)};}
   inCover(pc){const d=dist(pc),s=this.state;if(!d)return false;if(s.cover)return s.cover.includes(d);const ll=(this._cent||{})[d]||OUT[d];return !!ll&&hav(this.ctr().ll,ll)/1.609<=s.preset;}
@@ -1260,7 +1267,7 @@ class Component extends DCLogic {
       markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};
     const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
-    const addr=jdWhere(J);const C={menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>this.go('map'),view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
+    const addr=jdWhere(J);const C={menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>{if(this.state.rList&&!this.onRoute('lead:'+J.id))this.addStop({k:'lead:'+J.id});this.go('map');},view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
       facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
       nameL:J.full||J.name,phoneL:ph||'Not on file',emailL:em||'Not on file',phC:ph?'var(--color-text)':'var(--color-neutral-500)',emC:em?'var(--color-text)':'var(--color-neutral-500)',
       telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,phOp:ph?'1':'0.4',phPe:ph?'auto':'none',emOp:em?'1':'0.4',emPe:em?'auto':'none',
@@ -1393,7 +1400,7 @@ class Component extends DCLogic {
     const c=s.cap,setC=o=>this.setState(st=>({cap:{...st.cap,...o}})),setP=k=>e=>{const val=e.target.value;this.setState(st=>({cap:{...st.cap,p:{...st.cap.p,[k]:val}}}));};
     const stops=this.stops(),fl=this.full(),rtv=s.route&&s.route.key===this.skey()?s.route:null,pur=(s.purposeBy||{})[J.id]||'Job visit',fmi=m=>m.toFixed(1)+' mi',jl0=this.jll(J);
     const nodes=fl;let nn=0;const nums=fl.map(x=>x.base?'⌂':String(++nn));
-    const RT={clear:()=>{this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();},clrL:s.rClr?'Tap again to clear':'Clear route',clrBg:s.rClr?'#c5221f':'#fff',clrFg:s.rClr?'#fff':'#c5221f',clearTap:()=>{if(s.rClr){clearTimeout(this._clrT);this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();this.lvNote('Route cleared');}else{this.setState({rClr:true});clearTimeout(this._clrT);this._clrT=setTimeout(()=>this.setState({rClr:false}),4000);}},has:!!s.base,noBase:!s.base,mi:rtv?fmi(rtv.mi):fl.length<2?'0 mi':'…',min:rtv?rtv.min+' min drive'+(rtv.estd?' (estimate)':''):fl.length<2?'Add a stop to plan a route':'Calculating route…',cost:rtv?`Mileage at HMRC 45p/mi: ${g2(rtv.mi*0.45)}`:'',
+    const RT={clear:()=>{this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();},clrL:s.rClr?'Tap again to clear':'Clear route',clrBg:s.rClr?'#c5221f':'#fff',clrFg:s.rClr?'#fff':'#c5221f',clearTap:()=>{if(s.rClr){clearTimeout(this._clrT);this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();this.lvNote('Route cleared');}else{this.setState({rClr:true});clearTimeout(this._clrT);this._clrT=setTimeout(()=>this.setState({rClr:false}),4000);}},has:!!this.start(),noBase:!this.start(),startOpts:[['gps','My location'],['base','Base']].map(([k,l])=>({label:l,...((s.startMode||'gps')===k?ON:OFF),onClick:()=>{set({startMode:k});if(k==='gps')setTimeout(()=>this.locate(),0);}})),startNote:(s.startMode||'gps')==='gps'?(s.here?'':(s.hereErr||'Finding your location…')):(s.base?'':'No base set yet.'),mi:rtv?fmi(rtv.mi):fl.length<2?'0 mi':'…',min:rtv?rtv.min+' min drive'+(rtv.estd?' (estimate)':''):fl.length<2?'Add a stop to plan a route':'Calculating route…',cost:rtv?`Mileage at HMRC 45p/mi: ${g2(rtv.mi*0.45)}`:'',
       legs:nodes.map((n,k)=>{const dg=s.rDrag,ov=s.rOver,nx=rtv&&rtv.legs&&rtv.legs[k];return {num:nums[k],label:n.label,kind:n.kind,canDel:!n.base,
         leg:k<nodes.length-1?(nx?nx.min+' min · '+fmi(nx.mi):''):'',
         cBg:n.base?'var(--color-accent)':'var(--color-bg)',cFg:n.base?'#fff':'var(--color-accent-800)',cBd:n.base?'var(--color-accent)':'var(--color-accent)',
