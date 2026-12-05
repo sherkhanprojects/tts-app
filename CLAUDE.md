@@ -2,16 +2,25 @@
 
 Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a time, no jargon.
 
+## Key facts
+- The app is called "TTS App". Never use "ttsAppv3" or "v3".
+- Repo: tts-app. Live on Cloudflare at tts-app.trusttigersolutions.workers.dev, with the engine in the "tts-api" Worker.
+- Data lives in Notion (TTS JOBS database). Notion is the source of truth.
+- All app changes are made here and go live through Cloudflare. There is no other copy of the app.
+
 ## Structure
-- `app/` → Cloudflare Worker **tts-app** (static files in `app/public/`). URL: tts-app.trusttigersolutions.workers.dev
+- `app/` → Cloudflare Worker **tts-app** (static files in `app/public/`).
 - `api/` → Cloudflare Worker **tts-api** (`api/worker.js`): password check (header x-tts-key), Notion bridge, Google Routes. Secrets live in Cloudflare only: APP_PASSWORD, NOTION_KEY, GMAPS_KEY. Never put keys in code.
 - Pushing to `main` deploys both workers automatically (Cloudflare Workers Builds, root dirs `app` and `api`).
 
 ## How the app works
-- `app/public/index.html` is the same app as the Claude artifact "ttsAppv3" (backup copy). `cf-shim.js` replaces Claude's connectors: it sends Notion calls to tts-api `/api/mcp` and routes to `/api/route`.
-- Notion is the source of truth (Tiger HQ → TTS JOBS data source b6deee5b-2efb-4431-8453-f54c1a06eb9c, TTS QUOTES).
+- `app/public/index.html` is the app. `cf-shim.js` sends Notion calls to tts-api `/api/mcp` and routes to `/api/route`.
+- Notion: Tiger HQ → TTS JOBS data source b6deee5b-2efb-4431-8453-f54c1a06eb9c, TTS QUOTES.
 - Gmail/Calendar are not available on Cloudflare yet (they run through Claude chat).
+
+## Old names kept on purpose (do not change)
+- Browser storage key `tts-app-live` (changing it wipes saved data on phones).
+- `ttsAppv3` in the quote-callout check in `index.html` (it spots quote notes written by the old app in Notion).
 
 ## Rules
 - Keep changes small. Test logic with node before pushing.
-- When the app changes here, tell Sher the Claude artifact copy may need the same change.
