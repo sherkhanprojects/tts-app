@@ -19,7 +19,8 @@
 .tmj.vw-map>*:nth-child(1){display:none!important}
 @media (min-width:761px),(pointer:fine){
 .tmj.vw-jobs{grid-template-columns:minmax(300px,2fr) minmax(420px,3fr)!important}
-.tmj.vw-map{grid-template-columns:minmax(0,1fr) minmax(560px,680px)!important}
+.tmj.vw-map{grid-template-columns:minmax(0,1fr) minmax(320px,min(440px,45%))!important}
+.rsplit{grid-template-columns:minmax(0,1fr)!important}.rsplit>div+div{padding-left:0!important;border-left:0!important;padding-top:14px;border-top:1px solid var(--color-divider)}
 }
 @media (max-width:760px) and (pointer:coarse){.tmj.vw-map>div:nth-child(2){height:62vh!important}
 .rsplit{gap:10px!important}.rsplit>div+div{padding-left:10px!important}.slegend{display:none!important}
@@ -1127,6 +1128,7 @@ class Component extends DCLogic {
     if(ps.cover!==s.cover)this.styleCover();if(ps.base!==s.base)this.drawCentre();
     if(ps.sel!==s.sel||ps.base!==s.base||ps.here!==s.here||ps.startMode!==s.startMode||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
     if(ps.jobs!==s.jobs&&(!s.route||s.route.key!==this.skey()))this.loadFor();
+    if(ps.view!==s.view&&s.view==='map'&&(!s.route||s.route.key!==this.skey()))this.loadFor();
     if(!this.map)return;
     if(ps.jobs!==s.jobs)this.geocode();
     if(ps.pcLL!==s.pcLL&&this.map){const J=this.cur(),c=J&&this.ll(J);this._fitted=null;}
@@ -1148,7 +1150,7 @@ class Component extends DCLogic {
   // Route start: your live location (default) or the saved base.
   start(){const s=this.state;if(s.startMode!=='base'&&s.here)return {pc:'My location',ll:s.here,gps:true};return s.base||null;}
   locate(){if(this.state.startMode==='base'||!navigator.geolocation||this._loc)return;this._loc=true;
-    navigator.geolocation.getCurrentPosition(p=>{this._loc=false;this.setState({here:[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)],hereErr:''});},
+    navigator.geolocation.getCurrentPosition(p=>{this._loc=false;const nh=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];if(this.state.here&&hav(this.state.here,nh)<0.3){if(this.state.hereErr)this.setState({hereErr:''});return;}this.setState({here:[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)],hereErr:''});},
       e=>{this._loc=false;this.setState({hereErr:e&&e.code===1?'Location is blocked for this app. Using your base.':'Could not get your location. Using your base.'});},{enableHighAccuracy:false,timeout:10000,maximumAge:120000});}
   skey(){const b=this.start();return (b?b.pc:'')+'|'+this.full().map(x=>x.k+':'+x.ll.join(',')).join(';');}
   rawRoute(){const s=this.state;return s.rList||[{k:'base'},{k:'lead:'+s.sel}];}
@@ -1162,8 +1164,10 @@ class Component extends DCLogic {
   addStop(st){this.setFull(a=>{if(a.some(x=>x.k===st.k))return a;const n=[...a];if(n.length>1&&n[n.length-1].base)n.splice(n.length-1,0,st);else n.push(st);return n;});}
   loadFor(){const J=this.cur(),jl=this.jll(J),b=this.start(),key=this.skey();this.setState({storeSel:null});
     const fl=this.full();
-    if(fl.length>=2){const pts=fl.map(x=>x.ll);
-    (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():r.text().then(t=>{let m=t;try{m=JSON.parse(t).error||t;}catch(e){}return Promise.reject(String(m||('HTTP '+r.status)).slice(0,160));})):Promise.reject('not on Cloudflare')).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this.fitSoon(key);})
+    if(fl.length>=2){const pts=fl.map(x=>x.ll);this._rc=this._rc||{};
+    if(this._rc[key]){this.setState({route:this._rc[key]});this.fitSoon(key);}
+    else if(this.state.view!=='map'){if(this.state.route&&this.state.route.key!==key)this.setState({route:null});}
+    else (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():r.text().then(t=>{let m=t;try{m=JSON.parse(t).error||t;}catch(e){}return Promise.reject(String(m||('HTTP '+r.status)).slice(0,160));})):Promise.reject('not on Cloudflare')).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this._rc[key]=this.state.route;this.fitSoon(key);})
     .catch(why=>{if(this.skey()!==key)return;const legs=pts.slice(1).map((p,k)=>({min:Math.round(est(pts[k],p)),mi:hav(pts[k],p)*1.35/1.609}));this.setState({route:{key,min:legs.reduce((a,l)=>a+l.min,0),mi:legs.reduce((a,l)=>a+l.mi,0),legs,coords:pts,estd:true,why:typeof why==='string'?why:(why&&why.message)||'no connection'}});this.fitSoon(key);});}
     else this.setState({route:null});
     this.loadStores();
