@@ -112,10 +112,15 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
         <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:6px">
           <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:600;flex:1;min-width:0">{{ C.nameL }}</span><button onClick="{{ C.toggle }}" style="font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ C.editL }}</button></div>
           <sc-if value="{{ C.view }}" hint-placeholder-val="{{ true }}">
-            <div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:5px 6px;font-size:15px;align-items:baseline">
-              <span aria-hidden="true">📍</span><span style="overflow-wrap:anywhere">{{ C.addrL }}</span>
-              <span aria-hidden="true">📞</span><span style="color:{{ C.phC }}">{{ C.phoneL }}</span>
-              <span aria-hidden="true">✉️</span><span style="color:{{ C.emC }};overflow-wrap:anywhere">{{ C.emailL }}</span>
+            <div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px 8px;font-size:15px;align-items:center">
+              <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span><button type="button" onClick="{{ C.toMap }}" title="Show on the map" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px">{{ C.addrL }}</button>
+              <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"></path><path fill="#fff" d="M16.9 14.2c-.3-.1-1.6-.8-1.8-.9-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1a7 7 0 0 1-3.5-3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"></path></svg></span><span style="position:relative;min-width:0"><button type="button" onClick="{{ C.phTap }}" title="WhatsApp, call or text" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px;color:{{ C.phC }};pointer-events:{{ C.phPe }}">{{ C.phoneL }}</button>
+                <sc-if value="{{ C.menu }}"><div onClick="{{ C.menuOff }}" style="position:fixed;inset:0;z-index:40"></div><div role="menu" style="position:absolute;left:0;top:calc(100% + 4px);z-index:41;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:170px">
+                  <a href="{{ C.waU }}" target="_blank" rel="noopener" onClick="{{ C.menuOff }}" style="display:flex;gap:10px;align-items:center;padding:11px 14px;color:var(--color-text);text-decoration:none;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"></path><path fill="#fff" d="M16.9 14.2c-.3-.1-1.6-.8-1.8-.9-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1a7 7 0 0 1-3.5-3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"></path></svg>WhatsApp</a>
+                  <a href="{{ C.telU }}" onClick="{{ C.menuOff }}" style="display:flex;gap:10px;align-items:center;padding:11px 14px;color:var(--color-text);text-decoration:none;border-top:1px solid var(--color-divider)"><span style="width:18px;text-align:center">📞</span>Call</a>
+                  <a href="{{ C.smsU }}" onClick="{{ C.menuOff }}" style="display:flex;gap:10px;align-items:center;padding:11px 14px;color:var(--color-text);text-decoration:none;border-top:1px solid var(--color-divider)"><span style="width:18px;text-align:center">💬</span>Text message</a>
+                </div></sc-if></span>
+              <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span><a href="{{ C.mailU }}" title="Email" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px;color:{{ C.emC }};pointer-events:{{ C.emPe }}">{{ C.emailL }}</a>
             </div>
           </sc-if>
           <sc-if value="{{ C.editing }}">
@@ -126,12 +131,6 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
         <div style="flex:1 1 170px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px;align-content:start;padding-left:12px;border-left:1px solid var(--color-divider)">
           <sc-for list="{{ C.facts }}" as="f" hint-placeholder-count="5"><span style="color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-weight:500">{{ f.v }}</span></sc-for>
         </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
-        <a class="btn btn-primary" href="{{ C.waU }}" target="_blank" rel="noopener" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">WhatsApp</a>
-        <a class="btn btn-secondary" href="{{ C.telU }}" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">Call</a>
-        <a class="btn btn-secondary" href="{{ C.smsU }}" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">Text</a>
-        <a class="btn btn-secondary" href="{{ C.mailU }}" style="font-size:13px;text-align:center;padding-left:4px;padding-right:4px;opacity:{{ C.emOp }};pointer-events:{{ C.emPe }}">Email</a>
       </div>
       <sc-if value="{{ CJ.has }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700)">Other jobs for {{ CJ.first }}:</span><sc-for list="{{ CJ.items }}" as="o" hint-placeholder-count="1"><button type="button" onClick="{{ o.open }}" style="font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);cursor:pointer">{{ o.label }} · {{ o.st }}</button></sc-for></div></sc-if>
     </div>
@@ -1261,7 +1260,7 @@ class Component extends DCLogic {
       markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};
     const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
-    const addr=jdWhere(J);const C={view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
+    const addr=jdWhere(J);const C={menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>this.go('map'),view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
       facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
       nameL:J.full||J.name,phoneL:ph||'Not on file',emailL:em||'Not on file',phC:ph?'var(--color-text)':'var(--color-neutral-500)',emC:em?'var(--color-text)':'var(--color-neutral-500)',
       telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,phOp:ph?'1':'0.4',phPe:ph?'auto':'none',emOp:em?'1':'0.4',emPe:em?'auto':'none',
@@ -1437,7 +1436,7 @@ class Component extends DCLogic {
       reset:()=>{this.setState({jobs:seed(),nextId:100,sel:28,view:'jobs',filt:'All'});},
       filts:Object.keys(FILT).map(k=>({label:k,n:s.jobs.filter(FILT[k]).length,...(s.filt===k?ON:OFF),onClick:()=>set({filt:k})})),
       listCount:vis.length+(s.q?' match':' shown'),
-      list:vis.map(l=>({...l,...scB(scoreJ(l,this.ctx())),due:due(l),c:ST_C[l.st],dueFg:l.nad<TODAY&&!['Done','Lost'].includes(l.st)?'var(--color-accent-800)':'var(--color-neutral-700)',dueW:l.nad<=TODAY?'600':'400',bg:l.id===s.sel?'var(--color-accent-100)':'transparent',bar:l.id===s.sel?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>{set({sel:l.id,pTab:'job',mv:'job'});window.scrollTo(0,0);}})),
+      list:vis.map(l=>({...l,...scB(scoreJ(l,this.ctx())),due:due(l),c:ST_C[l.st],dueFg:l.nad<TODAY&&!['Done','Lost'].includes(l.st)?'var(--color-accent-800)':'var(--color-neutral-700)',dueW:l.nad<=TODAY?'600':'400',bg:l.id===s.sel?'var(--color-accent-100)':'transparent',bar:l.id===s.sel?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>{set({sel:l.id,pTab:'job',mv:'job',cMenu:false});window.scrollTo(0,0);}})),
       keyOpen:!!s.keyOpen,keyL:s.keyOpen?'Hide key':'Key',toggleKey:()=>set({keyOpen:!s.keyOpen}),
       legend:['Lead','In Progress','Quoted','Booked','Done'].map(k=>({k,c:ST_C[k]})),
       mapRef:this.mapRef,
