@@ -599,11 +599,17 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
   <div style="overflow:auto;padding:22px 24px 40px;display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--color-divider)">
     <div style="display:flex;flex-direction:column"><button class="btn btn-ghost" onClick="{{ toJobs }}" style="align-self:flex-start;padding-left:0;font-size:12px">← Jobs</button><span style="font-family:var(--font-heading);font-weight:600;font-size:28px">Settings</span></div>
     <section style="display:flex;flex-direction:column;gap:10px">
+      <h6 style="margin:0;color:var(--color-neutral-700)">Starting point</h6>
+      <div style="display:flex;gap:6px"><input class="input" value="{{ SH.baseIn }}" onChange="{{ SH.onBaseIn }}" placeholder="Home postcode, e.g. SE4 1XZ" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ SH.setBase }}" style="white-space:nowrap">Set base</button></div>
+      <span style="font-size:12px;color:var(--color-neutral-700)">{{ SH.baseL }}</span>
+      <span style="font-size:12px;color:var(--color-accent-800)">{{ SH.baseErr }}</span>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Hardware stores to show</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.modes }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Send routes and directions to</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.navs }}" as="n" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ n.onClick }}" style="cursor:pointer;font-size:12px;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</span></sc-for></div></div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
       <div style="display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Coverage</h6><span style="margin-left:auto;font-size:12px;font-weight:600">{{ CV.count }}</span></div>
       <span style="font-size:13px;color:var(--color-neutral-800);text-wrap:pretty">Click districts on the map to add or remove them. Lead Finder marks posts outside your coverage as out of area.</span>
-      <div style="display:flex;gap:6px"><input class="input" value="{{ CV.centreIn }}" onChange="{{ CV.onCentreIn }}" placeholder="Centre postcode, e.g. BR1" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ CV.setCentre }}" style="white-space:nowrap">Set centre</button></div>
-      <span style="font-size:12px;color:var(--color-accent-800)">{{ CV.err }}</span>
-      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Quick fill from {{ CV.centreL }}</span><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ CV.presets }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ p.bg }};color:{{ p.fg }}">{{ p.label }}</button></sc-for><button onClick="{{ CV.clear }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)">Clear</button></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Quick fill around {{ CV.centreL }}</span><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ CV.presets }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ p.bg }};color:{{ p.fg }}">{{ p.label }}</button></sc-for><button onClick="{{ CV.clear }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)">Clear</button></div></div>
       <div style="display:flex;gap:6px"><input class="input" value="{{ CV.addIn }}" onChange="{{ CV.onAddIn }}" placeholder="Add a district, e.g. TN13" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ CV.add }}">Add</button></div>
       <div style="display:flex;flex-wrap:wrap;gap:4px;max-height:200px;overflow:auto"><sc-for list="{{ CV.list }}" as="d" hint-placeholder-count="12"><button onClick="{{ d.del }}" title="Remove" style="font:inherit;font-size:11px;padding:3px 6px;cursor:pointer;border:1px solid var(--color-divider);background:var(--color-accent-100);color:var(--color-accent-900);display:flex;gap:4px"><span>{{ d.n }}</span><span>×</span></button></sc-for></div>
     </section>
@@ -612,21 +618,6 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Minimum job value</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ LF.mins }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Job types to target</span><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ LF.types }}" as="t" hint-placeholder-count="8"><button onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">New lead alerts</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ LF.alerts }}" as="a" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ a.onClick }}" style="cursor:pointer;font-size:12px;background:{{ a.bg }};color:{{ a.fg }}">{{ a.label }}</span></sc-for></div></div>
-    </section>
-    <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
-      <div style="display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Colour theme</h6><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ themeName }}</span></div>
-      <span style="font-size:12px;color:var(--color-neutral-700)">Pastel: Mint, Lavender, Peach · Bright: Ocean, Tangerine, Berry</span>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px"><sc-for list="{{ TH }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;font-weight:{{ t.fw }};padding:6px;cursor:pointer;border:{{ t.bd }};background:var(--color-bg);color:var(--color-text);display:flex;flex-direction:column;gap:6px;align-items:stretch"><span style="display:grid;grid-template-columns:1fr 1fr;height:22px"><span style="background:{{ t.bg0 }};border:1px solid var(--color-divider)"></span><span style="background:{{ t.bg1 }}"></span></span><span>{{ t.label }}</span></button></sc-for></div>
-      <div style="display:flex;align-items:baseline;margin-top:6px"><h6 style="margin:0;color:var(--color-neutral-700)">Font</h6><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ fontName }}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px"><sc-for list="{{ FN }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.onClick }}" style="font:inherit;font-family:{{ f.ff }};cursor:pointer;border:{{ f.bd }};background:{{ f.bg }};color:var(--color-text);padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left"><span style="font-size:22px;font-weight:600;line-height:1">Aa</span><span style="font-size:12px">{{ f.label }}</span></button></sc-for></div>
-    </section>
-    <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
-      <h6 style="margin:0;color:var(--color-neutral-700)">Route planner</h6>
-      <div style="display:flex;gap:6px"><input class="input" value="{{ SH.baseIn }}" onChange="{{ SH.onBaseIn }}" placeholder="Base postcode, e.g. SE4 1XZ" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ SH.setBase }}" style="white-space:nowrap">Set base</button></div>
-      <span style="font-size:12px;color:var(--color-neutral-700)">{{ SH.baseL }}</span>
-      <span style="font-size:12px;color:var(--color-accent-800)">{{ SH.baseErr }}</span>
-      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Hardware stores to show</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.modes }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
-      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Send routes and directions to</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.navs }}" as="n" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ n.onClick }}" style="cursor:pointer;font-size:12px;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</span></sc-for></div></div>
     </section>
   </div>
   <div style="position:relative;min-height:0;z-index:0">
@@ -898,26 +889,13 @@ const waLine=o=>{const [d,t]=o.ts.split('T'),[y,mo,da]=d.split('-');return `[${t
 const waBody=(msgs,stamp)=>'#TTS-WA synced '+stamp+'\n'+msgs.map(waLine).join('\n');
 const drFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n#TTS-DRAFT[^\n]*\n([\s\S]*?)\n```/);return m?m[1].trim():'';};
 const waFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n(#TTS-WA[\s\S]*?)\n```/);return m?m[1]:null;};
-const THEMES={Steel:null,
-Mint:{bg:'#e8f7f0',head:'#bde8d7',r:['#dcf3ea','#bde8d7','#93d8bf','#5fc3a2','#2fa883','#23906f','#1b7559','#155c47','#0f4435']},
-Lavender:{bg:'#f1ecfc',head:'#d8ccf6',r:['#ebe5fb','#d8ccf6','#bda9ef','#9f83e5','#8163d6','#6b4dbf','#573d9e','#44307c','#33245c']},
-Peach:{bg:'#fff0e7',head:'#ffd0b8',r:['#ffe6d9','#ffd0b8','#fdb18f','#f78f65','#e8703f','#cc5a2d','#a84822','#84381b','#612914']},
-Ocean:{bg:'#eaf3ff',head:'#8cbcff',r:['#dbeaff','#b9d7ff','#8cbcff','#5a9dff','#1f7aff','#0f63e0','#0b4fb5','#083c8a','#062b63']},
-Tangerine:{bg:'#fff1e0',head:'#ffb366',r:['#ffe8cc','#ffd29e','#ffb366','#ff9533','#f06a00','#d35d00','#b04d00','#8a3c00','#622b00']},
-Berry:{bg:'#fdebf3',head:'#f48bb9',r:['#fcdbea','#f9b9d6','#f48bb9','#ec5b9a','#d6307b','#b82466','#951c52','#73153f','#520e2c']}};
-const FONTS={'Barlow':{b:'Barlow',hd:'Barlow Condensed',q:'Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600'},
-'Poppins':{b:'Poppins',hd:'Poppins',q:'Poppins:wght@400;500;600'},
-'Nunito':{b:'Nunito',hd:'Nunito',q:'Nunito:wght@400;500;600;700'},
-'Lato':{b:'Lato',hd:'Lato',q:'Lato:wght@400;700'},
-'Montserrat':{b:'Montserrat',hd:'Montserrat',q:'Montserrat:wght@400;500;600'},
-'Source Sans 3':{b:'Source Sans 3',hd:'Source Sans 3',q:'Source+Sans+3:wght@400;500;600'}};
-const THEME_SW={Steel:['#f2f2f3','#5980a6'],Mint:['#bde8d7','#2fa883'],Lavender:['#d8ccf6','#8163d6'],Peach:['#ffd0b8','#e8703f'],Ocean:['#8cbcff','#1f7aff'],Tangerine:['#ffb366','#f06a00'],Berry:['#f48bb9','#d6307b']};
+const MINT={bg:'#e8f7f0',head:'#bde8d7',r:['#dcf3ea','#bde8d7','#93d8bf','#5fc3a2','#2fa883','#23906f','#1b7559','#155c47','#0f4435']};
 const NCON={"BR87LS|liz":["+44 7914 821608","",""],"SYDENHAM|becky":["+44 7545 757143","",""],"SE92HD|michael":["+44 7594 888381","",""],"SE153EJ|kelly":["+44 77121 11833","kellybarrett1980@icloud.com",""],"SE41PY|john":["+44 78506 95828","2pvnwjzh78@privaterelay.appleid.com",""],"SE233DH|hilary":["+44 77367 76034","hilarytrevelyan@mac.com",""],"SE280GJ|andrew":["+44 73972 92926","",""],"SE264NQ|caroline":["","cmmoore@protonmail.com","Caroline Moore"],"SE137HQ|michael":["+447895265449","","Michael Portlock"],"SE153XH|tanya":["+447983326076","","Tanya Hassan"],"SE193HR|ade":["0770 688 7654","","Ade Tijani"],"EC1V0BQ|martyn":["+447976919581","","Martyn Emmerson"],"SE280LH|moushumee":["+44 7821 962220","priobdas@gmail.com",""],"DA175HD|eroni":["+44 7594 758634","",""],"SE128JG|titilope":["+447969396637","","Titilope Okubena"],"SE64BG|sara":["+44 7889 791400","",""],"SE231BS|sean":["+44 75048 02405","sweensean@gmail.com","Sean Sweeney"],"SE233PL|michella":["+44 77001 27689","michellacoleman.hr22@gmail.com","Michella Coleman"],"BR35PH|ramao":["+447827051785","","Ramao Netto"],"SE266TW|katherine":["+447454141148","","Katherine Banks"],"SE233DZ|patience":["+44 75552 19263","emwantap@yahoo.co.uk","Patience Emwanta"],"SE137HQ|lucy":["+447500478065","","Lucy Russell-Sharp"],"BR12BT|jane":["+44 78340 82385","","Jane Hunter"],"SE152BJ|joseph":["+44 78370 94611","josephpricemail@gmail.com","Joseph Price"],"SE231NU|famela":["+447926922820","","Famela Medina"],"SE58EB|susana":["+447593935204","","Susana Rosa"],"BR27HJ|nathalie":["+44 78430 61050","nathalie.caswell@gmail.com","Nathalie Caswell"],"BR76AQ|benjamin":["+447463756862","benap7@gmail.com","Benjamin Pearson"],"SE229HD|andrew":["+44 77376 83103","hellomcbride@hotmail.com","Andrew McBride"],"SE57TF|natasha":["+44 79284 70413","tashafrost@icloud.com","Natasha Frost"],"DA144NX|christopher":["+44 79716 91411","cansell05@aol.com","Christopher Ansell"],"DA158PU|daniela":["+44 7889 552013","danielabianca11@hotmail.com","Daniela Figueiredo"],"EC4R1EB|blair":["+44 77965 50193","blairrankine@gmail.co.uk","Blair Rankine"],"SE58GB|miranda":["+44 7805 121555","",""],"BR49EG|nick":["+44 78757 25629","nicoladilello123@hotmail.com","Nick Di Lello"],"EC2Y5EB|gurpreet":["+44 78252 87391","gurpreet.rai@almalasers.com","Gurpreet Rai"],"SE154AN|jennifer":["+44 77610 36706","jennifer_singh@yahoo.com","Jennifer Singh"],"SE61NA|ronald":["+44 77182 10947","ronhuntley8@gmail.com","Ronald Huntley"],"SE229EU|daniel":["+44 77110 30401","dpkeane144@gmail.com","Daniel Keane"],"SE41XZ|annie":["+44 77952 85022","4.48dreaming@gmail.com",""],"DA53AW|ka":["","boguszendaya@gmail.com",""],"SE41DZ|julia":["07531 948672","julia.field74@hotmail.co.uk",""],"SE136BZ|ben":["+44 7734 103532","",""],"BR33NH|eileen":["+44 7908 227464","",""],"EC2N3AR|will":["+44 7769 112076","","Will Whay"],"SE228LA|liam":["+44 7507 563735","lscannell65@gmail.com","Liam Scannell"],"SE191XF|prasun":["","",""],"SE96JH|charlene":["","",""],"BR52LY|david":["","",""]};
 const NX={"SYDENHAM|becky":["Commercial","WhatsApp","Home staging business (Little Barn Door). WhatsApp Business."],"SE264NQ|caroline":["Landlord","WhatsApp",""],"DA175HD|eroni":["","WhatsApp",""],"SE64BG|sara":["","WhatsApp","Sara is Liam's mum. Checkatrade customer: Liam Smith."],"BR12BT|jane":["","WhatsApp",""],"SE229HD|andrew":["Landlord","","Access: Thomas (tenant) +44 7796 062242"],"SE58GB|miranda":["","WhatsApp",""],"EC2Y5EB|gurpreet":["Commercial","",""],"DA53AW|ka":["","Email","07867 745452 is Sher's own WhatsApp, not the customer."],"SE136BZ|ben":["","WhatsApp","Also on Checkatrade chat."],"BR33NH|eileen":["","WhatsApp","Also on Checkatrade chat."],"EC2N3AR|will":["","WhatsApp",""],"SE120JG|titilope":["","","Same number as a cancelled canopy lead: check it."],"SE128JG|titilope":["","","Same number as a cancelled canopy lead: check it."]};
 const nx=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NX[p+'|'+f]||null;};
 const ncon=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NCON[p+'|'+f]||null;};
 const withCon=j=>{const c=ncon(j);if(!c)return j;return {...j,phone:j.phone||c[0],email:j.email||c[1],full:j.full||c[2]};};
-const PERSIST=['pcLL','theme','font','jobs','nextId','sel','base','navApp','rList','purposeBy','finds','cover','centre','preset','minVal','jobTypes','alerts','pros'];
+const PERSIST=['pcLL','jobs','nextId','sel','base','navApp','rList','purposeBy','finds','cover','preset','minVal','jobTypes','alerts','pros'];
 const SRC=[{k:'Facebook group',c:'FB'},{k:'Facebook Marketplace',c:'FM'},{k:'Gumtree',c:'GT'},{k:'Google',c:'GG'},{k:'Google Maps',c:'GM'},{k:'Nextdoor',c:'ND'},{k:'Job board',c:'JB'},{k:'Letting agent',c:'LA'},{k:'Facilities company',c:'FC'}];
 const SRC_C=Object.fromEntries(SRC.map(x=>[x.k,x.c]));
 const JT=['Handyman / small repairs','Carpentry','Decorating','Kitchens / bathrooms','Building / extensions','Maintenance contracts','End-of-tenancy / voids','Subcontract labour'];
@@ -975,16 +953,10 @@ class Component extends DCLogic {
   mapRef=React.createRef();covRef=React.createRef();
   state=(()=>{let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
     return {rList:sv?.rList||null,rDrag:null,rOver:null,purposeBy:sv?.purposeBy||{},navApp:sv?.navApp||null,base:sv?.base||null,baseIn:sv?.base?.pc||'',baseErr:'',stores:{},route:null,sMode:'Both',storeSel:null,jobs:(sv?.jobs||seed()).map(withCon),nextId:sv?.nextId||100,sel:sv?.sel??28,view:'jobs',filt:'All',slot:0,cap:{open:false,step:'paste',src:'Facebook group',text:SAMPLE,p:null},
-      pcLL:sv?.pcLL||{},theme:sv?.theme||null,font:sv?.font||'Barlow',q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
-      cover:sv?.cover||null,centre:sv?.centre||{pc:'BR1',ll:[51.4057,0.0158]},centreIn:sv?.centre?.pc||'BR1',cErr:'',addIn:'',preset:sv?.preset||25,dStat:'idle',
+      pcLL:sv?.pcLL||{},q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
+      cover:sv?.cover||null,addIn:'',preset:sv?.preset||25,dStat:'idle',
       minVal:sv?.minVal??100,jobTypes:sv?.jobTypes||JT.slice(),alerts:sv?.alerts||'Live',pros:sv?.pros||{},week:0,pSel:0};})();
-  applyTheme(){const st0=document.documentElement.style,fk=this.state.font||'Barlow',F=FONTS[fk]||FONTS.Barlow;
-    if(fk==='Barlow'){st0.removeProperty('--font-body');st0.removeProperty('--font-heading');}
-    else{const id='tts-font-'+fk.replace(/\s/g,'');if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+F.q+'&display=swap';document.head.appendChild(l);}
-      st0.setProperty('--font-body','"'+F.b+'", system-ui, sans-serif');st0.setProperty('--font-heading','"'+F.hd+'", system-ui, sans-serif');}
-    const t=THEMES[this.state.theme||'Mint'],st=st0,ks=['bg','accent',...[1,2,3,4,5,6,7,8,9].map(i=>'accent-'+i+'00')];
-    if(!t){ks.forEach(k=>st.removeProperty('--color-'+k));st.removeProperty('--tts-head');return;}st.setProperty('--tts-head',t.head);
-    st.setProperty('--color-bg',t.bg);st.setProperty('--color-accent',t.r[4]);t.r.forEach((c,i)=>st.setProperty('--color-accent-'+(i+1)+'00',c));}
+  applyTheme(){const st=document.documentElement.style,t=MINT;st.setProperty('--tts-head',t.head);st.setProperty('--color-bg',t.bg);st.setProperty('--color-accent',t.r[4]);t.r.forEach((c,i)=>st.setProperty('--color-accent-'+(i+1)+'00',c));}
   componentDidMount(){this.liveInit();this.applyTheme();this.geocode();this._t=setInterval(()=>{if(window.L&&this.mapRef.current){clearInterval(this._t);this.initMap();}},100);
     this._live=setTimeout(()=>{if(this.state.finds.some(f=>f.id===LIVE_FIND.id))return;this.setState(st=>({finds:[{...LIVE_FIND},...st.finds],toast:st.alerts==='Live'?LIVE_FIND.id:null}));},12000);}
   componentWillUnmount(){clearInterval(this._t);clearTimeout(this._live);if(this.map)this.map.remove();if(this.cmap)this.cmap.remove();}
@@ -1082,7 +1054,7 @@ class Component extends DCLogic {
       st:s.waSt||'',
       open:waLink(J.phone,''),refresh:()=>this.detLoad(J.id,true)};}
   jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^(Contact|Where|Received|Source)\b[^:]{0,12}:/i.test(t);}).filter(b=>!(b.kind==='t'&&/verbatim|checkatrade request/i.test(b.title||'')));
-    return {show:!!J.nid,has:blocks.length>0,useReq:!blocks.length,none:!blocks.length&&st!=='loading',stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
+    return {show:!!J.nid,has:blocks.length>0,useReq:!blocks.length,stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
       refresh:()=>this.detLoad(J.id,true),
       nq:(qsOf(J).some(e=>e.qid)?[]:((J.det&&J.det.nq)||[])).map((raw,i)=>{const bl=jdParse(raw);const key=J.id+'|nq'+i,o=!!open[key];const first=bl.find(b=>b.kind==='p');const title=first?first.segs.map(g=>g.t).join('').replace(/\s+/g,' ').slice(0,90):'Quote';
         const rows=bl.filter(b=>b!==first).map(b=>({isP:b.kind==='p',isR:b.kind==='r',segs:b.segs||[],l:b.l||[],r:b.r||'',rw:b.rb?'600':'400'}));
@@ -1116,7 +1088,7 @@ class Component extends DCLogic {
     else this.lvNote('Quote '+ref+' deleted');}
   qlVals(J){const s=this.state,qs=qsOf(J),open=s.qPrev;const stL={saving:'Saving to Notion…',ok:'In Notion ✓',err:'Not in Notion · tap Save again',local:'Saved in app',page:'From the Notion job page'};
     const dirty=J.q&&J.qcur&&(()=>{const e=qs.find(x=>x.ref===J.qcur);return e&&JSON.stringify(e.q)!==JSON.stringify({...J.q});})();
-    const nn=0;return {hasNq:nn>0,n:qs.length+nn,noneAll:!qs.length&&!nn,none:!qs.length,has:qs.length>0,multi:qs.length>1,
+    return {none:!qs.length,has:qs.length>0,multi:qs.length>1,
       saveL:J.qcur?'Save '+J.qcur:'Save quote',curL:J.qcur?(dirty?'Editing '+J.qcur+' · unsaved changes':'Editing '+J.qcur+' · saved'):'New quote · not saved yet',
       save:()=>this.qSaveBtn(),newQ:()=>this.qNew(),
       items:qs.map(x=>{const isOpen=open===J.id+'|'+x.ref,cur=J.qcur===x.ref;return {view:()=>this.setState({qv:{src:'ql',ref:x.ref}}),ref:x.ref,label:x.lbl||(x.st==='page'?'From Notion page':'Quote'),total:g0(x.total),sub:(x.H?hrs(x.H)+' · ':'')+x.q.tasks.length+' items'+(x.q.sent?' · sent '+d2(x.q.sent.d):''),stL:stL[x.st]||'',stC:x.st==='err'?'#c5221f':x.st==='ok'?'#188038':'var(--color-neutral-700)',
@@ -1138,9 +1110,9 @@ class Component extends DCLogic {
   componentDidUpdate(){}
   sched(){if(this._pend)return;this._pend=true;setTimeout(()=>{this._pend=false;const s=this.state,ps=this._ps||{};this._ps=s;if(ps!==s){try{this.liveSync(ps);}catch(e){console.warn('liveSync',e);}this.sync(ps);}},0);}
   sync(ps){const s=this.state;
-    this.applyTheme();if(PERSIST.some(k=>ps[k]!==s[k])){try{const o={};PERSIST.forEach(k=>o[k]=s[k]);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+    if(PERSIST.some(k=>ps[k]!==s[k])){try{const o={};PERSIST.forEach(k=>o[k]=s[k]);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
     if(s.view==='set'){if(!this.cmap)setTimeout(()=>this.initCover(),30);else if(ps.view!=='set')setTimeout(()=>this.cmap&&this.cmap.invalidateSize(),50);}
-    if(ps.cover!==s.cover)this.styleCover();if(ps.centre!==s.centre)this.drawCentre();
+    if(ps.cover!==s.cover)this.styleCover();if(ps.base!==s.base)this.drawCentre();
     if(ps.sel!==s.sel||ps.base!==s.base||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
     if(ps.jobs!==s.jobs&&(!s.route||s.route.key!==this.skey()))this.loadFor();
     if(!this.map)return;
@@ -1251,10 +1223,10 @@ class Component extends DCLogic {
   go(view){if(view==='quote'||view==='mat')this.ensureQ();this.setState({view});window.scrollTo(0,0);}
   send(via){const J=this.cur(),T=qTotals(J.q);this.upd(j=>({...j,st:'Quoted',qd:TODAY,val:Math.round(T.total),hrs:T.H,q:{...j.q,sent:{via,d:TODAY}},nact:'Follow up on quote',nad:addD(TODAY,2),log:[...j.log,{d:TODAY,t:`Quote ${g0(T.total)} sent on ${via}`}]}));}
   ctx(){return {min:this.state.minVal,jt:this.state.jobTypes,inCover:pc=>this.inCover(pc)};}
-  inCover(pc){const d=dist(pc),s=this.state;if(!d)return false;if(s.cover)return s.cover.includes(d);const ll=(this._cent||{})[d]||OUT[d];return !!ll&&hav(s.centre.ll,ll)/1.609<=s.preset;}
-  byRadius(mi){const s=this.state,C=this._cent||OUT;return Object.keys(C).filter(n=>hav(s.centre.ll,C[n])/1.609<=mi).sort();}
+  inCover(pc){const d=dist(pc),s=this.state;if(!d)return false;if(s.cover)return s.cover.includes(d);const ll=(this._cent||{})[d]||OUT[d];return !!ll&&hav(this.ctr().ll,ll)/1.609<=s.preset;}
+  byRadius(mi){const s=this.state,C=this._cent||OUT;return Object.keys(C).filter(n=>hav(this.ctr().ll,C[n])/1.609<=mi).sort();}
   initCover(){const L=window.L;if(this.cmap||!L||!this.covRef.current)return;
-    this.cmap=L.map(this.covRef.current).setView(this.state.centre.ll,10);try{this._ro2=new ResizeObserver(()=>this.cmap&&this.cmap.invalidateSize());this._ro2.observe(this.covRef.current);}catch(e){}
+    this.cmap=L.map(this.covRef.current).setView(this.ctr().ll,10);try{this._ro2=new ResizeObserver(()=>this.cmap&&this.cmap.invalidateSize());this._ro2.observe(this.covRef.current);}catch(e){}
     this.covRef.current.style.background='#2b3a42';this.cmap.attributionControl.addAttribution('Districts © OS Open data');
     this.cLayer=L.layerGroup().addTo(this.cmap);this.drawCentre();this.loadDistricts();setTimeout(()=>this.cmap&&this.cmap.invalidateSize(),120);}
   loadDistricts(){if(this._dLoad)return;this._dLoad=true;this.setState({dStat:'loading'});const L=window.L;
@@ -1268,10 +1240,9 @@ class Component extends DCLogic {
       if(!this.state.cover)this.setState({cover:this.byRadius(this.state.preset)});
       this.setState({dStat:'ok',dN:Object.keys(this._dLay).length});this.styleCover();});}
   styleCover(){const c=new Set(this.state.cover||[]);Object.entries(this._dLay||{}).forEach(([n,l])=>{const on=c.has(n);l.setStyle({color:on?'#ffc400':'#ffffff',weight:on?2:0.7,opacity:on?1:0.5,fillColor:'#ffc400',fillOpacity:on?0.33:0.02});});}
-  drawCentre(){const L=window.L;if(!this.cmap)return;if(this._cm)this._cm.remove();this._cm=L.circleMarker(this.state.centre.ll,{radius:7,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Centre · '+this.state.centre.pc,{direction:'top'}).addTo(this.cmap);}
+  drawCentre(){const L=window.L;if(!this.cmap)return;if(this._cm)this._cm.remove();this._cm=L.circleMarker(this.ctr().ll,{radius:7,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Starting point · '+this.ctr().pc,{direction:'top'}).addTo(this.cmap);}
   toggleD(n){this.setState(s=>{const c=s.cover||[];return {cover:c.includes(n)?c.filter(x=>x!==n):[...c,n].sort(),preset:null};});}
-  setCentre(){const pc=(this.state.centreIn||'').trim().toUpperCase();if(!pc)return;const full=pc.replace(/\s/g,'').length>4&&/\d[A-Z]{2}$/.test(pc.replace(/\s/g,''));
-    geoLook(pc).then(ll=>{if(ll){this.setState({centre:{pc,ll},cErr:''});this.cmap&&this.cmap.setView(ll,10);}else this.setState({cErr:'Not on the built-in map. Try the district, e.g. BR1'});});}
+  ctr(){return this.state.base||{pc:'BR1',ll:[51.4057,0.0158]};}
   copy(txt,k){try{navigator.clipboard.writeText(txt);}catch(e){}this.setState({copied:k});setTimeout(()=>this.state.copied===k&&this.setState({copied:null}),1800);}
   accept(f,sc){const id=this.state.nextId,notion=(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title;
     const nj={id,name:f.cname||f.who,phone:f.phone||'',email:f.email||'',post:f.url||'',job:f.title,st:'Lead',src:f.src,cat:JT_CAT[f.jt]||'Multi-skill',pc:f.pc,req:f.text,val:f.est,hrs:null,nact:'Send WhatsApp/Gmail drafts with two slots',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],log:[{d:TODAY,t:'Found on '+f.src+' via Lead Finder (score '+sc+')'},{d:TODAY,t:'Notion page: '+notion},...(f.url?[{d:TODAY,t:'Post: '+f.url}]:[])]};
@@ -1287,8 +1258,8 @@ class Component extends DCLogic {
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
       markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};
-    const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit,fromN=!!ncon(J);
-    const addr=jdWhere(J);const C={view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),srcL:fromN?'from Notion':'',addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
+    const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
+    const addr=jdWhere(J);const C={view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
       facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
       nameL:J.full||J.name,phoneL:ph||'Not on file',emailL:em||'Not on file',phC:ph?'var(--color-text)':'var(--color-neutral-500)',emC:em?'var(--color-text)':'var(--color-neutral-500)',
       telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,phOp:ph?'1':'0.4',phPe:ph?'auto':'none',emOp:em?'1':'0.4',emPe:em?'auto':'none',
@@ -1334,7 +1305,7 @@ class Component extends DCLogic {
       selL:pr.cat+' · '+pr.t,subj,body,srcL:/Letting|Block/.test(pr.cat)?'Letting agent':'Facilities company',
       gm:'https://mail.google.com/mail/?view=cm&fs=1&su='+enc(subj)+'&body='+enc(body),copy:()=>this.copy(subj+'\n\n'+body,'pros'),copyL:s.copied==='pros'?'Copied':'Copy'};
     const cov=s.cover||[];
-    const CV={count:s.cover?cov.length+' districts':'Loading…',centreIn:s.centreIn,onCentreIn:e=>set({centreIn:e.target.value}),setCentre:()=>this.setCentre(),err:s.cErr,centreL:s.centre.pc,
+    const CV={count:s.cover?cov.length+' districts':'Loading…',centreL:this.ctr().pc,
       presets:PRESETS.map(([l,m])=>({label:l,...(s.preset===m?ON:OFF),onClick:()=>set({cover:this.byRadius(m),preset:m})})),clear:()=>set({cover:[],preset:null}),
       addIn:s.addIn,onAddIn:e=>set({addIn:e.target.value}),add:()=>{const n=(s.addIn||'').trim().toUpperCase().replace(/\s.*/,'');if(!n)return;set({cover:[...new Set([...cov,n])].sort(),addIn:'',preset:null});},
       list:cov.map(n=>({n,del:()=>this.toggleD(n)})),
@@ -1344,11 +1315,6 @@ class Component extends DCLogic {
       alerts:['Live','Twice daily','Morning digest'].map(k=>({label:k,...(s.alerts===k?ON:OFF),onClick:()=>set({alerts:k})}))};
     const tf=s.toast&&all.find(f=>f.id===s.toast);
     const T={on:!!tf&&s.view!=='find',score:tf?tf.sc.n:'',title:tf?tf.title:'',sub:tf?tf.src+' · '+tf.where+' · '+tf.pc:'',close:()=>set({toast:null}),view:()=>set({toast:null,view:'find',fTab:'Inbox',fSel:s.toast})};
-    const curT=s.theme||'Mint',curF=s.font||'Barlow';
-    const FN=Object.keys(FONTS).map(k=>{const on=curF===k;return {label:k,ff:'"'+FONTS[k].b+'", system-ui, sans-serif',bd:on?'2px solid var(--color-accent)':'1px solid var(--color-divider)',bg:on?'var(--color-accent-100)':'var(--color-bg)',onClick:()=>{set({font:k});FN0(k);}};});
-    function FN0(k){if(k==='Barlow')return;const F=FONTS[k],id='tts-font-'+k.replace(/\s/g,'');if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+F.q+'&display=swap';document.head.appendChild(l);}}
-    Object.keys(FONTS).forEach(FN0);
-    const TH=Object.keys(THEMES).map(k=>({label:k,bg0:THEME_SW[k][0],bg1:THEME_SW[k][1],bd:curT===k?'2px solid var(--color-accent)':'1px solid var(--color-divider)',fw:curT===k?'600':'400',onClick:()=>set({theme:k})}));
     const nkP=p=>String(p||'').replace(/\D/g,'').replace(/^44/,'0'),grp={};
     s.jobs.forEach(j=>{const ph=nkP(j.phone),em=(j.email||'').toLowerCase().trim(),k=ph||em||('n:'+(j.full||j.name).toLowerCase());(grp[k]=grp[k]||[]).push(j);});
     const ppl=Object.entries(grp).map(([k,js])=>{const j0=js.find(x=>x.full)||js[0],ph=(js.find(x=>x.phone)||{}).phone||'',em=(js.find(x=>x.email)||{}).email||'',pcs=[...new Set(js.map(x=>x.pc).filter(Boolean))].join(', ');
@@ -1377,7 +1343,7 @@ class Component extends DCLogic {
           start:e=>{e.dataTransfer.setData('text/plain',String(j.id));e.dataTransfer.effectAllowed='move';this.setState({dragId:j.id});},end:()=>this.setState({dragId:null,dragOver:null}),
           open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);},
           back:e=>{e.stopPropagation();if(ci>0)move(j.id,STG[ci-1]);},fwd:e=>{e.stopPropagation();if(ci<STG.length-1)move(j.id,STG[ci+1]);}}))};})};
-    return {BD,PP,TH,FN,themeName:curT,fontName:curF,covRef:this.covRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
+    return {BD,PP,covRef:this.covRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
       pt:s.view==='map'?{job:false,con:false,rt:true}:{job:!['con'].includes(s.pTab),con:s.pTab==='con',rt:false},pTabN:s.view==='map'?1:2,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route planner']]:[['job','Job'],['con','Messages']]).map(([k,l])=>{const on=s.view==='map'?true:((s.pTab==='con'?'con':'job')===k);return {fs:s.view==='map'?'28px':'13px',ff:s.view==='map'?'var(--font-heading)':'inherit',label:l,onClick:()=>set({pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
       C,DR,F,P2,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
   renderVals(){
@@ -1476,7 +1442,7 @@ class Component extends DCLogic {
       J:{...J,bookedL:J.booked||d2(J.nad)+' (see next action)',pc:J.pc||'No postcode',valL:J.val!=null?g0(J.val):'Not priced',hrsL:J.hrs!=null?hrs(J.hrs):'Not estimated',recvL:d2(J.recv),due:due(J)},
       history:[...J.log].reverse().map(h=>({d:d2(h.d),t:h.t})),
       isLead:['Lead','In Progress'].includes(J.st),isQuoted:J.st==='Quoted',isBooked:J.st==='Booked',isDone:J.st==='Done',
-      quoteL:J.q?'Open quote':'Build quote',buildQuote:()=>go('quote'),toJobs:()=>go('jobs'),toMat:()=>go('mat'),toQuote:()=>go('quote'),
+      buildQuote:()=>go('quote'),toJobs:()=>go('jobs'),toMat:()=>go('mat'),toQuote:()=>go('quote'),
       markLost:()=>this.upd(j=>({...j,st:'Lost',log:[...j.log,{d:TODAY,t:'Marked lost'}]})),
       slots:SLOTS.map((l,i)=>({label:l,...(s.slot===i?ON:OFF),onClick:()=>set({slot:i})})),
       book:()=>{const i=s.slot;this.upd(j=>({...j,st:'Booked',booked:SLOTS[i],jd:SLOT_ISO[i],nact:'Attend '+SLOTS[i],nad:SLOT_ISO[i],log:[...j.log,{d:TODAY,t:'Booked for '+SLOTS[i]+', confirmed on WhatsApp'}]}));if(MCP)this.calBook(i);},
