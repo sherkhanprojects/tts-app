@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TTS App Live</title>
+<title>TTS App</title>
 <script src="./cf-shim.js"></script>
 <script src="./support.js"></script>
 </head>
@@ -792,7 +792,7 @@ const quoteMd=(J,q,ref,lab)=>{q=q||J.q;ref=ref||qRef(J);const T=qTotals(q);const
   if((q.items||[]).length){L.push('### Materials');if(q.mats)L.push('**Internal, not for client:** materials cost '+g2(q.mc!=null?q.mc:q.mats)+' · sourcing markup '+g2(q.mk||0)+' ('+(q.margin||0)+'%)');q.items.forEach(it=>L.push('- '+mdEsc(it.n)+' × '+it.qty+' · '+g2(it.p[it.sup]*it.qty)+' ('+(BRANDS[it.sup]||'')+')'));}
   if(q.mats)L.push('**Materials:** '+g0(q.mats));
   L.push('## Total: '+g0(T.total));
-  L.push(q.sent?'*Sent on '+q.sent.via+', '+d2(q.sent.d)+'.*':'*Draft in TTS App Live. Not sent yet.*');
+  L.push(q.sent?'*Sent on '+q.sent.via+', '+d2(q.sent.d)+'.*':'*Draft in TTS App. Not sent yet.*');
   L.push('```json\n'+JSON.stringify({tts:1,ref,label:lab||'',q}).replace(/```/g,'')+'\n```');
   return L.join('\n\n');};
 /* One quote per job: if old data holds several, keep the latest */
@@ -986,7 +986,7 @@ class Component extends DCLogic {
           return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
-        return {jobs,sel,sups:sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})),lv:{st:'ok',msg:'ttsAppv3 live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
+        return {jobs,sel,sups:sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})),lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
       this._lvAt=Date.now();
     }catch(e){const m=errMsg(e,SV_N);this.setState(st=>({lv:{st:'err',msg:m,at:st.lv&&st.lv.at,busy:false}}));this.lvNote(m,true);}
     finally{this._lvBusy=false;}}
@@ -1023,7 +1023,7 @@ class Component extends DCLogic {
       else{await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'update_properties',properties:qp,allow_async:false});
         await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'replace_content',new_str:md,allow_async:false});}
       const first=!j.qid&&!j.qurl;
-      if(first){try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · kept up to date from TTS App Live\n</callout>',allow_async:false});}catch(e){}}
+      if(first){try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · kept up to date from TTS App\n</callout>',allow_async:false});}catch(e){}}
       this.upd(x=>({...x,qbusy:false,qid,qsv:sig,val:Math.round(T.total),hrs:T.H,log:first?[...x.log,{d:TODAY,t:'Quote saved to Notion TTS QUOTES'}]:x.log}),id);
       this.lvNote('Quote saved to Notion · '+qRef(j)+' · '+g0(T.total));}
     catch(e){this.upd(x=>({...x,qbusy:false}),id);this.lvNote('Quote not saved. '+errMsg(e,SV_N),true);}}
@@ -1085,7 +1085,7 @@ class Component extends DCLogic {
         const pg=(p&&(p.pages||p.results))||[];qid=pg[0]&&(nIdOf(pg[0].url)||nIdOf(pg[0].id));
         if(!qid){const all=(JSON.stringify(p).replace(/-/g,'').match(/[0-9a-f]{32}/gi)||[]).filter(x=>![QDS_ID,NDS_ID,j.nid].map(y=>y.replace(/-/g,'')).includes(x.toLowerCase()));qid=all[0]||null;}
         if(!qid)throw {code:'tool_error',message:'Notion did not return the quote page'};
-        try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE '+ref+'</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · '+g0(T.total)+' · from ttsAppv3\n</callout>',allow_async:false});}catch(e){}}
+        try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE '+ref+'</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · '+g0(T.total)+' · from TTS App\n</callout>',allow_async:false});}catch(e){}}
       else{await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'update_properties',properties:qp,allow_async:false});
         await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'replace_content',new_str:md,allow_async:false});}
       setE({st:'ok',qid});this.upd(x=>({...x,qid}),id);this.lvNote('Quote '+ref+' saved to Notion · '+g0(T.total));}
