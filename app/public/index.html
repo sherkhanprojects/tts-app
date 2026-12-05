@@ -2,7 +2,13 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1e3a2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TTS App">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>TTS App</title>
 <script src="./cf-shim.js"></script>
 <script src="./support.js"></script>
@@ -31,8 +37,9 @@
 </style>
 <style>.th,.th button:not(.btn),.th .btn-ghost{color:#fff!important}.th{border-bottom-color:#14281d!important}</style>
 <style>@media (max-width:760px) and (pointer:coarse){
-.th{position:static!important}
-.mvbar.on{display:flex!important;position:sticky;top:0;z-index:1050;border-bottom:1px solid var(--color-divider);background:var(--color-bg);gap:1px}
+.th{position:sticky!important;top:0}
+.sc-host{height:auto!important;min-height:100dvh}
+.mvbar.on{display:flex!important;position:sticky;top:var(--thh,0px);z-index:1050;border-bottom:1px solid var(--color-divider);background:var(--color-bg);gap:1px}
 .tmj>div:nth-child(2){height:calc(100dvh - 160px)!important;min-height:320px}
 }
 @media (max-width:599px) and (pointer:coarse){
@@ -43,7 +50,7 @@
 .mvbar.on{display:none!important}
 .tmj.vw-jobs{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;align-items:start}
 .tmj.vw-jobs>*{border-bottom:0!important}
-.tmj.vw-jobs>div:first-child{position:sticky;top:0;max-height:100dvh!important;overflow:auto!important;border-right:1px solid var(--color-divider)!important}
+.tmj.vw-jobs>div:first-child{position:sticky;top:var(--thh,0px);max-height:calc(100dvh - var(--thh,0px))!important;overflow:auto!important;border-right:1px solid var(--color-divider)!important}
 .tmj.vw-jobs>div:first-child>div:last-child{overflow:visible!important}
 .tmj.vw-jobs>aside{padding:20px 14px!important}
 }
@@ -1496,5 +1503,6 @@ class Component extends DCLogic {
   }
 }
 </script>
+<script>(function(){var ro;function hook(){var h=document.querySelector('.sc-host header.th');if(!h||!h.offsetHeight){setTimeout(hook,300);return;}var set=function(){document.documentElement.style.setProperty('--thh',h.offsetHeight+'px');};set();if(window.ResizeObserver){ro=new ResizeObserver(set);ro.observe(h);}else window.addEventListener('resize',set);}hook();if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});})();</script>
 </body>
 </html>
