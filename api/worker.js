@@ -67,7 +67,6 @@ async function qds(env, input) {
   const ds = d.data_source_id || JOBS_DS;
   const body = { page_size: Math.min(d.page_size || 100, 100) };
   if (d.start_cursor) body.start_cursor = d.start_cursor;
-  if (d.filter) body.filter = d.filter;
   const j = await N(env, 'data_sources/' + ds + '/query', 'POST', body);
   return { results: j.results.map(p => ({ url: 'https://www.notion.so/' + nodash(p.id), createdTime: p.created_time, ...flat(p.properties) })), has_more: j.has_more, next_cursor: j.next_cursor };
 }
