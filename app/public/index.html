@@ -575,7 +575,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <div style="padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--color-divider)">
         <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Trade prospects</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ P2.doneL }}</span></div>
         <div style="display:flex;align-items:center;gap:8px"><button class="btn btn-ghost" onClick="{{ P2.prev }}" style="padding:4px 8px">←</button><span style="font-size:13px;flex:1;text-align:center">{{ P2.weekL }}</span><button class="btn btn-ghost" onClick="{{ P2.next }}" style="padding:4px 8px">→</button></div>
-        <span style="font-size:12px;color:var(--color-neutral-700);text-wrap:pretty">Two towns a week. Find firms on Google Maps, send the intro, mark progress.</span>
+        <span style="font-size:12px;color:var(--color-neutral-700);text-wrap:pretty">Two towns a week. Tap a row, find real businesses on Google, send the intro, mark progress.</span>
       </div>
       <div style="overflow:auto;flex:1">
         <sc-for list="{{ P2.rows }}" as="r" hint-placeholder-count="8">
@@ -618,6 +618,29 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     </sc-if>
     <sc-if value="{{ F.isPros }}">
       <span style="font-size:12px;color:var(--color-neutral-700)">{{ P2.selL }}</span>
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.15">Businesses</span>
+      <sc-if value="{{ P2.bizBtn }}"><button class="btn btn-primary" onClick="{{ P2.bizFind }}" style="min-height:42px">{{ P2.bizBtnL }}</button></sc-if>
+      <span style="font-size:12px;color:{{ P2.bizMsgC }};text-wrap:pretty">{{ P2.bizMsg }}</span>
+      <sc-if value="{{ P2.bizNone }}"><span style="font-size:13px;color:var(--color-neutral-700)">Google found nothing for this search.</span></sc-if>
+      <sc-if value="{{ P2.hasBiz }}"><div style="display:flex;flex-direction:column;border-top:1px solid var(--color-divider)">
+        <sc-for list="{{ P2.biz }}" as="b" hint-placeholder-count="5">
+          <div style="padding:10px 0;border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;gap:6px">
+            <div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start">
+              <span style="font-size:12px;font-weight:600;min-width:30px;text-align:center;padding:3px 4px;background:{{ b.scBg }};color:{{ b.scFg }}">{{ b.score }}</span>
+              <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600">{{ b.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ b.addr }}</span><span style="font-size:11px;color:var(--color-neutral-700)">{{ b.rateL }} · {{ b.why }}</span></div>
+              <button onClick="{{ b.cycle }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ b.sbg }};color:{{ b.sfg }};white-space:nowrap">{{ b.st }}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+              <a class="btn btn-secondary" href="{{ b.telU }}" style="font-size:12px;text-align:center;opacity:{{ b.phOp }};pointer-events:{{ b.phPe }}">Call</a>
+              <a class="btn btn-secondary" href="{{ b.webU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ b.webOp }};pointer-events:{{ b.webPe }}">Website</a>
+              <a class="btn btn-secondary" href="{{ b.mapsU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Map</a>
+              <sc-if value="{{ b.canLead }}"><button class="btn btn-secondary" onClick="{{ b.lead }}" style="font-size:12px">Add as Lead</button></sc-if>
+              <sc-if value="{{ b.isLead }}"><button class="btn btn-secondary" onClick="{{ b.openLead }}" style="font-size:12px">Open Lead</button></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div></sc-if>
+      <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">Google doesn't give emails. Get it from their website's contact page, then use the intro below.</span>
       <span style="font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.15">Intro email</span>
       <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:12px"><span style="font-size:12px;font-weight:600">{{ P2.subj }}</span><span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ P2.body }}</span></div>
       <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ P2.gm }}" target="_blank" rel="noopener" style="flex:1;text-align:center">Open Gmail draft</a><button class="btn btn-secondary" onClick="{{ P2.copy }}">{{ P2.copyL }}</button></div>
@@ -929,7 +952,7 @@ const NX={"SYDENHAM|becky":["Commercial","WhatsApp","Home staging business (Litt
 const nx=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NX[p+'|'+f]||null;};
 const ncon=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NCON[p+'|'+f]||null;};
 const withCon=j=>{const c=ncon(j);if(!c)return j;return {...j,phone:j.phone||c[0],email:j.email||c[1],full:j.full||c[2]};};
-const PERSIST=['pcLL','jobs','nextId','sel','pTab','base','navApp','rList','purposeBy','finds','cover','preset','startMode','minVal','jobTypes','alerts','pros'];
+const PERSIST=['pcLL','jobs','nextId','sel','pTab','base','navApp','rList','purposeBy','finds','cover','preset','startMode','minVal','jobTypes','alerts','pros','pBiz'];
 const SRC=[{k:'Facebook group',c:'FB'},{k:'Facebook Marketplace',c:'FM'},{k:'Gumtree',c:'GT'},{k:'Google',c:'GG'},{k:'Google Maps',c:'GM'},{k:'Nextdoor',c:'ND'},{k:'Job board',c:'JB'},{k:'Letting agent',c:'LA'},{k:'Facilities company',c:'FC'}];
 const SRC_C=Object.fromEntries(SRC.map(x=>[x.k,x.c]));
 const JT=['Handyman / small repairs','Carpentry','Decorating','Kitchens / bathrooms','Building / extensions','Maintenance contracts','End-of-tenancy / voids','Subcontract labour'];
@@ -970,6 +993,11 @@ const PRESETS=[['5 mi',5],['10 mi',10],['15 mi',15],['1 hr (~25 mi)',25]];
 const PROS_CAT=['Letting agents','Block and property management','Facilities management','Housing associations'];
 const PROS_TOWNS=[['Bromley','Beckenham'],['Orpington','Sidcup'],['Bexleyheath','Dartford'],['Lewisham','Croydon']];
 const PSTAT=['To do','Emailed','Replied','Pricing work'];
+const BIZ_TTL=7*864e5;
+const bizPc=a=>{const m=String(a||'').toUpperCase().match(/\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b/);return m?m[1]:'';};
+const bizScore=(b,inC)=>{const v=b.reviews>=100?30:b.reviews>=30?20:b.reviews>=5?10:0;
+  const r=[inC?['In your coverage',40]:['Outside your coverage',0],b.phone?['Phone listed',15]:['No phone listed',0],b.web?['Website listed',15]:['No website',0],[(b.reviews||0)+' Google reviews',v]];
+  return {n:Math.min(100,r.reduce((a,x)=>a+x[1],0)),r};};
 const agoL=m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';
 const HEAVY_T=/\b(boilers?|central heating|heating system|gas|rewire|re-wire|rewiring|consumer unit|fuse ?box|new circuits?|full (re)?plaster|replaster(ing)?|re-plaster(ing)?|skim(ming)? (the )?(whole|entire|all)|bathroom (refit|install(ation)?)|wet ?room|new bathroom suite|underfloor heating|soil stack)\b/i;
 const LIGHT_T=/\b(taps?|reseal(ing)?|sealant|silicone|toilet seat|cistern|washer|patch(ing)?|crack|cracks|holes?|filler|small plaster(ing)?|light fittings?|light switch(es)?|sockets? (face|cover|plate)s?|extractor fan|smoke alarm|doorbell|plug socket)\b/i;
@@ -995,7 +1023,7 @@ class Component extends DCLogic {
     return {rList:sv?.rList||null,rDrag:null,rOver:null,purposeBy:sv?.purposeBy||{},navApp:sv?.navApp||null,base:sv?.base||null,baseIn:sv?.base?.pc||'',baseErr:'',stores:{},route:null,sMode:'Both',storeSel:null,jobs:(sv?.jobs||seed()).map(withCon),nextId:sv?.nextId||100,sel:sv?.sel??28,pTab:sv?.pTab||'job',view:'jobs',filt:'All',slot:0,cap:{open:false,step:'paste',src:'Facebook group',text:SAMPLE,p:null},
       pcLL:sv?.pcLL||{},q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
       cover:sv?.cover||null,addIn:'',preset:sv?.preset||25,dStat:'idle',
-      minVal:sv?.minVal??100,jobTypes:sv?.jobTypes||JT.slice(),alerts:sv?.alerts||'Live',pros:sv?.pros||{},week:0,pSel:0};})();
+      minVal:sv?.minVal??100,jobTypes:sv?.jobTypes||JT.slice(),alerts:sv?.alerts||'Live',pros:sv?.pros||{},pBiz:sv?.pBiz||{},pBizSt:null,week:0,pSel:0};})();
   applyTheme(){const st=document.documentElement.style,t=TIGER;st.setProperty('--tts-head',t.head);st.setProperty('--color-bg',t.bg);st.setProperty('--color-accent',t.r[4]);t.r.forEach((c,i)=>st.setProperty('--color-accent-'+(i+1)+'00',c));}
   componentDidMount(){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._bip=e;this.setState({insCan:true});});window.addEventListener('appinstalled',()=>{this._bip=null;this.setState({insDone:true,insTip:''});});this.liveInit();this.applyTheme();this.geocode();this._t=setInterval(()=>{if(window.L&&this.mapRef.current){clearInterval(this._t);this.initMap();}},100);
     this._live=setTimeout(()=>{if(this.state.finds.some(f=>f.id===LIVE_FIND.id))return;this.setState(st=>({finds:[{...LIVE_FIND},...st.finds],toast:st.alerts==='Live'?LIVE_FIND.id:null}));},12000);}
@@ -1293,6 +1321,16 @@ class Component extends DCLogic {
   toggleD(n){this.setState(s=>{const c=s.cover||[];return {cover:c.includes(n)?c.filter(x=>x!==n):[...c,n].sort(),preset:null};});}
   ctr(){return this.state.base||{pc:'BR1',ll:[51.4057,0.0158]};}
   copy(txt,k){try{navigator.clipboard.writeText(txt);}catch(e){}this.setState({copied:k});setTimeout(()=>this.state.copied===k&&this.setState({copied:null}),1800);}
+  async bizFind(cat,t,k){if(this.state.pBizSt&&this.state.pBizSt.busy)return;
+    if(!window.ttsFetch){this.setState({pBizSt:{k,msg:'Google search works in the live TTS App only.'}});return;}
+    this.setState({pBizSt:{k,busy:true,msg:'Searching Google for '+cat.toLowerCase()+' in '+t+'…'}});
+    try{const r=await window.ttsFetch('/api/places',{q:cat+' in '+t,ll:OUT[AREAS[t]]||null});let j={};try{j=await r.json();}catch(e){}
+      if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||j.error||('HTTP '+r.status));
+      this.setState(st=>({pBiz:{...st.pBiz,[k]:{at:Date.now(),list:j.places||[]}},pBizSt:null}));}
+    catch(e){this.setState({pBizSt:{k,msg:'Could not search Google: '+(e&&e.message||e)}});}}
+  bizLead(b,cat,srcL){const id=this.state.nextId,pc=bizPc(b.addr);
+    const nj={id,name:b.name,phone:b.phone||'',email:'',post:b.web||'',job:'Maintenance work ('+cat.toLowerCase()+')',st:'Lead',src:srcL,cat:'Multi-skill',pc,req:'Trade prospect from Google: '+b.name+', '+b.addr+(b.web?' · '+b.web:''),val:null,hrs:null,nact:'Reply and offer to price a few jobs',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],log:[{d:TODAY,t:'From Trade prospects (Google) · '+b.addr}]};
+    this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',pros:{...st.pros,['g:'+b.id]:3,['gj:'+b.id]:id}}));window.scrollTo(0,0);}
   accept(f,sc){const id=this.state.nextId,notion=(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title;
     const nj={id,name:f.cname||f.who,phone:f.phone||'',email:f.email||'',post:f.url||'',job:f.title,st:'Lead',src:f.src,cat:JT_CAT[f.jt]||'Multi-skill',pc:f.pc,req:f.text,val:f.est,hrs:null,nact:'Send WhatsApp/Gmail drafts with two slots',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],log:[{d:TODAY,t:'Found on '+f.src+' via Lead Finder (score '+sc+')'},{d:TODAY,t:'Notion page: '+notion},...(f.url?[{d:TODAY,t:'Post: '+f.url}]:[])]};
     this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',toast:null,finds:st.finds.map(x=>x.id===f.id?{...x,st:'Accepted',job:id}:x)}));window.scrollTo(0,0);}
@@ -1353,6 +1391,15 @@ class Component extends DCLogic {
       rows:rows.map((r,i)=>{const st=s.pros[r.k]||0;return {cat:r.cat,town:r.t,maps:'https://www.google.com/maps/search/'+enc(r.cat+' near '+r.t),st:PSTAT[st],sbg:st?'var(--color-accent-100)':'transparent',sfg:st?'var(--color-accent-900)':'var(--color-text)',
         bg:i===s.pSel?'var(--color-accent-100)':'transparent',bar:i===s.pSel?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>set({pSel:i}),
         cycle:e=>{e.stopPropagation();set({pros:{...s.pros,[r.k]:(st+1)%PSTAT.length}});}};}),
+      ...(()=>{const cache=s.pBiz[pr.k],old=!cache||Date.now()-cache.at>BIZ_TTL,stt=s.pBizSt&&s.pBizSt.k===pr.k?s.pBizSt:null,srcL=/Letting|Block/.test(pr.cat)?'Letting agent':'Facilities company';
+        const list=(cache?cache.list:[]).map(b=>{const pc=bizPc(b.addr),sc=bizScore(b,!!pc&&this.inCover(pc)),st=s.pros['g:'+b.id]||0,jid=s.pros['gj:'+b.id],off={op:'0.4',pe:'none'},on={op:'1',pe:'auto'},ph=b.phone?on:off,wb=b.web?on:off;
+          return {...b,...scB(sc.n),sc:sc.n,why:sc.r.filter(x=>x[1]).map(x=>x[0]).join(' · ')||'Little info on Google',rateL:b.rating?b.rating+'★ ('+b.reviews+')':'No reviews',
+            telU:'tel:'+String(b.phone).replace(/\s/g,''),phOp:ph.op,phPe:ph.pe,webU:b.web||'#',webOp:wb.op,webPe:wb.pe,mapsU:b.maps||'https://www.google.com/maps/search/'+enc(b.name+' '+b.addr),
+            st:PSTAT[st],sbg:st?'var(--color-accent-100)':'transparent',sfg:st?'var(--color-accent-900)':'var(--color-text)',cycle:()=>set({pros:{...s.pros,['g:'+b.id]:(st+1)%PSTAT.length}}),
+            canLead:jid==null,isLead:jid!=null,lead:()=>this.bizLead(b,pr.cat,srcL),openLead:()=>set({sel:jid,view:'jobs',q:'',filt:'All'})};}).sort((a,b)=>b.sc-a.sc);
+        return {biz:list,hasBiz:list.length>0,bizNone:!!cache&&!list.length,bizBtn:old,bizBtnL:stt&&stt.busy?'Searching…':cache?'Search Google again':'Find real businesses on Google',
+          bizFind:()=>this.bizFind(pr.cat,pr.t,pr.k),bizMsg:stt?stt.msg:cache?list.length+' found · updated '+agoL(Math.round((Date.now()-cache.at)/6e4)):'',
+          bizMsgC:stt&&!stt.busy?'var(--color-accent-800)':'var(--color-neutral-700)'};})(),
       selL:pr.cat+' · '+pr.t,subj,body,srcL:/Letting|Block/.test(pr.cat)?'Letting agent':'Facilities company',
       gm:'https://mail.google.com/mail/?view=cm&fs=1&su='+enc(subj)+'&body='+enc(body),copy:()=>this.copy(subj+'\n\n'+body,'pros'),copyL:s.copied==='pros'?'Copied':'Copy'};
     const cov=s.cover||[];

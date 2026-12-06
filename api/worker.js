@@ -23,6 +23,7 @@ async function handle(req, env) {
   try {
     if (url.pathname === '/api/mcp' && req.method === 'POST') return await mcp(await req.json(), env);
     if (url.pathname === '/api/route' && req.method === 'POST') return await route(await req.json(), env);
+    if (url.pathname === '/api/places' && req.method === 'POST') return await places(await req.json(), env);
   } catch (e) { return fail(String(e && e.message || e)); }
   return new Response('TTS API ok', { status: 200 });
 }
@@ -308,4 +309,28 @@ async function route(b, env) {
   if (!rt) return json({ error: (j.error && j.error.message) || 'no route' }, 502);
   const sec = d => parseInt(String(d || '0'), 10);
   return json({ routes: [{ duration: sec(rt.duration), distance: rt.distanceMeters, legs: (rt.legs || []).map(l => ({ duration: sec(l.duration), distance: l.distanceMeters })), geometry: { coordinates: decode(rt.polyline.encodedPolyline) } }] });
+}
+
+// ---------------- Google Places: real local businesses for Trade prospects ----------------
+async function places(b, env) {
+  if (!env.GMAPS_KEY) return json({ error: 'GMAPS_KEY not set' }, 503);
+  const q = String(b.q || '').slice(0, 120).trim();
+  if (!q) return json({ error: 'need q' }, 400);
+  const body = { textQuery: q, regionCode: 'GB', pageSize: 20 };
+  if (Array.isArray(b.ll) && b.ll.length === 2) body.locationBias = { circle: { center: { latitude: +b.ll[0], longitude: +b.ll[1] }, radius: 15000 } };
+  const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': env.GMAPS_KEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.location,places.businessStatus,places.googleMapsUri' },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (j.error && j.error.message) || ('HTTP ' + r.status);
+    return json({ error: /not been used|disabled|PERMISSION_DENIED|not authorized/i.test(m) ? 'Turn on "Places API (New)" for your Google key in Google Cloud.' : 'Google: ' + m }, 502);
+  }
+  return json({ places: (j.places || []).filter(p => p.businessStatus !== 'CLOSED_PERMANENTLY').map(p => ({
+    id: p.id, name: p.displayName && p.displayName.text || '', addr: p.formattedAddress || '', phone: p.nationalPhoneNumber || '',
+    web: p.websiteUri || '', rating: p.rating || null, reviews: p.userRatingCount || 0,
+    ll: p.location ? [p.location.latitude, p.location.longitude] : null, maps: p.googleMapsUri || ''
+  })) });
 }
