@@ -971,13 +971,17 @@ const PROS_CAT=['Letting agents','Block and property management','Facilities man
 const PROS_TOWNS=[['Bromley','Beckenham'],['Orpington','Sidcup'],['Bexleyheath','Dartford'],['Lewisham','Croydon']];
 const PSTAT=['To do','Emailed','Replied','Pricing work'];
 const agoL=m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';
+const HEAVY_T=/\b(boilers?|central heating|heating system|gas|rewire|re-wire|rewiring|consumer unit|fuse ?box|new circuits?|full (re)?plaster|replaster(ing)?|re-plaster(ing)?|skim(ming)? (the )?(whole|entire|all)|bathroom (refit|install(ation)?)|wet ?room|new bathroom suite|underfloor heating|soil stack)\b/i;
+const LIGHT_T=/\b(taps?|reseal(ing)?|sealant|silicone|toilet seat|cistern|washer|patch(ing)?|crack|cracks|holes?|filler|small plaster(ing)?|light fittings?|light switch(es)?|sockets? (face|cover|plate)s?|extractor fan|smoke alarm|doorbell|plug socket)\b/i;
+const tradeF=f=>{const t=(f.title||'')+' '+(f.text||''),h=t.match(HEAVY_T);if(h)return ['Big plumbing/electric/plaster job ('+h[0].toLowerCase()+')',-40,true];const l=t.match(LIGHT_T);return l?['Light trade work ('+l[0].toLowerCase()+')',10,false]:null;};
 const scoreF=(f,c)=>{const r=[],inC=c.inCover(f.pc);r.push(inC?['In your coverage',30]:['Outside your coverage',0]);
   r.push(c.jt.includes(f.jt)?[f.jt+' (targeted)',20]:[f.jt+' (not targeted)',0]);
   r.push(f.est==null?['Value unknown',8]:f.est>=c.min||f.per?['Est. '+g0(f.est)+(f.per||''),15]:['Est. '+g0(f.est)+', under '+g0(c.min),0]);
   r.push(f.ago<=120?['Posted '+agoL(f.ago),15]:f.ago<=1440?['Posted '+agoL(f.ago),8]:['Older post',0]);
   if(/this week|asap|urgent|before|need|ideally/i.test(f.text))r.push(['Clear need or deadline',10]);
   if(f.kind==='Trade/B2B')r.push(['Repeat or contract potential',10]);
-  const n=Math.min(100,r.reduce((a,x)=>a+x[1],0));return {n,r,inC,low:!inC||(f.est!=null&&!f.per&&f.est<c.min)||n<50};};
+  const tr=tradeF(f);if(tr)r.push([tr[0],tr[1]]);
+  const n=Math.max(0,Math.min(100,r.reduce((a,x)=>a+x[1],0)));return {n,r,inC,low:!inC||(f.est!=null&&!f.per&&f.est<c.min)||n<50||!!(tr&&tr[2])};};
 const scoreJ=(j,c)=>(c.inCover(j.pc)?50:0)+(j.val==null?15:j.val>=c.min?30:0)+(/^Checkatrade/.test(j.src)?0:20);
 const scB=n=>({score:n,scBg:n>=75?'#188038':n>=50?'#f29900':'var(--color-neutral-200)',scFg:n>=50?'#fff':'var(--color-neutral-800)'});
 const waLink=(p,t)=>{const d=String(p||'').replace(/\D/g,'').replace(/^0/,'44');if(!d)return '#';const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent||'');const q=t?(mob?'?text=':'&text=')+encodeURIComponent(t):'';return mob?'https://wa.me/'+d+q:'https://web.whatsapp.com/send?phone='+d+q;};
@@ -1319,7 +1323,7 @@ class Component extends DCLogic {
     const stCol=st=>st==='New'?'var(--color-accent-800)':'var(--color-neutral-700)';
     const fx=f=>({...f,...scB(f.sc.n),agoL:agoL(f.ago),stL:f.st,stC:stCol(f.st),estL:f.est==null?'Unknown':g0(f.est)+(f.per||''),u:SRC_U[f.src]||'#',
       covL:f.sc.inC?'In coverage':'Out of area',covC:f.sc.inC?'#188038':'var(--color-accent-800)',isNew:f.st==='New',isAcc:f.st==='Accepted',
-      notion:(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title,reasons:f.sc.r.map(([l,p])=>({l,p:p?'+'+p:'0',c:p?'var(--color-text)':'var(--color-neutral-500)'})),
+      notion:(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title,reasons:f.sc.r.map(([l,p])=>({l,p:p>0?'+'+p:String(p),c:p>0?'var(--color-text)':p<0?'var(--color-accent-800)':'var(--color-neutral-500)'})),
       ...(()=>{const up=(k)=>e=>{const v=e.target.value;this.setState(st=>({finds:st.finds.map(x=>x.id===f.id?{...x,[k]:v}:x)}));};
         const ph=(f.phone||'').trim(),em=(f.email||'').trim(),url=(f.url||'').trim(),okU=/^https?:\/\//i.test(url),miss=[!f.cname&&'name',!ph&&'phone',!em&&'email'].filter(Boolean);
         const dis=b=>b?{}:{op:'0.4',pe:'none'};const t=dis(ph),m=dis(em),u=dis(okU);
