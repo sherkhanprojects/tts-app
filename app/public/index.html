@@ -212,8 +212,8 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <textarea class="input" value="{{ WA.paste }}" onChange="{{ WA.onPaste }}" placeholder="In WhatsApp, select the messages (2 or more), copy, paste here" rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:12px;resize:vertical"></textarea>
-        <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ WA.add }}" style="flex:1;font-size:12px">Add to thread</button><a class="btn btn-secondary" href="{{ WA.open }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Open chat in WhatsApp</a></div>
+        <textarea class="input" value="{{ WA.paste }}" onChange="{{ WA.onPaste }}" placeholder="Paste copied WhatsApp messages, or a draft you sent (it goes in as your message, timed now)" rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:12px;resize:vertical"></textarea>
+        <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ WA.add }}" style="flex:1;font-size:12px">Add to thread</button><button class="btn btn-secondary" onClick="{{ WA.openGo }}" style="font-size:12px;text-align:center">Open chat in WhatsApp</button></div>
       </div>
       <span style="font-size:11px;color:var(--color-neutral-700)">{{ WA.st }}</span>
     </div>
@@ -226,12 +226,12 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
           <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">WhatsApp</span>
           <span style="font-size:13px;text-wrap:pretty">{{ DR.wa }}</span>
-          <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ DR.waUrl }}" target="_blank" rel="noopener" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</a><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:12px">{{ DR.copyWaL }}</button></div>
+          <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ DR.waGo }}" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</button><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:12px">{{ DR.copyWaL }}</button></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
           <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">Gmail · {{ DR.gmS }}</span>
           <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ DR.gmB }}</span>
-          <sc-if value="{{ DR.canSave }}"><button class="btn btn-secondary" onClick="{{ DR.gmSave }}" style="font-size:12px">{{ DR.gmSaveL }}</button></sc-if><sc-if value="{{ DR.gmHas }}"><a class="btn btn-ghost" href="{{ DR.gmOpen }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Open Gmail drafts</a></sc-if><sc-if value="{{ DR.noLive }}"><a class="btn btn-secondary" href="{{ DR.gmUrl }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Open Gmail draft</a></sc-if>
+          <sc-if value="{{ DR.canSave }}"><button class="btn btn-secondary" onClick="{{ DR.gmSave }}" style="font-size:12px">{{ DR.gmSaveL }}</button></sc-if><sc-if value="{{ DR.gmHas }}"><a class="btn btn-ghost" href="{{ DR.gmOpen }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Open Gmail drafts</a></sc-if><sc-if value="{{ DR.noLive }}"><button class="btn btn-secondary" onClick="{{ DR.gmGo }}" style="font-size:12px;text-align:center">Open Gmail draft</button></sc-if>
         </div>
         <button class="btn btn-ghost" onClick="{{ DR.markSent }}" style="align-self:flex-start;padding-left:0;font-size:12px">{{ DR.markL }}</button>
       </div>
@@ -851,7 +851,7 @@ const jdBox=txt=>{txt=String(txt||'');const ci=txt.indexOf('<content>'),ce=txt.l
   let st=c.indexOf('<callout icon="🧰"');if(st<0){const k=c.indexOf('JOB DETAILS');if(k>=0)st=c.lastIndexOf('<callout',k);}
   if(st>=0){let d=0,i=st;const re=/<callout\b|<\/callout>/g;re.lastIndex=st;let m;while((m=re.exec(c))){if(m[0]==='</callout>'){d--;if(d===0){return c.slice(st,m.index+10);}}else d++;}return c.slice(st);}
   const mi=c.search(/💬|MESSAGES/);return (mi>0?c.slice(0,mi):c).slice(0,5000);};
-const jdQuotes=txt=>{txt=String(txt||'');const out=[];const re=/<callout\b[^>]*>|<\/callout>/g;let m,d=0,st=-1;while((m=re.exec(txt))){if(m[0]!=='</callout>'){if(d===0)st=m.index;d++;}else{d--;if(d===0&&st>=0){const c=txt.slice(st,m.index+10);{const ls=c.replace(/^<callout[^>]*>\s*/,'').split('\n').filter(x=>x.trim()).slice(0,2);const bold=ls.map(x=>(x.match(/<b>([^<]*)<\/b>/g)||[]).join(' ')).join(' ');if(/QUOT|INVOICE|OPTION/i.test(bold)&&!/JOB DETAILS|UPDATE|SENT|SUPERSEDED/i.test(bold)&&!/from TTS App|ttsAppv3/i.test(c))out.push(c);}st=-1;}}}
+const jdQuotes=txt=>{txt=String(txt||'');const out=[];const re=/<callout\b[^>]*>|<\/callout>/g;let m,d=0,st=-1;while((m=re.exec(txt))){if(m[0]!=='</callout>'){if(d===0)st=m.index;d++;}else{d--;if(d===0&&st>=0){const c=txt.slice(st,m.index+10);{const ls=c.replace(/^<callout[^>]*>\s*/,'').split('\n').filter(x=>x.trim()).slice(0,2);const bold=ls.map(x=>(x.match(/<b>([^<]*)<\/b>/g)||[]).join(' ')).join(' ');if(/QUOT|INVOICE|OPTION/i.test(bold)&&!/JOB DETAILS|UPDATE|SENT|SUPERSEDED/i.test(bold)&&!/from TTS App/i.test(c))out.push(c);}st=-1;}}}
   const tb=[];txt.replace(/\n\n(\|[^\n]+\|\n)+/g,(x,_,i)=>{tb.push(x);return x;});return out;};
 const jdText=t=>String(t).replace(/<mention[^>]*>([^<]*)<\/mention>/g,'$1').replace(/<mention[^>]*\/>/g,'(link)').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<(?!\/?(b|i)>)[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\\([\\`*_{}\[\]()#+\-.!:|>~])/g,'$1');
 const jdSegs=line=>{const out=[];let b=false,it=false;String(line).split(/(<\/?b>|<\/?i>|\*\*)/).forEach(tk=>{if(tk==='<b>'||(tk==='**'&&!b)){b=true;return;}if(tk==='</b>'||(tk==='**'&&b)){b=false;return;}if(tk==='<i>'){it=true;return;}if(tk==='</i>'){it=false;return;}if(tk)out.push({t:tk,w:b?'600':'400',fs:it?'italic':'normal'});});return out;};
@@ -981,6 +981,8 @@ const scoreF=(f,c)=>{const r=[],inC=c.inCover(f.pc);r.push(inC?['In your coverag
 const scoreJ=(j,c)=>(c.inCover(j.pc)?50:0)+(j.val==null?15:j.val>=c.min?30:0)+(/^Checkatrade/.test(j.src)?0:20);
 const scB=n=>({score:n,scBg:n>=75?'#188038':n>=50?'#f29900':'var(--color-neutral-200)',scFg:n>=50?'#fff':'var(--color-neutral-800)'});
 const waLink=(p,t)=>{const d=String(p||'').replace(/\D/g,'').replace(/^0/,'44');if(!d)return '#';const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent||'');const q=t?(mob?'?text=':'&text=')+encodeURIComponent(t):'';return mob?'https://wa.me/'+d+q:'https://web.whatsapp.com/send?phone='+d+q;};
+const isMobile=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'44');return /^447\d{9}$/.test(d)||(d.length>=10&&!d.startsWith('44'));};
+const NO_MOB='No mobile number on this job yet. Paste the customer\'s mobile into Contact, then try again.',NO_EM='No email on this job yet. Paste the customer\'s email into Contact. The Gmail draft opened with the To box blank.';
 const intl=p=>{const d=String(p||'').replace(/\D/g,'');return d.startsWith('0')?'44'+d.slice(1):d;};
 
 class Component extends DCLogic {
@@ -1084,9 +1086,9 @@ class Component extends DCLogic {
     return {has:msgs.length>0,none:!msgs.length,days,n:msgs.length,synced:J.det&&J.det.waAt?'Synced '+J.det.waAt+(()=>{const m=String(J.det.waAt).match(/(\d+)\/(\d+)\/(\d{4})\s+(\d+):(\d+)/);if(!m)return '';const h=(Date.now()-new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]))/36e5;return h<1?' · just now':h<24?' · '+Math.round(h)+'h ago':' · '+Math.round(h/24)+'d ago';})():'Not synced yet',
       syncC:(()=>{const m=String(J.det&&J.det.waAt||'').match(/(\d+)\/(\d+)\/(\d{4})\s+(\d+):(\d+)/);if(!m)return 'var(--color-danger,#c62828)';const h=(Date.now()-new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]))/36e5;return h<3?'var(--color-success,#2e7d32)':h<24?'#b7791f':'var(--color-danger,#c62828)';})(),
       askC:()=>{try{navigator.clipboard.writeText('update '+J.name);this.setState({waSt:'Copied "update '+J.name+'". Paste it into Claude to pull the latest WhatsApp.'});}catch(e){}},
-      paste:s.waPaste||'',onPaste:e=>this.setState({waPaste:e.target.value}),add:()=>{const raw=String(this.state.waPaste||'').trim();if(!raw){this.setState({waSt:'Paste messages first.'});return;}if(!J.nid){this.setState({waSt:'Not saved: this job has no Notion page yet.'});return;}if(!J.det){this.detLoad(J.id,true);this.setState({waSt:'Loading the saved thread first. Tap Add again in a moment.'});return;}const a=waParse(raw);if(!a.length){this.setState({waSt:'No time or date found. In WhatsApp select 2 or more messages, then copy and paste again.'});return;}const old=(J.det&&J.det.wa)||[],n=waMerge(old,a).length-old.length;if(!n){this.setState({waSt:'Nothing new: all '+a.length+' already in the thread.',waPaste:''});return;}this.waSave(J.id,a,n,a.length-n);},
+      paste:s.waPaste||'',onPaste:e=>this.setState({waPaste:e.target.value}),add:()=>{const raw=String(this.state.waPaste||'').trim();if(!raw){this.setState({waSt:'Paste messages first.'});return;}if(!J.nid){this.setState({waSt:'Not saved: this job has no Notion page yet.'});return;}if(!J.det){this.detLoad(J.id,true);this.setState({waSt:'Loading the saved thread first. Tap Add again in a moment.'});return;}let a=waParse(raw);if(!a.length){const t=new Date(),pd=x=>String(x).padStart(2,'0');a=[{ts:t.getFullYear()+'-'+pd(t.getMonth()+1)+'-'+pd(t.getDate())+'T'+pd(t.getHours())+':'+pd(t.getMinutes()),who:'Sher',txt:raw,me:true}];}const old=(J.det&&J.det.wa)||[],n=waMerge(old,a).length-old.length;if(!n){this.setState({waSt:'Nothing new: all '+a.length+' already in the thread.',waPaste:''});return;}this.waSave(J.id,a,n,a.length-n);},
       st:s.waSt||'',
-      open:waLink(J.phone,''),refresh:()=>this.detLoad(J.id,true)};}
+      open:waLink(J.phone,''),openGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,''),'_blank','noopener');},refresh:()=>this.detLoad(J.id,true)};}
   jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^(Contact|Where|Received|Source)\b[^:]{0,12}:/i.test(t);}).filter(b=>!(b.kind==='t'&&/verbatim|checkatrade request/i.test(b.title||'')));
     return {show:!!J.nid,has:blocks.length>0,useReq:!blocks.length,stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
       refresh:()=>this.detLoad(J.id,true),
@@ -1297,7 +1299,9 @@ class Component extends DCLogic {
     const gmB='Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. I can come and take a look on:\n\n• '+sl.join('\n• ')+"\n\nReply with the one that suits and I'll confirm it in the calendar.\n\nThanks,\nSher\nTrust Tiger Solutions";
     const DR={state:J.drafted?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,
       waUrl:waLink(J.phone,wa),gmUrl:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),
-      copyWa:()=>this.copy(wa,'wa'),copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>this.gmDraft('intro',gmS,gmB),gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
+      waGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');},
+      gmGo:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM,true);window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),'_blank','noopener');},
+      copyWa:()=>this.copy(wa,'wa'),copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
       markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};

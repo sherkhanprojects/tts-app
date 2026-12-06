@@ -20,7 +20,6 @@ Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a tim
 
 ## Old names kept on purpose (do not change)
 - Browser storage key `tts-app-live` (changing it wipes saved data on phones).
-- `ttsAppv3` in the quote-callout check in `index.html` (it spots quote notes written by the old app in Notion).
 
 ## Rules
 - Keep changes small. Test logic with node before pushing.
