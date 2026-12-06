@@ -2,8 +2,14 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TTS App Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1e3a2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TTS App">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>TTS App</title>
 <script src="./cf-shim.js"></script>
 <script src="./support.js"></script>
 </head>
@@ -19,16 +25,34 @@
 .tmj.vw-map>*:nth-child(1){display:none!important}
 @media (min-width:761px),(pointer:fine){
 .tmj.vw-jobs{grid-template-columns:minmax(300px,2fr) minmax(420px,3fr)!important}
-.tmj.vw-map{grid-template-columns:minmax(0,1fr) minmax(300px,380px)!important}
+.tmj.vw-map{grid-template-columns:minmax(0,1fr) minmax(320px,min(440px,45%))!important}
+.rsplit{grid-template-columns:minmax(0,1fr)!important}.rsplit>div+div{padding-left:0!important;border-left:0!important;padding-top:14px;border-top:1px solid var(--color-divider)}
 }
-@media (max-width:760px) and (pointer:coarse){.tmj.vw-map>div:nth-child(2){height:62vh!important}}
+@media (max-width:760px) and (pointer:coarse){.tmj.vw-map>div:nth-child(2){height:62vh!important}
+.rsplit{gap:10px!important}.rsplit>div+div{padding-left:10px!important}.slegend{display:none!important}
+.srow{grid-template-columns:auto minmax(0,1fr) auto!important;row-gap:2px!important;padding:6px 2px!important}
+.srow>span:nth-child(1){justify-self:start;font-size:9px!important}.srow>span:nth-child(2){grid-column:1/-1;grid-row:2;white-space:normal!important}
+.rsplit [style*="text-overflow"]{white-space:normal!important;word-break:break-word}
+.srow>span:nth-child(3){grid-column:2;justify-self:end}.srow>button{grid-column:3;grid-row:1}}
 </style>
+<style>.th,.th button:not(.btn),.th .btn-ghost{color:#fff!important}.th{border-bottom-color:#14281d!important}</style>
 <style>@media (max-width:760px) and (pointer:coarse){
-.th{position:static!important}
-.mvbar.on{display:flex!important;position:sticky;top:0;z-index:1050;border-bottom:1px solid var(--color-divider);background:var(--color-bg);gap:1px}
+.th{position:sticky!important;top:0}
+.sc-host{height:auto!important;min-height:100dvh}
+.mvbar.on{display:flex!important;position:sticky;top:var(--thh,0px);z-index:1050;border-bottom:1px solid var(--color-divider);background:var(--color-bg);gap:1px}
+.tmj>div:nth-child(2){height:calc(100dvh - 160px)!important;min-height:320px}
+}
+@media (max-width:599px) and (pointer:coarse){
 .tmj.mv-list>*:not(:nth-child(1)),.tmj.mv-map>*:not(:nth-child(2)),.tmj.mv-job>*:not(:nth-child(3)){display:none!important}
 .tmj>div:first-child{max-height:none!important;overflow:visible!important}
-.tmj>div:nth-child(2){height:calc(100dvh - 160px)!important;min-height:320px}
+}
+@media (min-width:600px) and (max-width:760px) and (pointer:coarse){
+.mvbar.on{display:none!important}
+.tmj.vw-jobs{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;align-items:start}
+.tmj.vw-jobs>*{border-bottom:0!important}
+.tmj.vw-jobs>div:first-child{position:sticky;top:var(--thh,0px);max-height:calc(100dvh - var(--thh,0px))!important;overflow:auto!important;border-right:1px solid var(--color-divider)!important}
+.tmj.vw-jobs>div:first-child>div:last-child{overflow:visible!important}
+.tmj.vw-jobs>aside{padding:20px 14px!important}
 }
 @media (max-width:760px) and (pointer:coarse){
 .th{height:auto!important;flex-wrap:wrap;padding:8px 10px!important;gap:6px 8px!important}
@@ -58,6 +82,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <sc-for list="{{ views }}" as="v" hint-placeholder-count="5"><button onClick="{{ v.onClick }}" style="font:inherit;font-size:14px;padding:8px 12px;border:0;cursor:pointer;display:flex;gap:6px;white-space:nowrap;flex:none;background:{{ v.bg }};color:{{ v.fg }}"><span>{{ v.label }}</span><span style="font-size:12px">{{ v.n }}</span></button></sc-for>
   </nav>
   <div style="margin-left:auto;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex:none">
+    <sc-if value="{{ INS.show }}"><button class="btn btn-ghost" onClick="{{ INS.go }}" title="Install TTS App on this device" style="white-space:nowrap;flex:none;display:flex;gap:6px;align-items:center;padding-left:10px;padding-right:10px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>Install app</button></sc-if>
     <button class="btn btn-ghost" onClick="{{ toSet }}" title="Settings" aria-label="Settings" style="white-space:nowrap;flex:none;display:flex;gap:6px;align-items:center;padding-left:10px;padding-right:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
     <button class="btn btn-ghost" onClick="{{ LV.sync }}" title="{{ LV.tip }}" style="white-space:nowrap;flex:none;color:{{ LV.c }};font-weight:600">{{ LV.label }}</button>
     <sc-if value="{{ QV.show }}"><div style="position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px" onClick="{{ QV.close }}"><div role="dialog" aria-label="Full quote" style="background:var(--color-bg);width:min(620px,100%);max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);display:flex;flex-direction:column" onClick="{{ QV.stop }}">
@@ -69,6 +94,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <button class="btn btn-primary" onClick="{{ openCap }}" style="white-space:nowrap;flex:none">+ Capture lead</button>
   </div>
 </header>
+<sc-if value="{{ INS.tip }}"><div onClick="{{ INS.close }}" style="position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px"><div role="dialog" aria-label="Install TTS App" style="background:var(--color-bg);width:min(420px,100%);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><span style="font-family:var(--font-heading);font-weight:600;font-size:20px">Install TTS App</span><span style="font-size:15px;line-height:1.5;white-space:pre-line">{{ INS.tip }}</span><button class="btn btn-primary" onClick="{{ INS.close }}" style="min-height:42px">OK</button></div></div></sc-if>
 
 <nav class="mvbar {{ mvOn }}" aria-label="Jobs view" style="display:none"><sc-for list="{{ mvBtns }}" as="b" hint-placeholder-count="3"><button onClick="{{ b.onClick }}" aria-pressed="{{ b.on }}" style="flex:1 1 0;min-width:0;font:inherit;font-size:14px;font-weight:600;padding:11px 6px;border:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:{{ b.bg }};color:{{ b.fg }}">{{ b.label }}</button></sc-for></nav>
 <main class="tm tm3 tmj mv-{{ mvc }} vw-{{ vwc }}" style="display:{{ v.jobs }};grid-template-columns:minmax(240px,320px) minmax(280px,1fr) minmax(280px,360px);height:calc(100vh - 56px)">
@@ -101,52 +127,65 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     </div>
   </div>
   <aside style="padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto">
-    <div style="display:grid;grid-template-columns:repeat({{ pTabN }},minmax(0,1fr));margin:-20px -20px 0;border-bottom:1px solid var(--color-divider);position:sticky;top:-20px;background:var(--color-bg);z-index:2">
+    <sc-if value="{{ notMap }}"><div style="display:grid;grid-template-columns:repeat({{ pTabN }},minmax(0,1fr));margin:-20px -20px 0;border-bottom:1px solid var(--color-divider);position:sticky;top:-20px;background:var(--color-bg);z-index:2">
       <sc-for list="{{ pTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="font:inherit;font-family:{{ t.ff }};font-size:{{ t.fs }};font-weight:{{ t.fw }};padding:12px 8px;border:0;background:{{ t.bg }};color:{{ t.fg }};box-shadow:{{ t.bar }};cursor:pointer;white-space:nowrap">{{ t.label }}</button></sc-for>
-    </div>
-    <sc-if value="{{ notMap }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag tag-accent">{{ J.src }}</span><span class="tag tag-neutral">{{ J.st }}</span></div>
-    <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-weight:600;font-size:26px;line-height:1.1">{{ J.job }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ J.name }} · {{ J.pc }} · {{ J.cat }}</span></div></sc-if>
+    </div></sc-if>
+    <sc-if value="{{ notMap }}"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ J.job }}</span></sc-if>
     <sc-if value="{{ pt.job }}">
-    <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:14px">
-      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Contact</h6><button onClick="{{ C.toggle }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ C.editL }}</button></div>
-      <sc-if value="{{ C.view }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;flex-direction:column;gap:3px">
-          <span style="font-size:17px;font-weight:600">{{ C.nameL }}</span>
-          <span style="font-size:15px;color:{{ C.phC }}">{{ C.phoneL }}</span>
-          <span style="font-size:15px;color:{{ C.emC }};overflow-wrap:anywhere">{{ C.emailL }}</span>
+    <div style="display:flex;flex-direction:column;gap:12px;border:1px solid var(--color-divider);padding:14px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px 20px">
+        <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:600;flex:1;min-width:0">{{ C.nameL }}</span><button onClick="{{ C.toggle }}" style="font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ C.editL }}</button></div>
+          <sc-if value="{{ C.view }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px 8px;font-size:15px;align-items:center">
+              <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span><button type="button" onClick="{{ C.toMap }}" title="Show on the map" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px">{{ C.addrL }}</button>
+              <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"></path><path fill="#fff" d="M16.9 14.2c-.3-.1-1.6-.8-1.8-.9-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1a7 7 0 0 1-3.5-3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"></path></svg></span><span style="position:relative;min-width:0"><button type="button" onClick="{{ C.phTap }}" title="WhatsApp, call or text" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px;color:{{ C.phC }};pointer-events:{{ C.phPe }}">{{ C.phoneL }}</button>
+                <sc-if value="{{ C.menu }}"><div onClick="{{ C.menuOff }}" style="position:fixed;inset:0;z-index:40"></div><div role="menu" style="position:absolute;left:0;top:calc(100% + 4px);z-index:41;background:var(--color-bg);border:1px solid var(--color-divider);box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:170px">
+                  <a href="{{ C.waU }}" target="_blank" rel="noopener" onClick="{{ C.menuOff }}" style="display:flex;gap:10px;align-items:center;padding:11px 14px;color:var(--color-text);text-decoration:none;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"></path><path fill="#fff" d="M16.9 14.2c-.3-.1-1.6-.8-1.8-.9-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1a7 7 0 0 1-3.5-3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"></path></svg>WhatsApp</a>
+                  <a href="{{ C.telU }}" onClick="{{ C.menuOff }}" style="display:flex;gap:10px;align-items:center;padding:11px 14px;color:var(--color-text);text-decoration:none;border-top:1px solid var(--color-divider)"><span style="width:18px;text-align:center">📞</span>Call</a>
+                  <a href="{{ C.smsU }}" onClick="{{ C.menuOff }}" style="display:flex;gap:10px;align-items:center;padding:11px 14px;color:var(--color-text);text-decoration:none;border-top:1px solid var(--color-divider)"><span style="width:18px;text-align:center">💬</span>Text message</a>
+                </div></sc-if></span>
+              <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span><a href="{{ C.mailU }}" title="Email" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px;color:{{ C.emC }};pointer-events:{{ C.emPe }}">{{ C.emailL }}</a>
+            </div>
+          </sc-if>
+          <sc-if value="{{ C.editing }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ C.phone }}" onChange="{{ C.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ C.email }}" onChange="{{ C.onEmail }}" placeholder="Email" style="min-width:0"></div>
+            <span style="font-size:12px;color:var(--color-neutral-700)">Edits save to Notion TTS JOBS automatically.</span>
+          </sc-if>
         </div>
-        <sc-if value="{{ CJ.has }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700)">Other jobs for {{ CJ.first }}:</span><sc-for list="{{ CJ.items }}" as="o" hint-placeholder-count="1"><button type="button" onClick="{{ o.open }}" style="font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);cursor:pointer">{{ o.label }} · {{ o.st }}</button></sc-for></div></sc-if>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><a class="btn btn-secondary" href="{{ C.telU }}" style="font-size:13px;text-align:center;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">Call</a><a class="btn btn-secondary" href="{{ C.waU }}" target="_blank" rel="noopener" style="font-size:13px;text-align:center;opacity:{{ C.phOp }};pointer-events:{{ C.phPe }}">WhatsApp</a><a class="btn btn-secondary" href="{{ C.mailU }}" style="font-size:13px;text-align:center;opacity:{{ C.emOp }};pointer-events:{{ C.emPe }}">Email</a></div>
-      </sc-if>
-      <sc-if value="{{ C.editing }}">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ C.phone }}" onChange="{{ C.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ C.email }}" onChange="{{ C.onEmail }}" placeholder="Email" style="min-width:0"></div>
-        <span style="font-size:12px;color:var(--color-neutral-700)">Edits save to Notion TTS JOBS automatically.</span>
-      </sc-if>
+        <div style="flex:1 1 170px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px;align-content:start;padding-left:12px;border-left:1px solid var(--color-divider)">
+          <sc-for list="{{ C.facts }}" as="f" hint-placeholder-count="5"><span style="color:var(--color-neutral-700)">{{ f.k }}</span><span style="font-weight:500">{{ f.v }}</span></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ CJ.has }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700)">Other jobs for {{ CJ.first }}:</span><sc-for list="{{ CJ.items }}" as="o" hint-placeholder-count="1"><button type="button" onClick="{{ o.open }}" style="font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);cursor:pointer">{{ o.label }} · {{ o.st }}</button></sc-for></div></sc-if>
     </div>
-    <div style="display:flex;flex-direction:column;border:1px solid var(--color-divider);border-left:3px solid var(--color-accent);background:var(--color-bg)">
-      <div style="display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--color-divider)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700)">Quotes · {{ QL.n }}</span><sc-if value="{{ QL.none }}"><button class="btn btn-ghost" onClick="{{ QL.newQ }}" style="margin-left:auto;font-size:12px;padding:2px 6px">+ New quote</button></sc-if></div>
-      <sc-if value="{{ QL.noneAll }}"><div style="padding:10px 12px;font-size:14px;color:var(--color-neutral-700)">No quote yet.</div></sc-if>
-      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ x.total }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ x.stL }}</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ x.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ x.open }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button><sc-if value="{{ x.noAsk }}"><button type="button" onClick="{{ x.ask }}" style="all:unset;cursor:pointer;font-size:13px;color:#c5221f">Delete</button></sc-if></span><sc-if value="{{ x.asking }}"><span style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding-top:6px"><span>Are you sure? This deletes {{ x.ref }}{{ x.delWhere }}.</span><button class="btn btn-primary" onClick="{{ x.del }}" style="background:#c5221f;border-color:#c5221f">Yes, delete</button><button class="btn btn-ghost" onClick="{{ x.cancel }}">Cancel</button></span></sc-if></div></sc-for>
-    </div>
-    <sc-if value="{{ JD.show }}"><div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:14px">
-      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Job details</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ JD.stL }}</span><button onClick="{{ JD.refresh }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Refresh</button></div>
-      <sc-if value="{{ JD.none }}"><span style="font-size:15px;color:var(--color-neutral-700)">No job details on this Notion page yet.</span></sc-if>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Job details</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ JD.stL }}</span><sc-if value="{{ JD.show }}"><button onClick="{{ JD.refresh }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Refresh</button></sc-if></div>
+      <sc-if value="{{ JD.useReq }}"><p style="margin:0;font-size:15px;line-height:1.5;text-wrap:pretty">{{ J.req }}</p></sc-if>
       <sc-for list="{{ JD.blocks }}" as="b" hint-placeholder-count="4">
         <sc-if value="{{ b.isP }}"><p style="margin:0;font-size:15px;line-height:1.5;text-wrap:pretty"><sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="2"><span style="font-weight:{{ g.w }};font-style:{{ g.fs }}">{{ g.t }}</span></sc-for></p></sc-if>
         <sc-if value="{{ b.isT }}"><div style="display:flex;flex-direction:column;gap:4px"><button type="button" onClick="{{ b.tog }}" style="all:unset;cursor:pointer;font-size:15px;font-weight:600;padding:2px 0">{{ b.chev }} {{ b.title }}</button><sc-if value="{{ b.open }}"><div style="display:flex;flex-direction:column;gap:4px;padding:2px 0 4px 16px;border-left:2px solid var(--color-divider)"><sc-for list="{{ b.kids }}" as="k" hint-placeholder-count="2"><p style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"><sc-for list="{{ k.segs }}" as="g2" hint-placeholder-count="1"><span style="font-weight:{{ g2.w }};font-style:{{ g2.fs }}">{{ g2.t }}</span></sc-for></p></sc-for></div></sc-if></div></sc-if>
       </sc-for>
-    </div></sc-if>
+    </div>
+    </sc-if>
+    <sc-if value="{{ pt.q }}">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-if value="{{ QL.none }}"><button class="btn btn-primary" onClick="{{ QL.newQ }}" style="min-height:44px">Build quote</button></sc-if>
+      <sc-if value="{{ QL.has }}"><div style="display:flex;flex-direction:column;border:1px solid var(--color-divider);border-left:3px solid var(--color-accent)">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--color-divider)"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-700)">Quote</span></div>
+      <sc-for list="{{ QL.items }}" as="x" hint-placeholder-count="1"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--color-divider);align-items:center"><span style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.ref }} · {{ x.label }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:19px;white-space:nowrap">{{ x.total }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ x.stL }}</span><span style="display:flex;gap:12px;justify-content:flex-end"><button type="button" onClick="{{ x.view }}" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--color-accent-700)">View full quote</button><button type="button" onClick="{{ x.open }}" style="all:unset;cursor:pointer;font-size:13px;color:var(--color-accent-700)">Edit in Quote page</button><sc-if value="{{ x.noAsk }}"><button type="button" onClick="{{ x.ask }}" style="all:unset;cursor:pointer;font-size:13px;color:#c5221f">Delete</button></sc-if></span><sc-if value="{{ x.asking }}"><span style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;padding-top:6px"><span>Are you sure? This deletes {{ x.ref }}{{ x.delWhere }}.</span><button class="btn btn-primary" onClick="{{ x.del }}" style="background:#c5221f;border-color:#c5221f">Yes, delete</button><button class="btn btn-ghost" onClick="{{ x.cancel }}">Cancel</button></span></sc-if></div></sc-for>
+      </div></sc-if>
+    </div>
     </sc-if>
     <sc-if value="{{ pt.job }}" hint-placeholder-val="{{ true }}">
-    <p style="margin:0;font-size:15px;color:var(--color-neutral-800);text-wrap:pretty">{{ J.req }}</p>
 
     <div style="display:flex;flex-direction:column;gap:3px"><h6 style="margin:0;color:var(--color-neutral-700)">Next action · {{ J.due }}</h6><span style="font-size:14px">{{ J.nact }}</span></div>
-    <sc-if value="{{ isLead }}"><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn btn-primary" onClick="{{ buildQuote }}" style="min-height:42px">{{ quoteL }}</button><button class="btn btn-secondary" onClick="{{ markLost }}">Mark lost</button></div></sc-if>
+    <sc-if value="{{ isLead }}"><button class="btn btn-ghost" onClick="{{ markLost }}" style="align-self:flex-start;padding-left:0;font-size:13px">Mark as lost</button></sc-if>
     <sc-if value="{{ isQuoted }}">
       <div style="display:flex;flex-direction:column;gap:8px">
         <h6 style="margin:0;color:var(--color-neutral-700)">Book a slot</h6>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ slots }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.onClick }}" style="font:inherit;font-size:13px;padding:8px;cursor:pointer;border:1px solid var(--color-divider);background:{{ s.bg }};color:{{ s.fg }}">{{ s.label }}</button></sc-for></div>
-        <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn btn-primary" onClick="{{ book }}" style="min-height:42px">Book and confirm on WhatsApp</button><button class="btn btn-secondary" onClick="{{ buildQuote }}">Edit quote</button></div>
+        <button class="btn btn-primary" onClick="{{ book }}" style="min-height:42px">Book and confirm on WhatsApp</button>
       </div>
     </sc-if>
     <sc-if value="{{ isBooked }}"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px">Booked for <b>{{ J.bookedL }}</b></span><button class="btn btn-primary" onClick="{{ markDone }}" style="min-height:42px">Mark job done and start aftercare</button></div></sc-if>
@@ -198,11 +237,14 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       </div>
     </sc-if>
     </sc-if>
-    <sc-if value="{{ pt.rt }}">
-    <div style="display:flex;flex-direction:column;gap:8px">
+    <sc-if value="{{ pt.rt }}"><div class="rsplit" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:16px">Route</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--color-neutral-700)">Start from</span><div class="seg"><sc-for list="{{ RT.startOpts }}" as="o" hint-placeholder-count="2"><span class="seg-opt" onClick="{{ o.onClick }}" style="cursor:pointer;font-size:12px;background:{{ o.bg }};color:{{ o.fg }}">{{ o.label }}</span></sc-for></div><span style="font-size:12px;color:var(--color-neutral-700)">{{ RT.startNote }}</span></div>
             <sc-if value="{{ RT.noBase }}"><button class="btn btn-ghost" onClick="{{ toSet }}" style="align-self:flex-start;padding-left:0;font-size:12px">Set your base in Settings</button></sc-if>
       <sc-if value="{{ RT.has }}">
         <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:-2px 0 -4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:18px;line-height:1.1">{{ RT.min }}</span><span style="font-size:14px;color:var(--color-neutral-800)">{{ RT.mi }}</span><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ RT.cost }}</span></div>
+        <sc-if value="{{ RT.why }}"><span style="font-size:11px;color:#c5221f">{{ RT.why }}</span></sc-if>
         <div style="display:flex;flex-direction:column">
           <sc-for list="{{ RT.legs }}" as="g" hint-placeholder-count="3">
             <div draggable="true" onDragStart="{{ g.dStart }}" onDragOver="{{ g.dOver }}" onDrop="{{ g.dDrop }}" onDragEnd="{{ g.dEnd }}" style="display:grid;grid-template-columns:18px 28px minmax(0,1fr) 28px;gap:6px;align-items:center;padding:8px 4px;cursor:grab;background:{{ g.bg }};box-shadow:{{ g.line }};opacity:{{ g.op }}" style-hover="background:var(--color-accent-100)">
@@ -215,19 +257,20 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
           </sc-for>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;padding-top:4px">
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><a class="btn btn-primary" href="{{ RT.sendU }}" target="_blank" rel="noopener" title="{{ RT.sendNote }}" style="text-align:center;opacity:{{ RT.sendOp }};pointer-events:{{ RT.sendPe }}">{{ RT.sendL }}</a><button type="button" onClick="{{ RT.clearTap }}" style="font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;border:1px solid #c5221f;background:{{ RT.clrBg }};color:{{ RT.clrFg }};white-space:nowrap">{{ RT.clrL }}</button></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-primary" href="{{ RT.sendU }}" target="_blank" rel="noopener" title="{{ RT.sendNote }}" style="flex:1 1 120px;text-align:center;opacity:{{ RT.sendOp }};pointer-events:{{ RT.sendPe }}">{{ RT.sendL }}</a><button type="button" onClick="{{ RT.clearTap }}" style="font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer;border:1px solid #c5221f;background:{{ RT.clrBg }};color:{{ RT.clrFg }};white-space:nowrap">{{ RT.clrL }}</button></div>
           <span style="font-size:11px;color:var(--color-neutral-700)">Add clients and stores from their map pins. Change app in Settings.</span>
         </div>
       </sc-if>
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--color-divider);padding-top:12px">
-      <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Hardware stores</h6><span style="font-size:11px;color:var(--color-neutral-700)" title="Shown on the map. Green outline = on the way.">{{ SH.countL }}</span><span style="margin-left:auto;display:flex;gap:8px;font-size:11px;color:var(--color-neutral-700)"><span title="Store is on the route" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent-200);box-shadow:inset 2px 0 0 var(--color-accent)"></span>On route</span><span title="Collection list sent to this store" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent)"></span>Collection</span></span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0;padding-left:14px;border-left:1px solid var(--color-divider)">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:16px">Hardware stores</span>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:11px;color:var(--color-neutral-700)" title="Shown on the map. Green outline = on the way.">{{ SH.countL }}</span><span class="slegend" style="margin-left:auto;display:flex;gap:8px;font-size:11px;color:var(--color-neutral-700)"><span title="Store is on the route" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent-200);box-shadow:inset 2px 0 0 var(--color-accent)"></span>On route</span><span title="Collection list sent to this store" style="display:flex;gap:4px;align-items:center"><span style="width:10px;height:10px;background:var(--color-accent)"></span>Collection</span></span></div>
       <sc-if value="{{ SH.routeL }}"><span style="font-size:12px;color:var(--color-neutral-700)">{{ SH.routeL }}</span></sc-if>
       <sc-if value="{{ SH.status }}"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--color-neutral-700);flex:1">{{ SH.status }}</span><sc-if value="{{ SH.isErr }}"><button class="btn btn-ghost" onClick="{{ SH.retry }}" title="Retry store search" style="font-size:12px;padding:2px 6px">↻</button></sc-if></div></sc-if>
       <sc-if value="{{ SH.coll }}"><span style="font-size:12px;color:var(--color-accent-800)" title="Collection list logged in History">✓ {{ SH.coll }}</span></sc-if>
       <div style="display:flex;flex-direction:column">
         <sc-for list="{{ SH.list }}" as="x" hint-placeholder-count="3">
-          <div onClick="{{ x.addStop }}" title="{{ x.tip }}" style="display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:5px 6px;cursor:pointer;background:{{ x.rowBg }};box-shadow:{{ x.rowBar }};border-top:1px solid var(--color-divider)">
+          <div class="srow" onClick="{{ x.addStop }}" title="{{ x.tip }}" style="display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:5px 6px;cursor:pointer;background:{{ x.rowBg }};box-shadow:{{ x.rowBar }};border-top:1px solid var(--color-divider)">
             <span style="font:800 10px/1 Arial,Helvetica,sans-serif;padding:3px 5px;border-radius:3px;text-align:center;background:{{ x.bbg }};color:{{ x.bfg }}">{{ x.brand }}</span>
             <span style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ x.name }}</span>
             <span title="{{ x.timeTip }}" style="font-size:11px;white-space:nowrap;color:{{ x.tC }}">{{ x.time }}</span>
@@ -237,7 +280,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       </div>
       <sc-if value="{{ SH.none }}"><span style="font-size:12px;color:var(--color-neutral-700)">No branches found for this filter.</span></sc-if>
     </div>
-    </sc-if>
+    </div></sc-if>
   </aside>
 </main>
 
@@ -587,11 +630,17 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
   <div style="overflow:auto;padding:22px 24px 40px;display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--color-divider)">
     <div style="display:flex;flex-direction:column"><button class="btn btn-ghost" onClick="{{ toJobs }}" style="align-self:flex-start;padding-left:0;font-size:12px">← Jobs</button><span style="font-family:var(--font-heading);font-weight:600;font-size:28px">Settings</span></div>
     <section style="display:flex;flex-direction:column;gap:10px">
+      <h6 style="margin:0;color:var(--color-neutral-700)">Starting point</h6>
+      <div style="display:flex;gap:6px"><input class="input" value="{{ SH.baseIn }}" onChange="{{ SH.onBaseIn }}" placeholder="Home postcode, e.g. SE4 1XZ" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ SH.setBase }}" style="white-space:nowrap">Set base</button></div>
+      <span style="font-size:12px;color:var(--color-neutral-700)">{{ SH.baseL }}</span>
+      <span style="font-size:12px;color:var(--color-accent-800)">{{ SH.baseErr }}</span>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Hardware stores to show</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.modes }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Send routes and directions to</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.navs }}" as="n" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ n.onClick }}" style="cursor:pointer;font-size:12px;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</span></sc-for></div></div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
       <div style="display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Coverage</h6><span style="margin-left:auto;font-size:12px;font-weight:600">{{ CV.count }}</span></div>
       <span style="font-size:13px;color:var(--color-neutral-800);text-wrap:pretty">Click districts on the map to add or remove them. Lead Finder marks posts outside your coverage as out of area.</span>
-      <div style="display:flex;gap:6px"><input class="input" value="{{ CV.centreIn }}" onChange="{{ CV.onCentreIn }}" placeholder="Centre postcode, e.g. BR1" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ CV.setCentre }}" style="white-space:nowrap">Set centre</button></div>
-      <span style="font-size:12px;color:var(--color-accent-800)">{{ CV.err }}</span>
-      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Quick fill from {{ CV.centreL }}</span><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ CV.presets }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ p.bg }};color:{{ p.fg }}">{{ p.label }}</button></sc-for><button onClick="{{ CV.clear }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)">Clear</button></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Quick fill around {{ CV.centreL }}</span><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ CV.presets }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ p.bg }};color:{{ p.fg }}">{{ p.label }}</button></sc-for><button onClick="{{ CV.clear }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:transparent;color:var(--color-text)">Clear</button></div></div>
       <div style="display:flex;gap:6px"><input class="input" value="{{ CV.addIn }}" onChange="{{ CV.onAddIn }}" placeholder="Add a district, e.g. TN13" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ CV.add }}">Add</button></div>
       <div style="display:flex;flex-wrap:wrap;gap:4px;max-height:200px;overflow:auto"><sc-for list="{{ CV.list }}" as="d" hint-placeholder-count="12"><button onClick="{{ d.del }}" title="Remove" style="font:inherit;font-size:11px;padding:3px 6px;cursor:pointer;border:1px solid var(--color-divider);background:var(--color-accent-100);color:var(--color-accent-900);display:flex;gap:4px"><span>{{ d.n }}</span><span>×</span></button></sc-for></div>
     </section>
@@ -600,21 +649,6 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Minimum job value</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ LF.mins }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Job types to target</span><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ LF.types }}" as="t" hint-placeholder-count="8"><button onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">New lead alerts</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ LF.alerts }}" as="a" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ a.onClick }}" style="cursor:pointer;font-size:12px;background:{{ a.bg }};color:{{ a.fg }}">{{ a.label }}</span></sc-for></div></div>
-    </section>
-    <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
-      <div style="display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Colour theme</h6><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ themeName }}</span></div>
-      <span style="font-size:12px;color:var(--color-neutral-700)">Pastel: Mint, Lavender, Peach · Bright: Ocean, Tangerine, Berry</span>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px"><sc-for list="{{ TH }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;font-weight:{{ t.fw }};padding:6px;cursor:pointer;border:{{ t.bd }};background:var(--color-bg);color:var(--color-text);display:flex;flex-direction:column;gap:6px;align-items:stretch"><span style="display:grid;grid-template-columns:1fr 1fr;height:22px"><span style="background:{{ t.bg0 }};border:1px solid var(--color-divider)"></span><span style="background:{{ t.bg1 }}"></span></span><span>{{ t.label }}</span></button></sc-for></div>
-      <div style="display:flex;align-items:baseline;margin-top:6px"><h6 style="margin:0;color:var(--color-neutral-700)">Font</h6><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ fontName }}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px"><sc-for list="{{ FN }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.onClick }}" style="font:inherit;font-family:{{ f.ff }};cursor:pointer;border:{{ f.bd }};background:{{ f.bg }};color:var(--color-text);padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left"><span style="font-size:22px;font-weight:600;line-height:1">Aa</span><span style="font-size:12px">{{ f.label }}</span></button></sc-for></div>
-    </section>
-    <section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
-      <h6 style="margin:0;color:var(--color-neutral-700)">Route planner</h6>
-      <div style="display:flex;gap:6px"><input class="input" value="{{ SH.baseIn }}" onChange="{{ SH.onBaseIn }}" placeholder="Base postcode, e.g. SE4 1XZ" style="flex:1;min-width:0"><button class="btn btn-secondary" onClick="{{ SH.setBase }}" style="white-space:nowrap">Set base</button></div>
-      <span style="font-size:12px;color:var(--color-neutral-700)">{{ SH.baseL }}</span>
-      <span style="font-size:12px;color:var(--color-accent-800)">{{ SH.baseErr }}</span>
-      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Hardware stores to show</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.modes }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
-      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Send routes and directions to</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ SH.navs }}" as="n" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ n.onClick }}" style="cursor:pointer;font-size:12px;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</span></sc-for></div></div>
     </section>
   </div>
   <div style="position:relative;min-height:0;z-index:0">
@@ -792,7 +826,7 @@ const quoteMd=(J,q,ref,lab)=>{q=q||J.q;ref=ref||qRef(J);const T=qTotals(q);const
   if((q.items||[]).length){L.push('### Materials');if(q.mats)L.push('**Internal, not for client:** materials cost '+g2(q.mc!=null?q.mc:q.mats)+' · sourcing markup '+g2(q.mk||0)+' ('+(q.margin||0)+'%)');q.items.forEach(it=>L.push('- '+mdEsc(it.n)+' × '+it.qty+' · '+g2(it.p[it.sup]*it.qty)+' ('+(BRANDS[it.sup]||'')+')'));}
   if(q.mats)L.push('**Materials:** '+g0(q.mats));
   L.push('## Total: '+g0(T.total));
-  L.push(q.sent?'*Sent on '+q.sent.via+', '+d2(q.sent.d)+'.*':'*Draft in TTS App Live. Not sent yet.*');
+  L.push(q.sent?'*Sent on '+q.sent.via+', '+d2(q.sent.d)+'.*':'*Draft in TTS App. Not sent yet.*');
   L.push('```json\n'+JSON.stringify({tts:1,ref,label:lab||'',q}).replace(/```/g,'')+'\n```');
   return L.join('\n\n');};
 /* One quote per job: if old data holds several, keep the latest */
@@ -817,10 +851,12 @@ const jdBox=txt=>{txt=String(txt||'');const ci=txt.indexOf('<content>'),ce=txt.l
   let st=c.indexOf('<callout icon="🧰"');if(st<0){const k=c.indexOf('JOB DETAILS');if(k>=0)st=c.lastIndexOf('<callout',k);}
   if(st>=0){let d=0,i=st;const re=/<callout\b|<\/callout>/g;re.lastIndex=st;let m;while((m=re.exec(c))){if(m[0]==='</callout>'){d--;if(d===0){return c.slice(st,m.index+10);}}else d++;}return c.slice(st);}
   const mi=c.search(/💬|MESSAGES/);return (mi>0?c.slice(0,mi):c).slice(0,5000);};
-const jdQuotes=txt=>{txt=String(txt||'');const out=[];const re=/<callout\b[^>]*>|<\/callout>/g;let m,d=0,st=-1;while((m=re.exec(txt))){if(m[0]!=='</callout>'){if(d===0)st=m.index;d++;}else{d--;if(d===0&&st>=0){const c=txt.slice(st,m.index+10);{const ls=c.replace(/^<callout[^>]*>\s*/,'').split('\n').filter(x=>x.trim()).slice(0,2);const bold=ls.map(x=>(x.match(/<b>([^<]*)<\/b>/g)||[]).join(' ')).join(' ');if(/QUOT|INVOICE|OPTION/i.test(bold)&&!/JOB DETAILS|UPDATE|SENT|SUPERSEDED/i.test(bold)&&!/from TTS App|ttsAppv3/i.test(c))out.push(c);}st=-1;}}}
+const jdQuotes=txt=>{txt=String(txt||'');const out=[];const re=/<callout\b[^>]*>|<\/callout>/g;let m,d=0,st=-1;while((m=re.exec(txt))){if(m[0]!=='</callout>'){if(d===0)st=m.index;d++;}else{d--;if(d===0&&st>=0){const c=txt.slice(st,m.index+10);{const ls=c.replace(/^<callout[^>]*>\s*/,'').split('\n').filter(x=>x.trim()).slice(0,2);const bold=ls.map(x=>(x.match(/<b>([^<]*)<\/b>/g)||[]).join(' ')).join(' ');if(/QUOT|INVOICE|OPTION/i.test(bold)&&!/JOB DETAILS|UPDATE|SENT|SUPERSEDED/i.test(bold)&&!/from TTS App/i.test(c))out.push(c);}st=-1;}}}
   const tb=[];txt.replace(/\n\n(\|[^\n]+\|\n)+/g,(x,_,i)=>{tb.push(x);return x;});return out;};
 const jdText=t=>String(t).replace(/<mention[^>]*>([^<]*)<\/mention>/g,'$1').replace(/<mention[^>]*\/>/g,'(link)').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<(?!\/?(b|i)>)[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\\([\\`*_{}\[\]()#+\-.!:|>~])/g,'$1');
 const jdSegs=line=>{const out=[];let b=false,it=false;String(line).split(/(<\/?b>|<\/?i>|\*\*)/).forEach(tk=>{if(tk==='<b>'||(tk==='**'&&!b)){b=true;return;}if(tk==='</b>'||(tk==='**'&&b)){b=false;return;}if(tk==='<i>'){it=true;return;}if(tk==='</i>'){it=false;return;}if(tk)out.push({t:tk,w:b?'600':'400',fs:it?'italic':'normal'});});return out;};
+// Address for the contact card: the "Where:" line in the Notion JOB DETAILS box, plus the postcode if missing.
+const jdWhere=J=>{const pc=String(J.pc||'').trim();const m=J.det&&jdText(String(J.det.raw||'')).match(/Where\s*:\s*(?:<\/b>|\*\*)?\s*([^·\n<]+)/i);let a=m?m[1].replace(/\*\*/g,'').trim().replace(/[,.;\s]+$/,''):'';if(!a)return pc;return pc&&!a.toUpperCase().replace(/\s/g,'').includes(pc.toUpperCase().replace(/\s/g,''))?a+', '+pc:a;};
 const jdParse=raw=>{const blocks=[];let tog=null,waitTitle=false;
   String(raw||'').split('\n').forEach(l0=>{let l=l0.trim();if(!l)return;
     if(/^<callout\b/.test(l)||l==='</callout>')return;
@@ -884,31 +920,24 @@ const waLine=o=>{const [d,t]=o.ts.split('T'),[y,mo,da]=d.split('-');return `[${t
 const waBody=(msgs,stamp)=>'#TTS-WA synced '+stamp+'\n'+msgs.map(waLine).join('\n');
 const drFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n#TTS-DRAFT[^\n]*\n([\s\S]*?)\n```/);return m?m[1].trim():'';};
 const waFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n(#TTS-WA[\s\S]*?)\n```/);return m?m[1]:null;};
-const THEMES={Steel:null,
-Mint:{bg:'#e8f7f0',head:'#bde8d7',r:['#dcf3ea','#bde8d7','#93d8bf','#5fc3a2','#2fa883','#23906f','#1b7559','#155c47','#0f4435']},
-Lavender:{bg:'#f1ecfc',head:'#d8ccf6',r:['#ebe5fb','#d8ccf6','#bda9ef','#9f83e5','#8163d6','#6b4dbf','#573d9e','#44307c','#33245c']},
-Peach:{bg:'#fff0e7',head:'#ffd0b8',r:['#ffe6d9','#ffd0b8','#fdb18f','#f78f65','#e8703f','#cc5a2d','#a84822','#84381b','#612914']},
-Ocean:{bg:'#eaf3ff',head:'#8cbcff',r:['#dbeaff','#b9d7ff','#8cbcff','#5a9dff','#1f7aff','#0f63e0','#0b4fb5','#083c8a','#062b63']},
-Tangerine:{bg:'#fff1e0',head:'#ffb366',r:['#ffe8cc','#ffd29e','#ffb366','#ff9533','#f06a00','#d35d00','#b04d00','#8a3c00','#622b00']},
-Berry:{bg:'#fdebf3',head:'#f48bb9',r:['#fcdbea','#f9b9d6','#f48bb9','#ec5b9a','#d6307b','#b82466','#951c52','#73153f','#520e2c']}};
-const FONTS={'Barlow':{b:'Barlow',hd:'Barlow Condensed',q:'Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600'},
-'Poppins':{b:'Poppins',hd:'Poppins',q:'Poppins:wght@400;500;600'},
-'Nunito':{b:'Nunito',hd:'Nunito',q:'Nunito:wght@400;500;600;700'},
-'Lato':{b:'Lato',hd:'Lato',q:'Lato:wght@400;700'},
-'Montserrat':{b:'Montserrat',hd:'Montserrat',q:'Montserrat:wght@400;500;600'},
-'Source Sans 3':{b:'Source Sans 3',hd:'Source Sans 3',q:'Source+Sans+3:wght@400;500;600'}};
-const THEME_SW={Steel:['#f2f2f3','#5980a6'],Mint:['#bde8d7','#2fa883'],Lavender:['#d8ccf6','#8163d6'],Peach:['#ffd0b8','#e8703f'],Ocean:['#8cbcff','#1f7aff'],Tangerine:['#ffb366','#f06a00'],Berry:['#f48bb9','#d6307b']};
+// Trust Tiger colours: tiger orange accent, deep jungle-green header, clean off-white background.
+// The map library can get loaded a second time; a map only works with the copy it was made with, so pin the first one.
+const LF=()=>window.__L0||(window.__L0=window.L);
+const TIGER={bg:'#fbfaf7',head:'#1e3a2b',r:['#fff1e6','#ffd9b8','#ffb877','#ff9a3d','#e36a0c','#c85a08','#a64a07','#7d3805','#542604']};
 const NCON={"BR87LS|liz":["+44 7914 821608","",""],"SYDENHAM|becky":["+44 7545 757143","",""],"SE92HD|michael":["+44 7594 888381","",""],"SE153EJ|kelly":["+44 77121 11833","kellybarrett1980@icloud.com",""],"SE41PY|john":["+44 78506 95828","2pvnwjzh78@privaterelay.appleid.com",""],"SE233DH|hilary":["+44 77367 76034","hilarytrevelyan@mac.com",""],"SE280GJ|andrew":["+44 73972 92926","",""],"SE264NQ|caroline":["","cmmoore@protonmail.com","Caroline Moore"],"SE137HQ|michael":["+447895265449","","Michael Portlock"],"SE153XH|tanya":["+447983326076","","Tanya Hassan"],"SE193HR|ade":["0770 688 7654","","Ade Tijani"],"EC1V0BQ|martyn":["+447976919581","","Martyn Emmerson"],"SE280LH|moushumee":["+44 7821 962220","priobdas@gmail.com",""],"DA175HD|eroni":["+44 7594 758634","",""],"SE128JG|titilope":["+447969396637","","Titilope Okubena"],"SE64BG|sara":["+44 7889 791400","",""],"SE231BS|sean":["+44 75048 02405","sweensean@gmail.com","Sean Sweeney"],"SE233PL|michella":["+44 77001 27689","michellacoleman.hr22@gmail.com","Michella Coleman"],"BR35PH|ramao":["+447827051785","","Ramao Netto"],"SE266TW|katherine":["+447454141148","","Katherine Banks"],"SE233DZ|patience":["+44 75552 19263","emwantap@yahoo.co.uk","Patience Emwanta"],"SE137HQ|lucy":["+447500478065","","Lucy Russell-Sharp"],"BR12BT|jane":["+44 78340 82385","","Jane Hunter"],"SE152BJ|joseph":["+44 78370 94611","josephpricemail@gmail.com","Joseph Price"],"SE231NU|famela":["+447926922820","","Famela Medina"],"SE58EB|susana":["+447593935204","","Susana Rosa"],"BR27HJ|nathalie":["+44 78430 61050","nathalie.caswell@gmail.com","Nathalie Caswell"],"BR76AQ|benjamin":["+447463756862","benap7@gmail.com","Benjamin Pearson"],"SE229HD|andrew":["+44 77376 83103","hellomcbride@hotmail.com","Andrew McBride"],"SE57TF|natasha":["+44 79284 70413","tashafrost@icloud.com","Natasha Frost"],"DA144NX|christopher":["+44 79716 91411","cansell05@aol.com","Christopher Ansell"],"DA158PU|daniela":["+44 7889 552013","danielabianca11@hotmail.com","Daniela Figueiredo"],"EC4R1EB|blair":["+44 77965 50193","blairrankine@gmail.co.uk","Blair Rankine"],"SE58GB|miranda":["+44 7805 121555","",""],"BR49EG|nick":["+44 78757 25629","nicoladilello123@hotmail.com","Nick Di Lello"],"EC2Y5EB|gurpreet":["+44 78252 87391","gurpreet.rai@almalasers.com","Gurpreet Rai"],"SE154AN|jennifer":["+44 77610 36706","jennifer_singh@yahoo.com","Jennifer Singh"],"SE61NA|ronald":["+44 77182 10947","ronhuntley8@gmail.com","Ronald Huntley"],"SE229EU|daniel":["+44 77110 30401","dpkeane144@gmail.com","Daniel Keane"],"SE41XZ|annie":["+44 77952 85022","4.48dreaming@gmail.com",""],"DA53AW|ka":["","boguszendaya@gmail.com",""],"SE41DZ|julia":["07531 948672","julia.field74@hotmail.co.uk",""],"SE136BZ|ben":["+44 7734 103532","",""],"BR33NH|eileen":["+44 7908 227464","",""],"EC2N3AR|will":["+44 7769 112076","","Will Whay"],"SE228LA|liam":["+44 7507 563735","lscannell65@gmail.com","Liam Scannell"],"SE191XF|prasun":["","",""],"SE96JH|charlene":["","",""],"BR52LY|david":["","",""]};
 const NX={"SYDENHAM|becky":["Commercial","WhatsApp","Home staging business (Little Barn Door). WhatsApp Business."],"SE264NQ|caroline":["Landlord","WhatsApp",""],"DA175HD|eroni":["","WhatsApp",""],"SE64BG|sara":["","WhatsApp","Sara is Liam's mum. Checkatrade customer: Liam Smith."],"BR12BT|jane":["","WhatsApp",""],"SE229HD|andrew":["Landlord","","Access: Thomas (tenant) +44 7796 062242"],"SE58GB|miranda":["","WhatsApp",""],"EC2Y5EB|gurpreet":["Commercial","",""],"DA53AW|ka":["","Email","07867 745452 is Sher's own WhatsApp, not the customer."],"SE136BZ|ben":["","WhatsApp","Also on Checkatrade chat."],"BR33NH|eileen":["","WhatsApp","Also on Checkatrade chat."],"EC2N3AR|will":["","WhatsApp",""],"SE120JG|titilope":["","","Same number as a cancelled canopy lead: check it."],"SE128JG|titilope":["","","Same number as a cancelled canopy lead: check it."]};
 const nx=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NX[p+'|'+f]||null;};
 const ncon=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NCON[p+'|'+f]||null;};
 const withCon=j=>{const c=ncon(j);if(!c)return j;return {...j,phone:j.phone||c[0],email:j.email||c[1],full:j.full||c[2]};};
-const PERSIST=['pcLL','theme','font','jobs','nextId','sel','base','navApp','rList','purposeBy','finds','cover','centre','preset','minVal','jobTypes','alerts','pros'];
+const PERSIST=['pcLL','jobs','nextId','sel','pTab','base','navApp','rList','purposeBy','finds','cover','preset','startMode','minVal','jobTypes','alerts','pros'];
 const SRC=[{k:'Facebook group',c:'FB'},{k:'Facebook Marketplace',c:'FM'},{k:'Gumtree',c:'GT'},{k:'Google',c:'GG'},{k:'Google Maps',c:'GM'},{k:'Nextdoor',c:'ND'},{k:'Job board',c:'JB'},{k:'Letting agent',c:'LA'},{k:'Facilities company',c:'FC'}];
 const SRC_C=Object.fromEntries(SRC.map(x=>[x.k,x.c]));
 const JT=['Handyman / small repairs','Carpentry','Decorating','Kitchens / bathrooms','Building / extensions','Maintenance contracts','End-of-tenancy / voids','Subcontract labour'];
 const JT_CAT={'Handyman / small repairs':'Handyman','Carpentry':'Carpentry','Decorating':'Handyman'};
 const enc=encodeURIComponent;
+// Job search: filter only (never auto-opens a job). Best matches first: name starts with it, then a word in the name, then postcode, then anywhere.
+const qNorm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const qRank=(j,t,tc)=>{const n=qNorm(j.name),pc=String(j.pc||'').toLowerCase().replace(/\s/g,'');if(n.startsWith(t))return 0;if((' '+n).includes(' '+t))return 1;if(tc&&pc.startsWith(tc))return 2;if(n.includes(t))return 3;if(tc&&pc.includes(tc))return 4;return 9;};
 const SEARCHES=[
 {p:'Facebook group',q:'"recommend a handyman" · Bromley groups',u:'https://www.facebook.com/search/posts/?q='+enc('recommend handyman Bromley'),alert:'Join local groups and turn on post notifications. Share a post to the app to capture it.'},
 {p:'Facebook group',q:'"decorator" · Orpington, Beckenham, Sidcup',u:'https://www.facebook.com/search/posts/?q='+enc('decorator recommendation Orpington'),alert:'Same as above. Facebook blocks automated reading, so posts come in by share.'},
@@ -959,18 +988,12 @@ const intl=p=>{const d=String(p||'').replace(/\D/g,'');return d.startsWith('0')?
 class Component extends DCLogic {
   mapRef=React.createRef();covRef=React.createRef();
   state=(()=>{let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
-    return {rList:sv?.rList||null,rDrag:null,rOver:null,purposeBy:sv?.purposeBy||{},navApp:sv?.navApp||null,base:sv?.base||null,baseIn:sv?.base?.pc||'',baseErr:'',stores:{},route:null,sMode:'Both',storeSel:null,jobs:(sv?.jobs||seed()).map(withCon),nextId:sv?.nextId||100,sel:sv?.sel??28,view:'jobs',filt:'All',slot:0,cap:{open:false,step:'paste',src:'Facebook group',text:SAMPLE,p:null},
-      pcLL:sv?.pcLL||{},theme:sv?.theme||null,font:sv?.font||'Barlow',q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
-      cover:sv?.cover||null,centre:sv?.centre||{pc:'BR1',ll:[51.4057,0.0158]},centreIn:sv?.centre?.pc||'BR1',cErr:'',addIn:'',preset:sv?.preset||25,dStat:'idle',
+    return {rList:sv?.rList||null,rDrag:null,rOver:null,purposeBy:sv?.purposeBy||{},navApp:sv?.navApp||null,base:sv?.base||null,baseIn:sv?.base?.pc||'',baseErr:'',stores:{},route:null,sMode:'Both',storeSel:null,jobs:(sv?.jobs||seed()).map(withCon),nextId:sv?.nextId||100,sel:sv?.sel??28,pTab:sv?.pTab||'job',view:'jobs',filt:'All',slot:0,cap:{open:false,step:'paste',src:'Facebook group',text:SAMPLE,p:null},
+      pcLL:sv?.pcLL||{},q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
+      cover:sv?.cover||null,addIn:'',preset:sv?.preset||25,dStat:'idle',
       minVal:sv?.minVal??100,jobTypes:sv?.jobTypes||JT.slice(),alerts:sv?.alerts||'Live',pros:sv?.pros||{},week:0,pSel:0};})();
-  applyTheme(){const st0=document.documentElement.style,fk=this.state.font||'Barlow',F=FONTS[fk]||FONTS.Barlow;
-    if(fk==='Barlow'){st0.removeProperty('--font-body');st0.removeProperty('--font-heading');}
-    else{const id='tts-font-'+fk.replace(/\s/g,'');if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+F.q+'&display=swap';document.head.appendChild(l);}
-      st0.setProperty('--font-body','"'+F.b+'", system-ui, sans-serif');st0.setProperty('--font-heading','"'+F.hd+'", system-ui, sans-serif');}
-    const t=THEMES[this.state.theme||'Mint'],st=st0,ks=['bg','accent',...[1,2,3,4,5,6,7,8,9].map(i=>'accent-'+i+'00')];
-    if(!t){ks.forEach(k=>st.removeProperty('--color-'+k));st.removeProperty('--tts-head');return;}st.setProperty('--tts-head',t.head);
-    st.setProperty('--color-bg',t.bg);st.setProperty('--color-accent',t.r[4]);t.r.forEach((c,i)=>st.setProperty('--color-accent-'+(i+1)+'00',c));}
-  componentDidMount(){this.liveInit();this.applyTheme();this.geocode();this._t=setInterval(()=>{if(window.L&&this.mapRef.current){clearInterval(this._t);this.initMap();}},100);
+  applyTheme(){const st=document.documentElement.style,t=TIGER;st.setProperty('--tts-head',t.head);st.setProperty('--color-bg',t.bg);st.setProperty('--color-accent',t.r[4]);t.r.forEach((c,i)=>st.setProperty('--color-accent-'+(i+1)+'00',c));}
+  componentDidMount(){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._bip=e;this.setState({insCan:true});});window.addEventListener('appinstalled',()=>{this._bip=null;this.setState({insDone:true,insTip:''});});this.liveInit();this.applyTheme();this.geocode();this._t=setInterval(()=>{if(window.L&&this.mapRef.current){clearInterval(this._t);this.initMap();}},100);
     this._live=setTimeout(()=>{if(this.state.finds.some(f=>f.id===LIVE_FIND.id))return;this.setState(st=>({finds:[{...LIVE_FIND},...st.finds],toast:st.alerts==='Live'?LIVE_FIND.id:null}));},12000);}
   componentWillUnmount(){clearInterval(this._t);clearTimeout(this._live);if(this.map)this.map.remove();if(this.cmap)this.cmap.remove();}
 
@@ -988,7 +1011,7 @@ class Component extends DCLogic {
           return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
-        return {jobs,sel,sups:sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})),lv:{st:'ok',msg:'ttsAppv3 live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
+        return {jobs,sel,sups:sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})),lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
       this._lvAt=Date.now();
     }catch(e){const m=errMsg(e,SV_N);this.setState(st=>({lv:{st:'err',msg:m,at:st.lv&&st.lv.at,busy:false}}));this.lvNote(m,true);}
     finally{this._lvBusy=false;}}
@@ -1025,7 +1048,7 @@ class Component extends DCLogic {
       else{await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'update_properties',properties:qp,allow_async:false});
         await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'replace_content',new_str:md,allow_async:false});}
       const first=!j.qid&&!j.qurl;
-      if(first){try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · kept up to date from TTS App Live\n</callout>',allow_async:false});}catch(e){}}
+      if(first){try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · kept up to date from TTS App\n</callout>',allow_async:false});}catch(e){}}
       this.upd(x=>({...x,qbusy:false,qid,qsv:sig,val:Math.round(T.total),hrs:T.H,log:first?[...x.log,{d:TODAY,t:'Quote saved to Notion TTS QUOTES'}]:x.log}),id);
       this.lvNote('Quote saved to Notion · '+qRef(j)+' · '+g0(T.total));}
     catch(e){this.upd(x=>({...x,qbusy:false}),id);this.lvNote('Quote not saved. '+errMsg(e,SV_N),true);}}
@@ -1066,8 +1089,8 @@ class Component extends DCLogic {
       paste:s.waPaste||'',onPaste:e=>this.setState({waPaste:e.target.value}),add:()=>{const raw=String(this.state.waPaste||'').trim();if(!raw){this.setState({waSt:'Paste messages first.'});return;}if(!J.nid){this.setState({waSt:'Not saved: this job has no Notion page yet.'});return;}if(!J.det){this.detLoad(J.id,true);this.setState({waSt:'Loading the saved thread first. Tap Add again in a moment.'});return;}let a=waParse(raw);if(!a.length){const t=new Date(),pd=x=>String(x).padStart(2,'0');a=[{ts:t.getFullYear()+'-'+pd(t.getMonth()+1)+'-'+pd(t.getDate())+'T'+pd(t.getHours())+':'+pd(t.getMinutes()),who:'Sher',txt:raw,me:true}];}const old=(J.det&&J.det.wa)||[],n=waMerge(old,a).length-old.length;if(!n){this.setState({waSt:'Nothing new: all '+a.length+' already in the thread.',waPaste:''});return;}this.waSave(J.id,a,n,a.length-n);},
       st:s.waSt||'',
       open:waLink(J.phone,''),openGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,''),'_blank','noopener');},refresh:()=>this.detLoad(J.id,true)};}
-  jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^Contact\s*:/i.test(t);});
-    return {show:!!J.nid,has:blocks.length>0,none:!blocks.length&&st!=='loading',stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
+  jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^(Contact|Where|Received|Source)\b[^:]{0,12}:/i.test(t);}).filter(b=>!(b.kind==='t'&&/verbatim|checkatrade request/i.test(b.title||'')));
+    return {show:!!J.nid,has:blocks.length>0,useReq:!blocks.length,stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
       refresh:()=>this.detLoad(J.id,true),
       nq:(qsOf(J).some(e=>e.qid)?[]:((J.det&&J.det.nq)||[])).map((raw,i)=>{const bl=jdParse(raw);const key=J.id+'|nq'+i,o=!!open[key];const first=bl.find(b=>b.kind==='p');const title=first?first.segs.map(g=>g.t).join('').replace(/\s+/g,' ').slice(0,90):'Quote';
         const rows=bl.filter(b=>b!==first).map(b=>({isP:b.kind==='p',isR:b.kind==='r',segs:b.segs||[],l:b.l||[],r:b.r||'',rw:b.rb?'600':'400'}));
@@ -1087,7 +1110,7 @@ class Component extends DCLogic {
         const pg=(p&&(p.pages||p.results))||[];qid=pg[0]&&(nIdOf(pg[0].url)||nIdOf(pg[0].id));
         if(!qid){const all=(JSON.stringify(p).replace(/-/g,'').match(/[0-9a-f]{32}/gi)||[]).filter(x=>![QDS_ID,NDS_ID,j.nid].map(y=>y.replace(/-/g,'')).includes(x.toLowerCase()));qid=all[0]||null;}
         if(!qid)throw {code:'tool_error',message:'Notion did not return the quote page'};
-        try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE '+ref+'</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · '+g0(T.total)+' · from ttsAppv3\n</callout>',allow_async:false});}catch(e){}}
+        try{await mcpCall(SV_N,'notion-update-page',{page_id:j.nid,command:'insert_content',position:{type:'start'},content:'<callout icon="🧾" color="orange_bg">\n<b>QUOTE '+ref+'</b> · <mention url="https://app.notion.com/p/'+qid+'" /> · '+g0(T.total)+' · from TTS App\n</callout>',allow_async:false});}catch(e){}}
       else{await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'update_properties',properties:qp,allow_async:false});
         await mcpCall(SV_N,'notion-update-page',{page_id:qid,command:'replace_content',new_str:md,allow_async:false});}
       setE({st:'ok',qid});this.upd(x=>({...x,qid}),id);this.lvNote('Quote '+ref+' saved to Notion · '+g0(T.total));}
@@ -1101,7 +1124,7 @@ class Component extends DCLogic {
     else this.lvNote('Quote '+ref+' deleted');}
   qlVals(J){const s=this.state,qs=qsOf(J),open=s.qPrev;const stL={saving:'Saving to Notion…',ok:'In Notion ✓',err:'Not in Notion · tap Save again',local:'Saved in app',page:'From the Notion job page'};
     const dirty=J.q&&J.qcur&&(()=>{const e=qs.find(x=>x.ref===J.qcur);return e&&JSON.stringify(e.q)!==JSON.stringify({...J.q});})();
-    const nn=0;return {hasNq:nn>0,n:qs.length+nn,noneAll:!qs.length&&!nn,none:!qs.length,has:qs.length>0,multi:qs.length>1,
+    return {none:!qs.length,has:qs.length>0,multi:qs.length>1,
       saveL:J.qcur?'Save '+J.qcur:'Save quote',curL:J.qcur?(dirty?'Editing '+J.qcur+' · unsaved changes':'Editing '+J.qcur+' · saved'):'New quote · not saved yet',
       save:()=>this.qSaveBtn(),newQ:()=>this.qNew(),
       items:qs.map(x=>{const isOpen=open===J.id+'|'+x.ref,cur=J.qcur===x.ref;return {view:()=>this.setState({qv:{src:'ql',ref:x.ref}}),ref:x.ref,label:x.lbl||(x.st==='page'?'From Notion page':'Quote'),total:g0(x.total),sub:(x.H?hrs(x.H)+' · ':'')+x.q.tasks.length+' items'+(x.q.sent?' · sent '+d2(x.q.sent.d):''),stL:stL[x.st]||'',stC:x.st==='err'?'#c5221f':x.st==='ok'?'#188038':'var(--color-neutral-700)',
@@ -1123,20 +1146,21 @@ class Component extends DCLogic {
   componentDidUpdate(){}
   sched(){if(this._pend)return;this._pend=true;setTimeout(()=>{this._pend=false;const s=this.state,ps=this._ps||{};this._ps=s;if(ps!==s){try{this.liveSync(ps);}catch(e){console.warn('liveSync',e);}this.sync(ps);}},0);}
   sync(ps){const s=this.state;
-    this.applyTheme();if(PERSIST.some(k=>ps[k]!==s[k])){try{const o={};PERSIST.forEach(k=>o[k]=s[k]);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+    if(PERSIST.some(k=>ps[k]!==s[k])){try{const o={};PERSIST.forEach(k=>o[k]=s[k]);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
     if(s.view==='set'){if(!this.cmap)setTimeout(()=>this.initCover(),30);else if(ps.view!=='set')setTimeout(()=>this.cmap&&this.cmap.invalidateSize(),50);}
-    if(ps.cover!==s.cover)this.styleCover();if(ps.centre!==s.centre)this.drawCentre();
-    if(ps.sel!==s.sel||ps.base!==s.base||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
+    if(ps.cover!==s.cover)this.styleCover();if(ps.base!==s.base)this.drawCentre();
+    if(ps.sel!==s.sel||ps.base!==s.base||ps.here!==s.here||ps.startMode!==s.startMode||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
     if(ps.jobs!==s.jobs&&(!s.route||s.route.key!==this.skey()))this.loadFor();
+    if(ps.view!==s.view&&s.view==='map'&&(!s.route||s.route.key!==this.skey()))this.loadFor();
     if(!this.map)return;
     if(ps.jobs!==s.jobs)this.geocode();
     if(ps.pcLL!==s.pcLL&&this.map){const J=this.cur(),c=J&&this.ll(J);this._fitted=null;}
     if(ps.jobs!==s.jobs||ps.sel!==s.sel||ps.filt!==s.filt||ps.q!==s.q||ps.cover!==s.cover||ps.pcLL!==s.pcLL||ps.rList!==s.rList||ps.view!==s.view)this.drawPins();
-    if(ps.stores!==s.stores||ps.route!==s.route||ps.sel!==s.sel||ps.sMode!==s.sMode||ps.base!==s.base||ps.rList!==s.rList)this.drawStores();
+    if(ps.stores!==s.stores||ps.route!==s.route||ps.sel!==s.sel||ps.sMode!==s.sMode||ps.base!==s.base||ps.here!==s.here||ps.startMode!==s.startMode||ps.rList!==s.rList)this.drawStores();
     if(ps.storeSel!==s.storeSel)this.markSel(ps.storeSel,s.storeSel);
     if(ps.navApp!==s.navApp)Object.values(this._sm||{}).forEach(m=>{if(m.isPopupOpen())m.getPopup().setContent(()=>this.storePopup(m._x));});
-    if(ps.view!==s.view&&(s.view==='jobs'||s.view==='map'))[50,250].forEach(t=>setTimeout(()=>this.map&&this.map.invalidateSize(),t));if(ps.view!==s.view&&s.view==='map')setTimeout(()=>{if(!this.map)return;const J=this.cur(),c=J&&this.ll(J);this.map.invalidateSize();if(c)this.map.setView(c,12,{animate:false});[150,700,1500].forEach(t=>setTimeout(()=>{if(this.map&&this.state.view==='map'){const m=this.map;m.invalidateSize({pan:false});const rs=new Set();m.eachLayer(l=>{try{if(l instanceof window.L.Path){const r=m.getRenderer(l);if(r)rs.add(r);}}catch(e){}});rs.forEach(r=>{try{r._update();}catch(e){}});m.panBy([0,1],{animate:false});}},t));},900);
-    if(ps.sel!==s.sel&&ps.sel!=null&&window.matchMedia&&window.matchMedia('(max-width:760px) and (pointer:coarse)').matches&&s.mv!=='job'){setTimeout(()=>{this.setState({mv:'job'});window.scrollTo(0,0);},0);}
+    if(ps.view!==s.view&&(s.view==='jobs'||s.view==='map'))[50,250].forEach(t=>setTimeout(()=>this.map&&this.map.invalidateSize(),t));if(ps.view!==s.view&&s.view==='map')setTimeout(()=>{if(!this.map)return;const J=this.cur(),c=J&&this.ll(J);this.map.invalidateSize();if(c){if(s.route&&s.route.key===this.skey())this.fitAll();else this.map.setView(c,12,{animate:false});}[150,700,1500].forEach(t=>setTimeout(()=>{if(this.map&&this.state.view==='map'){const m=this.map;m.invalidateSize({pan:false});const rs=new Set();m.eachLayer(l=>{try{if(l instanceof LF().Path){const r=m.getRenderer(l);if(r)rs.add(r);}}catch(e){}});rs.forEach(r=>{try{r._update();}catch(e){}});m.panBy([0,1],{animate:false});}},t));},900);
+    if(ps.sel!==s.sel&&ps.sel!=null&&window.matchMedia&&window.matchMedia('(max-width:599px) and (pointer:coarse)').matches&&s.mv!=='job'){setTimeout(()=>{this.setState({mv:'job'});window.scrollTo(0,0);},0);}
     if(ps.sel!==s.sel){const j=s.jobs.find(x=>x.id===s.sel),c=j&&this.ll(j);if(c)this.map.setView(c,Math.min(Math.max(this.map.getZoom(),12),13),{animate:true});}
     {const rt=s.route&&s.route.key===this.skey(),k=this.skey()+'|'+s.sMode+'|'+(rt?'r':''),st=s.stores.all;if(((st&&st.status==='ok')||rt)&&k!==this._fitted){this._fitted=k;this.fitAll();}}
   }
@@ -1146,21 +1170,28 @@ class Component extends DCLogic {
   geocode(){const nk=p=>(p||'').toUpperCase().replace(/\s/g,'');const s=this.state,have=s.pcLL||{},todo=[...new Set(s.jobs.map(j=>nk(j.pc)).filter(p=>p.length>4&&/\d[A-Z]{2}$/.test(p)&&!(p in have)&&!(this._gq||{})[p]))];
     if(!todo.length)return;this._gq={...(this._gq||{}),...Object.fromEntries(todo.map(p=>[p,1]))};
     geoPC().then(tb=>{const add={};todo.forEach(p=>{add[p]=tb[p]||null;});this.setState(st=>({pcLL:{...(st.pcLL||{}),...add}}));});}
-  skey(){const b=this.state.base;return (b?b.pc:'')+'|'+this.full().map(x=>x.k+':'+x.ll.join(',')).join(';');}
+  // Route start: your live location (default) or the saved base.
+  start(){const s=this.state;if(s.startMode!=='base'&&s.here)return {pc:'My location',ll:s.here,gps:true};return s.base||null;}
+  locate(){if(this.state.startMode==='base'||!navigator.geolocation||this._loc)return;this._loc=true;
+    navigator.geolocation.getCurrentPosition(p=>{this._loc=false;const nh=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];if(this.state.here&&hav(this.state.here,nh)<0.3){if(this.state.hereErr)this.setState({hereErr:''});return;}this.setState({here:[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)],hereErr:''});},
+      e=>{this._loc=false;this.setState({hereErr:e&&e.code===1?'Location is blocked for this app. Using your base.':'Could not get your location. Using your base.'});},{enableHighAccuracy:false,timeout:10000,maximumAge:120000});}
+  skey(){const b=this.start();return (b?b.pc:'')+'|'+this.full().map(x=>x.k+':'+x.ll.join(',')).join(';');}
   rawRoute(){const s=this.state;return s.rList||[{k:'base'},{k:'lead:'+s.sel}];}
   full(){const s=this.state;return this.rawRoute().map(x=>{
-      if(x.k==='base')return s.base?{k:'base',base:true,ll:s.base.ll,label:'Base · '+s.base.pc,kind:'Start / finish'}:null;
+      if(x.k==='base'){const b=this.start();return b?{k:'base',base:true,ll:b.ll,label:b.gps?'My location':'Base · '+b.pc,kind:'Start'}:null;}
       if(x.k.startsWith('lead:')){const j=s.jobs.find(y=>'lead:'+y.id===x.k);if(!j)return null;return {k:x.k,lead:j.id,ll:this.ll(j),label:(j.full||j.name)+' · '+j.job+' · '+(j.pc||''),kind:x.kind||(s.purposeBy||{})[j.id]||'Job visit'};}
       return x;}).filter(x=>x&&x.ll);}
   setFull(fn){const n=fn(this.full()).map(x=>x.base?{k:'base'}:x.lead!=null?{k:x.k,kind:x.kind}:x);if(!n.some(x=>x.k==='base'))n.unshift({k:'base'});this.setState({rList:n});}
   onRoute(k){return this.rawRoute().some(x=>x.k===k);}
   stops(){return this.full().filter(x=>!x.base);}
   addStop(st){this.setFull(a=>{if(a.some(x=>x.k===st.k))return a;const n=[...a];if(n.length>1&&n[n.length-1].base)n.splice(n.length-1,0,st);else n.push(st);return n;});}
-  loadFor(){const J=this.cur(),jl=this.jll(J),b=this.state.base,key=this.skey();this.setState({storeSel:null});
+  loadFor(){const J=this.cur(),jl=this.jll(J),b=this.start(),key=this.skey();this.setState({storeSel:null});
     const fl=this.full();
-    if(fl.length>=2){const pts=fl.map(x=>x.ll);
-    (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():Promise.reject(0)):Promise.reject(0)).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this.fitSoon(key);})
-    .catch(()=>{if(this.skey()!==key)return;const legs=pts.slice(1).map((p,k)=>({min:Math.round(est(pts[k],p)),mi:hav(pts[k],p)*1.35/1.609}));this.setState({route:{key,min:legs.reduce((a,l)=>a+l.min,0),mi:legs.reduce((a,l)=>a+l.mi,0),legs,coords:pts,estd:true}});this.fitSoon(key);});}
+    if(fl.length>=2){const pts=fl.map(x=>x.ll);this._rc=this._rc||{};
+    if(this._rc[key]){this.setState({route:this._rc[key]});this.fitSoon(key);}
+    else if(this.state.view!=='map'){if(this.state.route&&this.state.route.key!==key)this.setState({route:null});}
+    else (window.TTS_CF?window.ttsFetch('/api/route',{pts}).then(r=>r.ok?r.json():r.text().then(t=>{let m=t;try{m=JSON.parse(t).error||t;}catch(e){}return Promise.reject(String(m||('HTTP '+r.status)).slice(0,160));})):Promise.reject('not on Cloudflare')).then(d=>{const rt=d.routes&&d.routes[0];if(!rt)throw 0;if(this.skey()!==key){this.loadFor();return;}this.setState({route:{key,min:Math.round(rt.duration/60),mi:rt.distance/1609.34,legs:rt.legs.map(l=>({min:Math.round(l.duration/60),mi:l.distance/1609.34})),coords:rt.geometry.coordinates.map(c=>[c[1],c[0]])}});this._rc[key]=this.state.route;this.fitSoon(key);})
+    .catch(why=>{if(this.skey()!==key)return;const legs=pts.slice(1).map((p,k)=>({min:Math.round(est(pts[k],p)),mi:hav(pts[k],p)*1.35/1.609}));this.setState({route:{key,min:legs.reduce((a,l)=>a+l.min,0),mi:legs.reduce((a,l)=>a+l.mi,0),legs,coords:pts,estd:true,why:typeof why==='string'?why:(why&&why.message)||'no connection'}});this.fitSoon(key);});}
     else this.setState({route:null});
     this.loadStores();
   }
@@ -1179,20 +1210,21 @@ class Component extends DCLogic {
       this._sLoading=false;this.setState(st=>({stores:{...st.stores,all:{status:'ok',list}}}));
     }).catch(()=>{this._sLoading=false;this.setState(st=>({stores:{...st.stores,all:{status:'err'}}}));});
   }
-  shops(){const s=this.state,J=this.cur(),jl=this.jll(J),b=s.base,st=s.stores.all;if(!jl||!st||st.status!=='ok')return [];
+  shops(){const s=this.state,J=this.cur(),jl=this.jll(J),b=this.start(),st=s.stores.all;if(!jl||!st||st.status!=='ok')return [];
     const direct=b?est(b.ll,jl):0;
     return st.list.map(x=>{const tJob=est(x.ll,jl),det=b?est(b.ll,x.ll)+tJob-direct:null;return {...x,tJob,det,near:tJob<=20,onWay:b?det<=6:false};})
       .filter(x=>s.sMode==='Near job'?x.near:s.sMode==='On the way'?x.onWay:(x.near||x.onWay))
       .sort((a,c)=>(c.onWay-a.onWay)||(a.onWay?a.det-c.det:a.tJob-c.tJob));}
-  fitAll(){const L=window.L,J=this.cur(),c=this.ll(J),s=this.state;if(!c||!this.map)return;
+  fitAll(){const L=LF(),J=this.cur(),c=this.ll(J),s=this.state;if(!c||!this.map)return;
     const rt=s.route&&s.route.key===this.skey()?s.route:null;
     if(rt){const pts=[...rt.coords];this.map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[56,100],paddingBottomRight:[28,28],maxZoom:14});return;}
     const near=this.shops().slice(0,4).map(x=>x.ll);if(!near.length){this.map.setView(c,14);return;}
     const pts=[c,...near.flatMap(p=>[p,[2*c[0]-p[0],2*c[1]-p[1]]])];this.map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[56,100],paddingBottomRight:[28,28],maxZoom:14});}
-  drawStores(){const L=window.L;if(!this.map)return;if(!this.sLayer)this.sLayer=L.layerGroup().addTo(this.map);this.sLayer.clearLayers();this._sm={};const s=this.state,J=this.cur(),jl=this.jll(J);
+  drawStores(){const L=LF();if(!this.map)return;if(!this.sLayer)this.sLayer=L.layerGroup().addTo(this.map);this.sLayer.clearLayers();this._sm={};const s=this.state,J=this.cur(),jl=this.jll(J);
     if(s.route&&s.route.key===this.skey()){L.polyline(s.route.coords,{color:'#1967d2',weight:9,opacity:1,interactive:false}).addTo(this.sLayer);L.polyline(s.route.coords,{color:'#4285f4',weight:6,opacity:1,dashArray:s.route.estd?'8 8':null,interactive:false}).addTo(this.sLayer);}
     if(jl)L.circle(jl,{radius:5400,color:'#4285f4',weight:1.5,dashArray:'5 6',fillColor:'#4285f4',fillOpacity:0.04,interactive:false}).addTo(this.sLayer);
-    if(s.base)L.marker(s.base.ll,{icon:L.divIcon({html:`<div style="width:30px;height:30px;box-sizing:border-box;background:#1a73e8;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ICON_HOME}</div>`,className:'',iconSize:[30,30]}),zIndexOffset:900}).bindTooltip('Base · '+s.base.pc,{direction:'top',offset:[0,-12]}).addTo(this.sLayer);
+    const sp=this.start();if(sp&&sp.gps)L.circleMarker(sp.ll,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('You are here',{direction:'top'}).addTo(this.sLayer);
+    else if(s.base)L.marker(s.base.ll,{icon:L.divIcon({html:`<div style="width:30px;height:30px;box-sizing:border-box;background:#1a73e8;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${ICON_HOME}</div>`,className:'',iconSize:[30,30]}),zIndexOffset:900}).bindTooltip('Base · '+s.base.pc,{direction:'top',offset:[0,-12]}).addTo(this.sLayer);
     let nS=0;this.full().forEach((st)=>{if(st.base)return;const k=nS++;L.marker(st.ll,{icon:L.divIcon({html:`<div style="width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:#fff;border:3px solid #1a73e8;color:#1a73e8;font:700 12px/18px Arial;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)">${k+1}</div>`,className:'',iconSize:[24,24]}),zIndexOffset:1800}).bindTooltip(`<b>Stop ${k+1}</b> · ${esc(st.kind)}<br>${esc(st.label)}`,{direction:'top',offset:[0,-12],className:'sel'}).bindPopup(()=>{const el=document.createElement('div');const R=this.routeCtl(st.k,()=>{});const lid=st.lead!=null?st.lead:null;el.innerHTML=`<div style="font:600 14px var(--font-body);color:#202124">Stop ${k+1} · ${esc(st.kind)}</div><div style="font:13px var(--font-body);color:#3c4043;margin:2px 0 6px">${esc(st.label)}</div>${R.html}`+(lid!=null?`<button data-a="open" style="width:100%;margin-top:6px;font:12px var(--font-body);padding:7px;border:1px solid #dadce0;border-radius:6px;background:#fff;cursor:pointer">Open job</button>`:'');R.bind(el);const ob=el.querySelector('[data-a=open]');if(ob)ob.onclick=()=>{this.map&&this.map.closePopup();this.setState({sel:lid,view:'jobs'});};return el;},{offset:[0,-8],minWidth:230}).addTo(this.sLayer);});
     this.shops().forEach(x=>{const on=x.id===s.storeSel,B=BADGE[x.brand],w=B.w;
       const html=`<div style="position:relative;width:${w}px;height:22px;box-sizing:border-box;background:${B.bg};color:${B.fg};border:2px solid ${x.onWay?'#188038':'#fff'};border-radius:5px;display:flex;align-items:center;justify-content:center;font:800 11px/1 Arial,Helvetica,sans-serif;letter-spacing:-0.2px;box-shadow:0 1px 4px rgba(0,0,0,.35);${on?'transform:scale(1.2);':''}">${B.t}${x.onWay?'<span style="position:absolute;top:-7px;right:-7px;width:14px;height:14px;border-radius:50%;background:#188038;color:#fff;border:1.5px solid #fff;font:700 9px/11px Arial;text-align:center">✓</span>':''}</div>`;
@@ -1221,28 +1253,28 @@ class Component extends DCLogic {
   setBase(){const pc=(this.state.baseIn||'').trim().toUpperCase();if(!pc)return;const full=/\d[A-Z]{2}$/.test(pc.replace(/\s/g,''))&&pc.replace(/\s/g,'').length>4;
     geoLook(pc).then(ll=>{if(ll)this.setState({base:{pc,ll},baseErr:''});else this.setState({baseErr:'Not on the built-in map. Try the district, e.g. SE13'});});}
   ll(j){const e=this.exact(j);if(e)return e;const c=OUT[dist(j.pc)];if(!c)return null;const nid=typeof j.id==='number'?j.id:[...String(j.id)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%9973,7);const a=nid*2.39996,r=0.0035*(1+nid%3);return [c[0]+Math.sin(a)*r,c[1]+Math.cos(a)*r*1.6];}
-  initMap(){const L=window.L;this.map=L.map(this.mapRef.current,{renderer:window.L.svg({padding:1.5}),minZoom:9,maxZoom:(window.TTS_CF?18:15),maxBounds:[[50.7,-1.5],[52.2,1.7]],maxBoundsViscosity:0.9}).setView([51.455,0.0],11);if(window.TTS_CF)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this.map);try{this._ro=new ResizeObserver(()=>{if(!this.map)return;this.map.invalidateSize({pan:false});clearTimeout(this._roT);this._roT=setTimeout(()=>{if(this.map)this.map.fire('moveend');},60);});this._ro.observe(this.mapRef.current);}catch(e){}this.mapRef.current.style.background='#eef2ee';this.map.attributionControl.addAttribution('Districts © OS Open data');geoD().then(fs=>{if(!this.map)return;this.baseLay=L.geoJSON({type:'FeatureCollection',features:fs},{interactive:false,style:{color:'#8a9a90',weight:1,fillColor:'#ffffff',fillOpacity:(window.TTS_CF?0.1:0.85)}}).addTo(this.map);this.baseLay.bringToBack();this.dLbl=L.layerGroup();fs.forEach(f=>{const c=OUT[f.properties.name];if(c)L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:`<div style="transform:translate(-50%,-50%);white-space:nowrap;font:700 11px var(--font-body);color:#7b8a80">${f.properties.name}</div>`})}).addTo(this.dLbl);});const sh=()=>{if(this.map.getZoom()>=11)this.dLbl.addTo(this.map);else this.dLbl.remove();};this.map.on('zoomend',sh);sh();this.drawPins();});this.map.on('zoomend',()=>this.drawPins());this.mapRef.current.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-app]');if(a)setTimeout(()=>this.setState({navApp:a.getAttribute('data-app')}),0);});this.layer=L.layerGroup().addTo(this.map);this._ps=this.state;this.drawPins();this.loadFor();this.drawStores();const c=this.ll(this.cur());if(c)this.map.setView(c,13);this.fitSoon(this.skey());setTimeout(()=>this.map&&this.map.invalidateSize(),150);}
-  drawPins(){const L=window.L;if(!this.layer)return;this.layer.clearLayers();(this.state.view==='map'?this.state.jobs.filter(j=>!['Done','Lost'].includes(j.st)||j.id===this.state.sel):this.visible()).forEach(j=>{const c=this.ll(j);if(!c)return;const on=j.id===this.state.sel,sz=on?24:14;
+  initMap(){const L=LF();this.map=L.map(this.mapRef.current,{renderer:LF().svg({padding:1.5}),minZoom:9,maxZoom:(window.TTS_CF?18:15),maxBounds:[[50.7,-1.5],[52.2,1.7]],maxBoundsViscosity:0.9}).setView([51.455,0.0],11);if(window.TTS_CF)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this.map);try{this._ro=new ResizeObserver(()=>{if(!this.map)return;this.map.invalidateSize({pan:false});clearTimeout(this._roT);this._roT=setTimeout(()=>{if(this.map)this.map.fire('moveend');},60);});this._ro.observe(this.mapRef.current);}catch(e){}this.mapRef.current.style.background='#eef2ee';this.map.attributionControl.addAttribution('Districts © OS Open data');geoD().then(fs=>{if(!this.map)return;this.baseLay=L.geoJSON({type:'FeatureCollection',features:fs},{interactive:false,style:{color:'#8a9a90',weight:1,fillColor:'#ffffff',fillOpacity:(window.TTS_CF?0.1:0.85)}}).addTo(this.map);this.baseLay.bringToBack();this.dLbl=L.layerGroup();fs.forEach(f=>{const c=OUT[f.properties.name];if(c)L.marker(c,{interactive:false,icon:L.divIcon({className:'',html:`<div style="transform:translate(-50%,-50%);white-space:nowrap;font:700 11px var(--font-body);color:#7b8a80">${f.properties.name}</div>`})}).addTo(this.dLbl);});const sh=()=>{if(this.map.getZoom()>=11)this.dLbl.addTo(this.map);else this.dLbl.remove();};this.map.on('zoomend',sh);sh();this.drawPins();});this.map.on('zoomend',()=>this.drawPins());this.mapRef.current.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-app]');if(a)setTimeout(()=>this.setState({navApp:a.getAttribute('data-app')}),0);});this.layer=L.layerGroup().addTo(this.map);this._ps=this.state;this.drawPins();this.loadFor();this.drawStores();const c=this.ll(this.cur());if(c)this.map.setView(c,13);this.fitSoon(this.skey());setTimeout(()=>this.map&&this.map.invalidateSize(),150);}
+  drawPins(){const L=LF();if(!this.layer)return;this.layer.clearLayers();(this.state.view==='map'?this.state.jobs.filter(j=>!['Done','Lost'].includes(j.st)||j.id===this.state.sel):this.visible()).forEach(j=>{const c=this.ll(j);if(!c)return;const on=j.id===this.state.sel,sz=on?24:14;
     const col=ST_C[j.st]||'#ea4335';let html,icon;
     if(on){html=`<svg width="30" height="42" viewBox="0 0 30 42" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 41 15 41s14-15.7 14-26.1C29 7.2 22.7 1 15 1z" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5.5" fill="#fff"/></svg>`;icon=L.divIcon({html,className:'',iconSize:[30,42],iconAnchor:[15,41]});}
     else{html=`<div style="width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:${col};border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>`;icon=L.divIcon({html,className:'',iconSize:[14,14]});}
     const m=L.marker(c,{icon,zIndexOffset:on?2000:0,title:j.name+' · '+j.job+' · '+j.pc}).bindPopup(()=>this.pinPopup(j),{offset:[0,on?-30:-4],minWidth:220}).addTo(this.layer);
     if(on)m.bindTooltip(`<b>${j.name}</b><br>${j.pc||'No postcode'}`,{permanent:true,direction:'top',offset:[0,-40],className:'sel'});
     else if(this.map.getZoom()>=13&&j.pc)m.bindTooltip(dist(j.pc),{permanent:true,direction:'right',offset:[6,0],className:'pc'});});}
-  visible(){const s=this.state,t=(s.q||'').trim().toLowerCase(),tc=t.replace(/\s/g,'');return s.jobs.filter(FILT[s.filt]).filter(j=>!t||j.name.toLowerCase().includes(t)||(j.pc||'').toLowerCase().replace(/\s/g,'').includes(tc)).sort((a,b)=>{const r=j=>['Done','Lost'].includes(j.st)?1:0;return r(a)-r(b)||(r(a)?(b.recv||'').localeCompare(a.recv||''):(a.nad||'9').localeCompare(b.nad||'9'))||String(b.recv||'').localeCompare(String(a.recv||''));});}
+  visible(){const s=this.state,t=qNorm(s.q),tc=t.replace(/\s/g,'');const rk=j=>qRank(j,t,tc);return s.jobs.filter(FILT[s.filt]).filter(j=>!t||rk(j)<9).sort((a,b)=>{const r=j=>['Done','Lost'].includes(j.st)?1:0;return (t?rk(a)-rk(b):0)||r(a)-r(b)||(r(a)?(b.recv||'').localeCompare(a.recv||''):(a.nad||'9').localeCompare(b.nad||'9'))||String(b.recv||'').localeCompare(String(a.recv||''));});}
   upd(fn,id){this.setState(s=>{const k=id??s.sel;return {jobs:s.jobs.map(j=>j.id===k?fn(j):j)};});}
   cur(){return this.state.jobs.find(j=>j.id===this.state.sel)||this.state.jobs[0];}
   ensureQ(){const J=this.cur();if(!J.q){const e=qsOf(J)[0];if(e)this.upd(j=>({...j,q:JSON.parse(JSON.stringify(e.q)),qcur:e.ref}));else this.upd(j=>({...j,q:newQ(j)}))};}
-  go(view){if(view==='quote'||view==='mat')this.ensureQ();this.setState({view});window.scrollTo(0,0);}
+  go(view){if(view==='quote'||view==='mat')this.ensureQ();if(view==='map')this.locate();this.setState({view});window.scrollTo(0,0);}
   send(via){const J=this.cur(),T=qTotals(J.q);this.upd(j=>({...j,st:'Quoted',qd:TODAY,val:Math.round(T.total),hrs:T.H,q:{...j.q,sent:{via,d:TODAY}},nact:'Follow up on quote',nad:addD(TODAY,2),log:[...j.log,{d:TODAY,t:`Quote ${g0(T.total)} sent on ${via}`}]}));}
   ctx(){return {min:this.state.minVal,jt:this.state.jobTypes,inCover:pc=>this.inCover(pc)};}
-  inCover(pc){const d=dist(pc),s=this.state;if(!d)return false;if(s.cover)return s.cover.includes(d);const ll=(this._cent||{})[d]||OUT[d];return !!ll&&hav(s.centre.ll,ll)/1.609<=s.preset;}
-  byRadius(mi){const s=this.state,C=this._cent||OUT;return Object.keys(C).filter(n=>hav(s.centre.ll,C[n])/1.609<=mi).sort();}
-  initCover(){const L=window.L;if(this.cmap||!L||!this.covRef.current)return;
-    this.cmap=L.map(this.covRef.current).setView(this.state.centre.ll,10);try{this._ro2=new ResizeObserver(()=>this.cmap&&this.cmap.invalidateSize());this._ro2.observe(this.covRef.current);}catch(e){}
+  inCover(pc){const d=dist(pc),s=this.state;if(!d)return false;if(s.cover)return s.cover.includes(d);const ll=(this._cent||{})[d]||OUT[d];return !!ll&&hav(this.ctr().ll,ll)/1.609<=s.preset;}
+  byRadius(mi){const s=this.state,C=this._cent||OUT;return Object.keys(C).filter(n=>hav(this.ctr().ll,C[n])/1.609<=mi).sort();}
+  initCover(){const L=LF();if(this.cmap||!L||!this.covRef.current)return;
+    this.cmap=L.map(this.covRef.current).setView(this.ctr().ll,10);try{this._ro2=new ResizeObserver(()=>this.cmap&&this.cmap.invalidateSize());this._ro2.observe(this.covRef.current);}catch(e){}
     this.covRef.current.style.background='#2b3a42';this.cmap.attributionControl.addAttribution('Districts © OS Open data');
     this.cLayer=L.layerGroup().addTo(this.cmap);this.drawCentre();this.loadDistricts();setTimeout(()=>this.cmap&&this.cmap.invalidateSize(),120);}
-  loadDistricts(){if(this._dLoad)return;this._dLoad=true;this.setState({dStat:'loading'});const L=window.L;
+  loadDistricts(){if(this._dLoad)return;this._dLoad=true;this.setState({dStat:'loading'});const L=LF();
     geoD().then(fs=>{
       const feats=fs||[];
       this._cent={...OUT};this._dLay={};
@@ -1253,10 +1285,9 @@ class Component extends DCLogic {
       if(!this.state.cover)this.setState({cover:this.byRadius(this.state.preset)});
       this.setState({dStat:'ok',dN:Object.keys(this._dLay).length});this.styleCover();});}
   styleCover(){const c=new Set(this.state.cover||[]);Object.entries(this._dLay||{}).forEach(([n,l])=>{const on=c.has(n);l.setStyle({color:on?'#ffc400':'#ffffff',weight:on?2:0.7,opacity:on?1:0.5,fillColor:'#ffc400',fillOpacity:on?0.33:0.02});});}
-  drawCentre(){const L=window.L;if(!this.cmap)return;if(this._cm)this._cm.remove();this._cm=L.circleMarker(this.state.centre.ll,{radius:7,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Centre · '+this.state.centre.pc,{direction:'top'}).addTo(this.cmap);}
+  drawCentre(){const L=LF();if(!this.cmap)return;if(this._cm)this._cm.remove();this._cm=L.circleMarker(this.ctr().ll,{radius:7,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Starting point · '+this.ctr().pc,{direction:'top'}).addTo(this.cmap);}
   toggleD(n){this.setState(s=>{const c=s.cover||[];return {cover:c.includes(n)?c.filter(x=>x!==n):[...c,n].sort(),preset:null};});}
-  setCentre(){const pc=(this.state.centreIn||'').trim().toUpperCase();if(!pc)return;const full=pc.replace(/\s/g,'').length>4&&/\d[A-Z]{2}$/.test(pc.replace(/\s/g,''));
-    geoLook(pc).then(ll=>{if(ll){this.setState({centre:{pc,ll},cErr:''});this.cmap&&this.cmap.setView(ll,10);}else this.setState({cErr:'Not on the built-in map. Try the district, e.g. BR1'});});}
+  ctr(){return this.state.base||{pc:'BR1',ll:[51.4057,0.0158]};}
   copy(txt,k){try{navigator.clipboard.writeText(txt);}catch(e){}this.setState({copied:k});setTimeout(()=>this.state.copied===k&&this.setState({copied:null}),1800);}
   accept(f,sc){const id=this.state.nextId,notion=(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title;
     const nj={id,name:f.cname||f.who,phone:f.phone||'',email:f.email||'',post:f.url||'',job:f.title,st:'Lead',src:f.src,cat:JT_CAT[f.jt]||'Multi-skill',pc:f.pc,req:f.text,val:f.est,hrs:null,nact:'Send WhatsApp/Gmail drafts with two slots',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],log:[{d:TODAY,t:'Found on '+f.src+' via Lead Finder (score '+sc+')'},{d:TODAY,t:'Notion page: '+notion},...(f.url?[{d:TODAY,t:'Post: '+f.url}]:[])]};
@@ -1274,8 +1305,9 @@ class Component extends DCLogic {
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
       markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};
-    const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit,fromN=!!ncon(J);
-    const C={view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),srcL:fromN?'from Notion':'',
+    const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
+    const addr=jdWhere(J);const C={menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>{if(this.state.rList&&!this.onRoute('lead:'+J.id))this.addStop({k:'lead:'+J.id});this.go('map');},view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
+      facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
       nameL:J.full||J.name,phoneL:ph||'Not on file',emailL:em||'Not on file',phC:ph?'var(--color-text)':'var(--color-neutral-500)',emC:em?'var(--color-text)':'var(--color-neutral-500)',
       telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,phOp:ph?'1':'0.4',phPe:ph?'auto':'none',emOp:em?'1':'0.4',emPe:em?'auto':'none',
       phone:J.phone||'',email:J.email||'',onPhone:e=>{const v=e.target.value;this.upd(j=>({...j,phone:v}));},onEmail:e=>{const v=e.target.value;this.upd(j=>({...j,email:v}));}};
@@ -1320,7 +1352,7 @@ class Component extends DCLogic {
       selL:pr.cat+' · '+pr.t,subj,body,srcL:/Letting|Block/.test(pr.cat)?'Letting agent':'Facilities company',
       gm:'https://mail.google.com/mail/?view=cm&fs=1&su='+enc(subj)+'&body='+enc(body),copy:()=>this.copy(subj+'\n\n'+body,'pros'),copyL:s.copied==='pros'?'Copied':'Copy'};
     const cov=s.cover||[];
-    const CV={count:s.cover?cov.length+' districts':'Loading…',centreIn:s.centreIn,onCentreIn:e=>set({centreIn:e.target.value}),setCentre:()=>this.setCentre(),err:s.cErr,centreL:s.centre.pc,
+    const CV={count:s.cover?cov.length+' districts':'Loading…',centreL:this.ctr().pc,
       presets:PRESETS.map(([l,m])=>({label:l,...(s.preset===m?ON:OFF),onClick:()=>set({cover:this.byRadius(m),preset:m})})),clear:()=>set({cover:[],preset:null}),
       addIn:s.addIn,onAddIn:e=>set({addIn:e.target.value}),add:()=>{const n=(s.addIn||'').trim().toUpperCase().replace(/\s.*/,'');if(!n)return;set({cover:[...new Set([...cov,n])].sort(),addIn:'',preset:null});},
       list:cov.map(n=>({n,del:()=>this.toggleD(n)})),
@@ -1330,11 +1362,6 @@ class Component extends DCLogic {
       alerts:['Live','Twice daily','Morning digest'].map(k=>({label:k,...(s.alerts===k?ON:OFF),onClick:()=>set({alerts:k})}))};
     const tf=s.toast&&all.find(f=>f.id===s.toast);
     const T={on:!!tf&&s.view!=='find',score:tf?tf.sc.n:'',title:tf?tf.title:'',sub:tf?tf.src+' · '+tf.where+' · '+tf.pc:'',close:()=>set({toast:null}),view:()=>set({toast:null,view:'find',fTab:'Inbox',fSel:s.toast})};
-    const curT=s.theme||'Mint',curF=s.font||'Barlow';
-    const FN=Object.keys(FONTS).map(k=>{const on=curF===k;return {label:k,ff:'"'+FONTS[k].b+'", system-ui, sans-serif',bd:on?'2px solid var(--color-accent)':'1px solid var(--color-divider)',bg:on?'var(--color-accent-100)':'var(--color-bg)',onClick:()=>{set({font:k});FN0(k);}};});
-    function FN0(k){if(k==='Barlow')return;const F=FONTS[k],id='tts-font-'+k.replace(/\s/g,'');if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+F.q+'&display=swap';document.head.appendChild(l);}}
-    Object.keys(FONTS).forEach(FN0);
-    const TH=Object.keys(THEMES).map(k=>({label:k,bg0:THEME_SW[k][0],bg1:THEME_SW[k][1],bd:curT===k?'2px solid var(--color-accent)':'1px solid var(--color-divider)',fw:curT===k?'600':'400',onClick:()=>set({theme:k})}));
     const nkP=p=>String(p||'').replace(/\D/g,'').replace(/^44/,'0'),grp={};
     s.jobs.forEach(j=>{const ph=nkP(j.phone),em=(j.email||'').toLowerCase().trim(),k=ph||em||('n:'+(j.full||j.name).toLowerCase());(grp[k]=grp[k]||[]).push(j);});
     const ppl=Object.entries(grp).map(([k,js])=>{const j0=js.find(x=>x.full)||js[0],ph=(js.find(x=>x.phone)||{}).phone||'',em=(js.find(x=>x.email)||{}).email||'',pcs=[...new Set(js.map(x=>x.pc).filter(Boolean))].join(', ');
@@ -1363,8 +1390,11 @@ class Component extends DCLogic {
           start:e=>{e.dataTransfer.setData('text/plain',String(j.id));e.dataTransfer.effectAllowed='move';this.setState({dragId:j.id});},end:()=>this.setState({dragId:null,dragOver:null}),
           open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);},
           back:e=>{e.stopPropagation();if(ci>0)move(j.id,STG[ci-1]);},fwd:e=>{e.stopPropagation();if(ci<STG.length-1)move(j.id,STG[ci+1]);}}))};})};
-    return {BD,PP,TH,FN,themeName:curT,fontName:curF,covRef:this.covRef,q:s.q,onQ:e=>{const v=e.target.value,typing=e.nativeEvent&&e.nativeEvent.type==='input';set({q:v});const q=v.trim().toLowerCase();if(!q)return;setTimeout(()=>{const vis=this.visible();if(!vis.length)return;const hit=vis.find(j=>j.name.toLowerCase().startsWith(q))||vis[0];this.setState(typing?{sel:hit.id,pTab:'job'}:{sel:hit.id,pTab:'job',mv:'job'});},0);},toSet:()=>this.go('set'),
-      pt:s.view==='map'?{job:false,con:false,rt:true}:{job:!['con'].includes(s.pTab),con:s.pTab==='con',rt:false},pTabN:s.view==='map'?1:2,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route planner']]:[['job','Job'],['con','Messages & drafts']]).map(([k,l])=>{const on=s.view==='map'?true:((s.pTab==='con'?'con':'job')===k);return {fs:s.view==='map'?'28px':'13px',ff:s.view==='map'?'var(--font-heading)':'inherit',label:l,onClick:()=>set({pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
+    return {BD,PP,covRef:this.covRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
+      pt:s.view==='map'?{job:false,con:false,q:false,rt:true,st:true}:{job:!['con','q'].includes(s.pTab),con:s.pTab==='con',q:s.pTab==='q',rt:false,st:false},pTabN:s.view==='map'?2:3,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route'],['st','Hardware stores']]:[['job','Job'],['con','Messages'],['q','Quote']]).map(([k,l])=>{const on=s.view==='map'?((s.rTab==='st'?'st':'rt')===k):((['con','q'].includes(s.pTab)?s.pTab:'job')===k);return {fs:'13px',ff:'inherit',label:l,onClick:()=>set(s.view==='map'?{rTab:k}:{pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
+      INS:(()=>{const ua=navigator.userAgent||'',sa=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mac=/Macintosh/.test(ua)&&!ios,saf=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|Android/.test(ua);
+        const how=ios?'1. Open this page in Safari.\n2. Tap the Share button (square with an arrow).\n3. Tap "Add to Home Screen", then "Add".':mac&&saf?'In the Safari menu bar: File → Add to Dock.':/Android/.test(ua)?'1. Tap ⋮ (top right of Chrome).\n2. Tap "Add to Home screen" or "Install app".\n3. Tap "Install".':'Click the install icon at the right end of the address bar, or open the browser menu and choose "Install TTS App".';
+        return {show:!sa&&!s.insDone,go:()=>{if(this._bip){const e=this._bip;e.prompt();e.userChoice.then(r=>{if(r&&r.outcome==='accepted')this.setState({insDone:true});}).catch(()=>{});this._bip=null;this.setState({insCan:false});}else this.setState({insTip:how});},tip:s.insTip||'',close:()=>this.setState({insTip:''})};})(),
       C,DR,F,P2,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
   renderVals(){
     this.sched();
@@ -1412,7 +1442,7 @@ class Component extends DCLogic {
     const c=s.cap,setC=o=>this.setState(st=>({cap:{...st.cap,...o}})),setP=k=>e=>{const val=e.target.value;this.setState(st=>({cap:{...st.cap,p:{...st.cap.p,[k]:val}}}));};
     const stops=this.stops(),fl=this.full(),rtv=s.route&&s.route.key===this.skey()?s.route:null,pur=(s.purposeBy||{})[J.id]||'Job visit',fmi=m=>m.toFixed(1)+' mi',jl0=this.jll(J);
     const nodes=fl;let nn=0;const nums=fl.map(x=>x.base?'⌂':String(++nn));
-    const RT={clear:()=>{this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();},clrL:s.rClr?'Tap again to clear':'Clear route',clrBg:s.rClr?'#c5221f':'#fff',clrFg:s.rClr?'#fff':'#c5221f',clearTap:()=>{if(s.rClr){clearTimeout(this._clrT);this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();this.lvNote('Route cleared');}else{this.setState({rClr:true});clearTimeout(this._clrT);this._clrT=setTimeout(()=>this.setState({rClr:false}),4000);}},has:!!s.base,noBase:!s.base,mi:rtv?fmi(rtv.mi):fl.length<2?'0 mi':'…',min:rtv?rtv.min+' min drive'+(rtv.estd?' (estimate)':''):fl.length<2?'Add a stop to plan a route':'Calculating route…',cost:rtv?`Mileage at HMRC 45p/mi: ${g2(rtv.mi*0.45)}`:'',
+    const RT={clear:()=>{this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();},clrL:s.rClr?'Tap again to clear':'Clear route',clrBg:s.rClr?'#c5221f':'#fff',clrFg:s.rClr?'#fff':'#c5221f',clearTap:()=>{if(s.rClr){clearTimeout(this._clrT);this.setState({rList:[{k:'base'}],route:null,storeSel:null,rClr:false});this.map&&this.map.closePopup();this.lvNote('Route cleared');}else{this.setState({rClr:true});clearTimeout(this._clrT);this._clrT=setTimeout(()=>this.setState({rClr:false}),4000);}},has:!!this.start(),noBase:!this.start(),startOpts:[['gps','My location'],['base','Base']].map(([k,l])=>({label:l,...((s.startMode||'gps')===k?ON:OFF),onClick:()=>{set({startMode:k});if(k==='gps')setTimeout(()=>this.locate(),0);}})),startNote:(s.startMode||'gps')==='gps'?(s.here?'':(s.hereErr||'Finding your location…')):(s.base?'':'No base set yet.'),mi:rtv?fmi(rtv.mi):fl.length<2?'0 mi':'…',min:rtv?rtv.min+' min drive'+(rtv.estd?' (estimate)':''):fl.length<2?'Add a stop to plan a route':'Calculating route…',why:rtv&&rtv.estd?'Straight lines: road route failed ('+rtv.why+')':'',cost:rtv?`Mileage at HMRC 45p/mi: ${g2(rtv.mi*0.45)}`:'',
       legs:nodes.map((n,k)=>{const dg=s.rDrag,ov=s.rOver,nx=rtv&&rtv.legs&&rtv.legs[k];return {num:nums[k],label:n.label,kind:n.kind,canDel:!n.base,
         leg:k<nodes.length-1?(nx?nx.min+' min · '+fmi(nx.mi):''):'',
         cBg:n.base?'var(--color-accent)':'var(--color-bg)',cFg:n.base?'#fff':'var(--color-accent-800)',cBd:n.base?'var(--color-accent)':'var(--color-accent)',
@@ -1455,14 +1485,14 @@ class Component extends DCLogic {
       reset:()=>{this.setState({jobs:seed(),nextId:100,sel:28,view:'jobs',filt:'All'});},
       filts:Object.keys(FILT).map(k=>({label:k,n:s.jobs.filter(FILT[k]).length,...(s.filt===k?ON:OFF),onClick:()=>set({filt:k})})),
       listCount:vis.length+(s.q?' match':' shown'),
-      list:vis.map(l=>({...l,...scB(scoreJ(l,this.ctx())),due:due(l),c:ST_C[l.st],dueFg:l.nad<TODAY&&!['Done','Lost'].includes(l.st)?'var(--color-accent-800)':'var(--color-neutral-700)',dueW:l.nad<=TODAY?'600':'400',bg:l.id===s.sel?'var(--color-accent-100)':'transparent',bar:l.id===s.sel?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>{set({sel:l.id,pTab:'job',mv:'job'});window.scrollTo(0,0);}})),
+      list:vis.map(l=>({...l,...scB(scoreJ(l,this.ctx())),due:due(l),c:ST_C[l.st],dueFg:l.nad<TODAY&&!['Done','Lost'].includes(l.st)?'var(--color-accent-800)':'var(--color-neutral-700)',dueW:l.nad<=TODAY?'600':'400',bg:l.id===s.sel?'var(--color-accent-100)':'transparent',bar:l.id===s.sel?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>{set({sel:l.id,mv:'job',cMenu:false});window.scrollTo(0,0);}})),
       keyOpen:!!s.keyOpen,keyL:s.keyOpen?'Hide key':'Key',toggleKey:()=>set({keyOpen:!s.keyOpen}),
       legend:['Lead','In Progress','Quoted','Booked','Done'].map(k=>({k,c:ST_C[k]})),
       mapRef:this.mapRef,
       J:{...J,bookedL:J.booked||d2(J.nad)+' (see next action)',pc:J.pc||'No postcode',valL:J.val!=null?g0(J.val):'Not priced',hrsL:J.hrs!=null?hrs(J.hrs):'Not estimated',recvL:d2(J.recv),due:due(J)},
       history:[...J.log].reverse().map(h=>({d:d2(h.d),t:h.t})),
       isLead:['Lead','In Progress'].includes(J.st),isQuoted:J.st==='Quoted',isBooked:J.st==='Booked',isDone:J.st==='Done',
-      quoteL:J.q?'Open quote':'Build quote',buildQuote:()=>go('quote'),toJobs:()=>go('jobs'),toMat:()=>go('mat'),toQuote:()=>go('quote'),
+      buildQuote:()=>go('quote'),toJobs:()=>go('jobs'),toMat:()=>go('mat'),toQuote:()=>go('quote'),
       markLost:()=>this.upd(j=>({...j,st:'Lost',log:[...j.log,{d:TODAY,t:'Marked lost'}]})),
       slots:SLOTS.map((l,i)=>({label:l,...(s.slot===i?ON:OFF),onClick:()=>set({slot:i})})),
       book:()=>{const i=s.slot;this.upd(j=>({...j,st:'Booked',booked:SLOTS[i],jd:SLOT_ISO[i],nact:'Attend '+SLOTS[i],nad:SLOT_ISO[i],log:[...j.log,{d:TODAY,t:'Booked for '+SLOTS[i]+', confirmed on WhatsApp'}]}));if(MCP)this.calBook(i);},
@@ -1482,5 +1512,6 @@ class Component extends DCLogic {
   }
 }
 </script>
+<script>(function(){var ro;function hook(){var h=document.querySelector('.sc-host header.th');if(!h||!h.offsetHeight){setTimeout(hook,300);return;}var set=function(){document.documentElement.style.setProperty('--thh',h.offsetHeight+'px');};set();if(window.ResizeObserver){ro=new ResizeObserver(set);ro.observe(h);}else window.addEventListener('resize',set);}hook();if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});})();</script>
 </body>
 </html>
