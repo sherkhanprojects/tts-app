@@ -388,7 +388,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
   </div>
   <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--color-divider);padding-top:16px">
     <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h6 style="margin:0;color:var(--color-neutral-700)">Suppliers · B2B quotes</h6><span style="margin-left:auto;font-size:12px;color:var(--color-neutral-700)">{{ SUP.n }}</span></div>
-    <sc-if value="{{ SUP.none }}"><span style="font-size:12px;color:var(--color-neutral-600)">No suppliers yet. Add a TTS JOBS row with Client type = Supplier.</span></sc-if>
+    <sc-if value="{{ SUP.none }}"><span style="font-size:12px;color:var(--color-neutral-600)">No suppliers yet. Add a TTS CONTACTS row with Contact type = Supplier.</span></sc-if>
     <sc-for list="{{ SUP.list }}" as="u">
       <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px 12px">
         <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">{{ u.name }}</span><sc-if value="{{ u.hasMail }}"><a href="{{ u.mail }}" target="_blank" style="font-size:12px">{{ u.email }}</a></sc-if><a href="{{ u.nurl }}" target="_blank" style="font-size:12px;margin-left:auto">Open in Notion</a></div>
@@ -787,7 +787,8 @@ const parse=(text,src)=>{const area=Object.keys(AREAS).find(a=>new RegExp(a,'i')
 
 
 /* ===== TTS LIVE: Notion (TTS JOBS), Gmail drafts, Google Calendar ===== */
-const NVIEW='https://www.notion.so/d88940d58ac94f63a4e3eb150cf6b926?v=e49064012a964d0fa5bc95e3100819c2';const NDS_ID='b6deee5b-2efb-4431-8453-f54c1a06eb9c',NDS='collection://'+NDS_ID;
+const NVIEW='https://www.notion.so/d88940d58ac94f63a4e3eb150cf6b926?v=e49064012a964d0fa5bc95e3100819c2';const NDS_ID='b6deee5b-2efb-4431-8453-f54c1a06eb9c',NDS='collection://'+NDS_ID;const CDS_ID='42e4ba6b-d4a7-81b3-884a-000b61983a94';
+const rowToSup=r=>{const nid=nIdOf(r.url);return {nid,nurl:r.url,name:unEsc(r.Name||''),email:r.Email||'',phone:r.Phone||'',ctype:r['Contact type']||''};};
 const SV_N='Notion',SV_G='Gmail',SV_C='Google Calendar';
 const N2A={Completed:'Done',Invoiced:'Done',Paid:'Done'};
 const N_CATS=['Handyman','Carpentry','Electrical','Plumbing','Multi-skill','Removals & delivery'];
@@ -1006,16 +1007,18 @@ class Component extends DCLogic {
     mcpReady.then(m=>{if(!m){this.setState({lv:{st:'off',msg:'Showing sample data. Open the app in Claude to connect Notion.'}});return;}this.liveLoad();
       this._lvT=setInterval(()=>{if(!document.hidden)this.liveLoad();},600000);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(this._lvAt||0)>300000)this.liveLoad();});});}
+  async supList(){let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={data_source_id:CDS_ID,page_size:100,filter:{property:'Contact type',select:{equals:'Supplier'}}};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
+    return rows.map(rowToSup).filter(x=>x.nid&&x.ctype==='Supplier');}
   async supLoad(){const L=this.state.sups||[];for(const x of L){try{const p=await mcpCall(SV_N,'notion-fetch',{id:x.nid});const t=typeof p==='string'?p:(p&&p.text)||'';const sq=[];(t.match(/```json\s*([\s\S]*?)```/g)||[]).forEach(b=>{try{const o=JSON.parse(b.replace(/```json|```/g,'').replace(/\\([_*\[\]])/g,'$1'));if(o&&o.sup&&Array.isArray(o.items))sq.push(o);}catch(e){}});this.setState(st=>({sups:(st.sups||[]).map(y=>y.nid===x.nid?{...y,sq}:y)}));}catch(e){}}}
   async liveLoad(){if(this._lvBusy)return;this._lvBusy=true;this.setState(st=>({lv:{...(st.lv||{}),busy:true}}));
     try{let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={mode:'view',view_url:NVIEW,page_size:100};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
-      const all=rows.map(rowToJob).filter(j=>j.nid);const nj=all.filter(j=>j.ctype!=='Supplier');const sups=all.filter(j=>j.ctype==='Supplier');let retry=[];
+      const all=rows.map(rowToJob).filter(j=>j.nid);const nj=all.filter(j=>j.ctype!=='Supplier');let sups=null;try{sups=await this.supList();}catch(e){this.lvNote('Suppliers not loaded. '+errMsg(e,SV_N),true);}let retry=[];
       this.setState(st=>{const old={};st.jobs.forEach(j=>{if(j.nid)old[j.nid]=j;});
         const merged=nj.map(j=>{const o=old[j.nid];if(o&&this._q[j.nid])return o;this._snap[j.nid]=liveSnap(j);
           return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
-        return {jobs,sel,sups:sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})),lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
+        return {jobs,sel,sups:sups?sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
       this._lvAt=Date.now();
     }catch(e){const m=errMsg(e,SV_N);this.setState(st=>({lv:{st:'err',msg:m,at:st.lv&&st.lv.at,busy:false}}));this.lvNote(m,true);}
     finally{this._lvBusy=false;}}
