@@ -20,6 +20,11 @@
 <link rel="stylesheet" href="leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <style>
+.tmf.vw-inbox>*:nth-child(2){display:none!important}
+@media (min-width:761px),(pointer:fine){.tmf.vw-inbox{grid-template-columns:minmax(300px,2fr) minmax(420px,3fr)!important}.tmf.vw-biz{grid-template-columns:minmax(260px,340px) minmax(0,1fr) minmax(320px,420px)!important}.fback{display:none!important}}
+@media (max-width:760px) and (pointer:coarse){.tmf>div:nth-child(2){height:38vh!important;position:relative;overflow:hidden!important}.tmf.vw-biz>div:nth-child(2){order:-1}}
+@media (min-width:600px) and (max-width:760px) and (pointer:coarse){.fback{display:none!important}}
+@media (max-width:599px) and (pointer:coarse){.tmf.mv-list>aside{display:none!important}.tmf.mv-det>*:not(aside){display:none!important}.tmf>div:first-child{max-height:none!important;overflow:visible!important}}
 .tmj{position:relative}
 .tmj.vw-jobs>*:nth-child(2){position:absolute!important;left:-12000px;top:0;width:900px!important;height:640px!important;visibility:hidden;pointer-events:none}
 .tmj.vw-map>*:nth-child(1){display:none!important}
@@ -532,119 +537,164 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
   </section>
 </main>
 
-<main class="tm tm3" style="display:{{ v.find }};grid-template-columns:minmax(240px,300px) minmax(300px,1fr) minmax(300px,400px);height:calc(100vh - 56px)">
+<main class="tm tm3 tmf mv-{{ F.mv }} vw-{{ F.vw }}" style="display:{{ v.find }};grid-template-columns:minmax(240px,320px) minmax(280px,1fr) minmax(300px,400px);height:calc(100vh - 56px)">
   <div style="display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--color-divider)">
     <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--color-divider)">
-      <span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Lead Finder</span>
-      <div class="seg" style="align-self:flex-start"><sc-for list="{{ F.tabs }}" as="t" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ t.onClick }}" style="cursor:pointer;font-size:12px;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</span></sc-for></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Lead Finder</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ F.countL }}</span></div>
+      <div class="seg" style="align-self:flex-start"><sc-for list="{{ F.tabs }}" as="t" hint-placeholder-count="2"><span class="seg-opt" onClick="{{ t.onClick }}" style="cursor:pointer;font-size:13px;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</span></sc-for></div>
+      <sc-if value="{{ F.isInbox }}">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="seg" style="align-self:flex-start"><sc-for list="{{ F.kinds }}" as="k" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ k.onClick }}" style="cursor:pointer;font-size:12px;background:{{ k.bg }};color:{{ k.fg }}">{{ k.label }}</span></sc-for></div><button onClick="{{ F.toggleLow }}" style="margin-left:auto;font:inherit;font-size:11px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ F.lowL }}</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn btn-primary" onClick="{{ openCap }}" style="font-size:12px">+ Paste a post</button><button class="btn btn-secondary" onClick="{{ F.whereT }}" style="font-size:12px">{{ F.whereL }}</button></div>
+      </sc-if>
+      <sc-if value="{{ F.isBiz }}">
+        <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--color-neutral-700)"><span style="flex:1;min-width:0">{{ B.areaL }}</span><button onClick="{{ toSet }}" style="font:inherit;font-size:12px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Change area</button></div>
+        <button class="btn btn-primary" onClick="{{ B.search }}" style="min-height:40px">{{ B.searchL }}</button>
+        <span style="font-size:12px;color:{{ B.msgC }};text-wrap:pretty">{{ B.msg }}</span>
+        <sc-if value="{{ B.outL }}"><button onClick="{{ B.toggleOut }}" style="align-self:flex-start;font:inherit;font-size:11px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ B.outL }}</button></sc-if>
+      </sc-if>
     </div>
-    <div style="overflow:auto;flex:1;display:flex;flex-direction:column">
-      <div style="padding:12px 16px 4px;display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Saved searches</h6><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-700)">{{ F.liveL }}</span></div>
-      <sc-for list="{{ F.searches }}" as="x" hint-placeholder-count="8">
-        <div style="padding:10px 16px;border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;gap:4px">
-          <div style="display:flex;gap:6px;align-items:baseline"><span style="font-size:11px;font-weight:600">{{ x.p }}</span><a href="{{ x.u }}" target="_blank" rel="noopener" style="margin-left:auto;font-size:12px">Open search</a></div>
-          <span style="font-size:13px">{{ x.q }}</span>
-          <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">{{ x.alert }}</span>
-        </div>
-      </sc-for>
-    </div>
-    <div style="padding:12px 16px;border-top:1px solid var(--color-divider);display:flex;flex-direction:column;gap:6px"><button class="btn btn-primary" onClick="{{ openCap }}" style="min-height:40px">+ Paste or share a post</button><span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">Alert emails forward to the app inbox once the sync server is set up.</span></div>
-  </div>
-  <div style="display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--color-divider)">
-    <sc-if value="{{ F.isInbox }}">
-      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--color-divider)">
-        <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Inbox</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ F.countL }}</span></div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="seg" style="align-self:flex-start"><sc-for list="{{ F.kinds }}" as="k" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ k.onClick }}" style="cursor:pointer;font-size:12px;background:{{ k.bg }};color:{{ k.fg }}">{{ k.label }}</span></sc-for></div><button onClick="{{ F.toggleLow }}" style="margin-left:auto;font:inherit;font-size:12px;border:0;background:none;cursor:pointer;color:var(--color-accent-700)">{{ F.lowL }}</button></div>
-      </div>
-      <div style="overflow:auto;flex:1">
-        <sc-for list="{{ F.list }}" as="f" hint-placeholder-count="6">
-          <div onClick="{{ f.onClick }}" style="padding:12px 16px;border-bottom:1px solid var(--color-divider);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;background:{{ f.bg }};box-shadow:{{ f.bar }};opacity:{{ f.op }}">
-            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
-              <div style="display:flex;gap:6px;align-items:baseline;font-size:11px;color:var(--color-neutral-700)"><span style="font-weight:600;color:var(--color-text)">{{ f.src }}</span><span>· {{ f.agoL }}</span><span style="margin-left:auto;font-weight:600;color:{{ f.stC }}">{{ f.stL }}</span></div>
-              <span style="font-weight:500;font-size:14px">{{ f.title }}</span>
-              <span style="font-size:13px;color:var(--color-neutral-800);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ f.text }}</span>
-              <span style="font-size:11px;color:var(--color-neutral-700)">{{ f.pc }} · {{ f.kind }} · {{ f.jt }}</span>
+    <div style="overflow:auto;flex:1">
+      <sc-if value="{{ F.whereOn }}">
+        <div style="padding:10px 16px;background:var(--color-neutral-100);border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Where to look</h6><button onClick="{{ F.whereT }}" style="margin-left:auto;font:inherit;font-size:12px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Close</button></div>
+          <sc-for list="{{ F.searches }}" as="x" hint-placeholder-count="6">
+            <div style="padding:8px 0;border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;gap:2px">
+              <div style="display:flex;gap:6px;align-items:baseline"><span style="font-size:11px;font-weight:600">{{ x.p }}</span><a href="{{ x.u }}" target="_blank" rel="noopener" style="margin-left:auto;font-size:12px">Open search</a></div>
+              <span style="font-size:13px">{{ x.q }}</span>
+              <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">{{ x.alert }}</span>
             </div>
-            <div style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-weight:600;font-size:18px;background:{{ f.scBg }};color:{{ f.scFg }}">{{ f.score }}</div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ F.isInbox }}">
+        <sc-for list="{{ F.list }}" as="f" hint-placeholder-count="6">
+          <div onClick="{{ f.onClick }}" style="padding:10px 16px;border-bottom:1px solid var(--color-divider);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;background:{{ f.bg }};box-shadow:{{ f.bar }};opacity:{{ f.op }}">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+              <span style="font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.title }}</span>
+              <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:var(--color-neutral-700);flex-wrap:wrap"><span style="font-weight:600;color:{{ f.stC }}">{{ f.stL }}</span><span>· {{ f.src }} · {{ f.pc }} · {{ f.agoL }}</span><sc-if value="{{ f.sample }}"><span style="font-size:10px;font-weight:600;padding:1px 5px;background:var(--color-neutral-200);color:var(--color-neutral-800)">Sample</span></sc-if></div>
+            </div>
+            <div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-weight:600;font-size:16px;background:{{ f.scBg }};color:{{ f.scFg }}">{{ f.score }}</div>
           </div>
         </sc-for>
-        <sc-if value="{{ F.empty }}"><p style="margin:0;padding:16px;font-size:14px;color:var(--color-neutral-700)">Nothing here. Open a saved search or paste a post.</p></sc-if>
-      </div>
-    </sc-if>
-    <sc-if value="{{ F.isPros }}">
-      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--color-divider)">
-        <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Trade prospects</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ P2.doneL }}</span></div>
-        <div style="display:flex;align-items:center;gap:8px"><button class="btn btn-ghost" onClick="{{ P2.prev }}" style="padding:4px 8px">←</button><span style="font-size:13px;flex:1;text-align:center">{{ P2.weekL }}</span><button class="btn btn-ghost" onClick="{{ P2.next }}" style="padding:4px 8px">→</button></div>
-        <span style="font-size:12px;color:var(--color-neutral-700);text-wrap:pretty">Two towns a week. Tap a row, find real businesses on Google, send the intro, mark progress.</span>
-      </div>
-      <div style="overflow:auto;flex:1">
-        <sc-for list="{{ P2.rows }}" as="r" hint-placeholder-count="8">
-          <div onClick="{{ r.onClick }}" style="padding:10px 16px;border-bottom:1px solid var(--color-divider);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:{{ r.bg }};box-shadow:{{ r.bar }}">
-            <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:500">{{ r.cat }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ r.town }} · <a href="{{ r.maps }}" target="_blank" rel="noopener">Find on Google Maps</a></span></div>
-            <button onClick="{{ r.cycle }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ r.sbg }};color:{{ r.sfg }}">{{ r.st }}</button>
+        <sc-if value="{{ F.empty }}"><p style="margin:0;padding:16px;font-size:14px;color:var(--color-neutral-700)">Nothing here. Tap Where to look, or paste a post.</p></sc-if>
+      </sc-if>
+      <sc-if value="{{ F.isBiz }}">
+        <sc-for list="{{ B.list }}" as="b" hint-placeholder-count="6">
+          <div onClick="{{ b.onClick }}" style="padding:10px 16px;border-bottom:1px solid var(--color-divider);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:10px;background:{{ b.bg }};box-shadow:{{ b.bar }}">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+              <span style="font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.name }}</span>
+              <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:var(--color-neutral-700)"><span style="font-weight:600;color:{{ b.stC }}">{{ b.stL }}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">· {{ b.typeL }} · {{ b.town }}</span></div>
+            </div>
+            <div style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-weight:600;font-size:16px;background:{{ b.scBg }};color:{{ b.scFg }}">{{ b.score }}</div>
           </div>
         </sc-for>
-      </div>
-    </sc-if>
+        <sc-if value="{{ B.empty }}"><p style="margin:0;padding:16px;font-size:14px;color:var(--color-neutral-700);text-wrap:pretty">{{ B.emptyL }}</p></sc-if>
+      </sc-if>
+    </div>
+  </div>
+  <div style="position:relative;min-height:0;z-index:0">
+    <div ref="{{ pmapRef }}" style="position:absolute;inset:0;background:var(--color-neutral-100)"></div>
+    <div style="position:absolute;left:56px;top:10px;z-index:1000;background:var(--color-bg);padding:6px 10px;font-size:12px;box-shadow:var(--shadow-sm);max-width:calc(100% - 80px)">Shaded: your area · pin colour = score</div>
   </div>
   <aside style="padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto">
-    <sc-if value="{{ F.showDetail }}">
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag tag-accent">{{ F.sel.src }}</span><span class="tag tag-neutral">{{ F.sel.kind }}</span><span class="tag tag-neutral">{{ F.sel.stL }}</span></div>
-      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ F.sel.title }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ F.sel.who }} · {{ F.sel.where }} · {{ F.sel.agoL }}</span></div>
-      <p style="margin:0;font-size:14px;color:var(--color-neutral-800);text-wrap:pretty">{{ F.sel.text }}</p>
-      <div style="display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;border:1px solid var(--color-divider);padding:12px">
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:{{ F.sel.scBg }};color:{{ F.sel.scFg }}"><span style="font-family:var(--font-heading);font-weight:600;font-size:28px;line-height:1">{{ F.sel.score }}</span><span style="font-size:10px">score</span></div>
-        <div style="display:flex;flex-direction:column;gap:3px"><sc-for list="{{ F.sel.reasons }}" as="r" hint-placeholder-count="5"><div style="display:flex;font-size:12px;gap:8px"><span style="flex:1">{{ r.l }}</span><span style="font-weight:600;color:{{ r.c }}">{{ r.p }}</span></div></sc-for></div>
+    <button class="btn btn-ghost fback" onClick="{{ F.back }}" style="align-self:flex-start;padding-left:0;font-size:13px">← Back to list</button>
+    <sc-if value="{{ F.hasSel }}"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:-20px -20px 0;border-bottom:1px solid var(--color-divider);position:sticky;top:-20px;background:var(--color-bg);z-index:2">
+      <sc-for list="{{ F.dTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.onClick }}" style="font:inherit;font-size:14px;font-weight:{{ t.fw }};padding:12px 8px;border:0;background:{{ t.bg }};color:{{ t.fg }};box-shadow:{{ t.bar }};cursor:pointer;white-space:nowrap">{{ t.label }}</button></sc-for>
+    </div></sc-if>
+    <sc-if value="{{ F.noSel }}"><p style="margin:0;font-size:14px;color:var(--color-neutral-700)">{{ F.noSelL }}</p></sc-if>
+
+    <sc-if value="{{ F.dInbox }}">
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ F.sel.title }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ F.sel.stL }} · {{ F.sel.src }} · {{ F.sel.where }} · {{ F.sel.agoL }}</span><sc-if value="{{ F.sel.sample }}"><span style="font-size:11px;color:var(--color-accent-800)">Sample post, not real.</span></sc-if></div>
+      <div style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--color-divider);padding:14px">
+        <div style="display:flex;align-items:baseline"><span style="font-size:18px;font-weight:600;flex:1;min-width:0">{{ F.sel.nameL }}</span><span style="font-size:11px;font-weight:600;color:{{ F.sel.conC }}">{{ F.sel.conL }}</span></div>
+        <input class="input" value="{{ F.sel.cname }}" onChange="{{ F.sel.onName }}" placeholder="Name" style="min-width:0">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ F.sel.phone }}" onChange="{{ F.sel.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ F.sel.email }}" onChange="{{ F.sel.onEmail }}" placeholder="Email" style="min-width:0"></div>
+        <input class="input" value="{{ F.sel.url }}" onChange="{{ F.sel.onUrl }}" placeholder="Post link (Share → Copy link)" style="min-width:0;font-size:12px">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+          <a class="btn btn-secondary" href="{{ F.sel.telU }}" style="font-size:12px;text-align:center;opacity:{{ F.sel.telOp }};pointer-events:{{ F.sel.telPe }}">Call</a>
+          <a class="btn btn-secondary" href="{{ F.sel.waU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ F.sel.waOp }};pointer-events:{{ F.sel.waPe }}">WhatsApp</a>
+          <a class="btn btn-secondary" href="{{ F.sel.gmU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ F.sel.mailOp }};pointer-events:{{ F.sel.mailPe }}">Email</a>
+          <a class="btn btn-secondary" href="{{ F.sel.urlH }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ F.sel.urlOp }};pointer-events:{{ F.sel.urlPe }}">Open post</a>
+        </div>
       </div>
+      <div style="display:flex;flex-direction:column;gap:4px"><h6 style="margin:0;color:var(--color-neutral-700)">What they asked</h6><p style="margin:0;font-size:14px;color:var(--color-neutral-800);text-wrap:pretty">{{ F.sel.text }}</p></div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--color-divider)">
         <div style="padding:8px 10px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">District</div><div style="font-weight:500">{{ F.sel.pc }}</div><div style="font-size:11px;color:{{ F.sel.covC }}">{{ F.sel.covL }}</div></div>
         <div style="padding:8px 10px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">Job type</div><div style="font-weight:500;font-size:13px">{{ F.sel.jt }}</div></div>
         <div style="padding:8px 10px"><div style="font-size:11px;color:var(--color-neutral-700)">Est. value</div><div style="font-weight:500">{{ F.sel.estL }}</div></div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--color-divider);padding:12px">
-        <div style="display:flex;align-items:baseline"><h6 style="margin:0;color:var(--color-neutral-700)">Contact</h6><span style="margin-left:auto;font-size:11px;font-weight:600;color:{{ F.sel.conC }}">{{ F.sel.conL }}</span></div>
-        <input class="input" value="{{ F.sel.cname }}" onChange="{{ F.sel.onName }}" placeholder="Name" style="min-width:0">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ F.sel.phone }}" onChange="{{ F.sel.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ F.sel.email }}" onChange="{{ F.sel.onEmail }}" placeholder="Email" style="min-width:0"></div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"><a class="btn btn-secondary" href="{{ F.sel.telU }}" style="font-size:12px;text-align:center;opacity:{{ F.sel.telOp }};pointer-events:{{ F.sel.telPe }}">Call</a><a class="btn btn-secondary" href="{{ F.sel.waU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ F.sel.telOp }};pointer-events:{{ F.sel.telPe }}">WhatsApp</a><a class="btn btn-secondary" href="{{ F.sel.mailU }}" style="font-size:12px;text-align:center;opacity:{{ F.sel.mailOp }};pointer-events:{{ F.sel.mailPe }}">Email</a></div>
+      <div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;border:1px solid var(--color-divider);padding:12px">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:{{ F.sel.scBg }};color:{{ F.sel.scFg }}"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1">{{ F.sel.score }}</span><span style="font-size:10px">score</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px"><sc-for list="{{ F.sel.reasons }}" as="r" hint-placeholder-count="5"><div style="display:flex;font-size:12px;gap:8px"><span style="flex:1">{{ r.l }}</span><span style="font-weight:600;color:{{ r.c }}">{{ r.p }}</span></div></sc-for></div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px"><h6 style="margin:0;color:var(--color-neutral-700)">Original post</h6>
-        <div style="display:flex;gap:6px"><input class="input" value="{{ F.sel.url }}" onChange="{{ F.sel.onUrl }}" placeholder="Paste the post link" style="flex:1;min-width:0"><a class="btn btn-primary" href="{{ F.sel.urlH }}" target="_blank" rel="noopener" style="white-space:nowrap;opacity:{{ F.sel.urlOp }};pointer-events:{{ F.sel.urlPe }}">Open post</a></div>
-        <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">{{ F.sel.urlNote }}</span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px"><h6 style="margin:0;color:var(--color-neutral-700)">Reply on {{ F.sel.src }}</h6><div style="font-size:13px;border:1px solid var(--color-divider);padding:10px;text-wrap:pretty">{{ F.sel.reply }}</div><div style="display:flex;gap:6px"><button class="btn btn-secondary" onClick="{{ F.copyReply }}" style="font-size:12px">{{ F.copyL }}</button></div></div>
-      <div style="display:flex;flex-direction:column;gap:4px"><h6 style="margin:0;color:var(--color-neutral-700)">Goes to TTS JOBS as</h6><span style="font-size:13px;font-family:ui-monospace,Menlo,monospace;background:var(--color-neutral-100);padding:6px 8px">{{ F.sel.notion }}</span><span style="font-size:11px;color:var(--color-neutral-700)">Status Lead · Next action: send WhatsApp/Gmail drafts with two slots</span></div>
-      <sc-if value="{{ F.sel.isNew }}"><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn btn-primary" onClick="{{ F.accept }}" style="min-height:42px">Accept to TTS JOBS</button><button class="btn btn-secondary" onClick="{{ F.dismiss }}">Dismiss</button></div></sc-if>
-      <sc-if value="{{ F.sel.isAcc }}"><button class="btn btn-secondary" onClick="{{ F.openJob }}" style="min-height:42px">Open job and drafts</button></sc-if>
+      <sc-if value="{{ F.sel.isNew }}"><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn btn-primary" onClick="{{ F.accept }}" style="min-height:42px">Accept to Jobs</button><button class="btn btn-secondary" onClick="{{ F.dismiss }}">Dismiss</button></div></sc-if>
+      <sc-if value="{{ F.sel.isAcc }}"><button class="btn btn-secondary" onClick="{{ F.openJob }}" style="min-height:42px">Open in Jobs</button></sc-if>
     </sc-if>
-    <sc-if value="{{ F.isPros }}">
-      <span style="font-size:12px;color:var(--color-neutral-700)">{{ P2.selL }}</span>
-      <span style="font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.15">Businesses</span>
-      <sc-if value="{{ P2.bizBtn }}"><button class="btn btn-primary" onClick="{{ P2.bizFind }}" style="min-height:42px">{{ P2.bizBtnL }}</button></sc-if>
-      <span style="font-size:12px;color:{{ P2.bizMsgC }};text-wrap:pretty">{{ P2.bizMsg }}</span>
-      <sc-if value="{{ P2.bizNone }}"><span style="font-size:13px;color:var(--color-neutral-700)">Google found nothing for this search.</span></sc-if>
-      <sc-if value="{{ P2.hasBiz }}"><div style="display:flex;flex-direction:column;border-top:1px solid var(--color-divider)">
-        <sc-for list="{{ P2.biz }}" as="b" hint-placeholder-count="5">
-          <div style="padding:10px 0;border-bottom:1px solid var(--color-divider);display:flex;flex-direction:column;gap:6px">
-            <div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start">
-              <span style="font-size:12px;font-weight:600;min-width:30px;text-align:center;padding:3px 4px;background:{{ b.scBg }};color:{{ b.scFg }}">{{ b.score }}</span>
-              <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600">{{ b.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ b.addr }}</span><span style="font-size:11px;color:var(--color-neutral-700)">{{ b.rateL }} · {{ b.why }}</span></div>
-              <button onClick="{{ b.cycle }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ b.sbg }};color:{{ b.sfg }};white-space:nowrap">{{ b.st }}</button>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
-              <a class="btn btn-secondary" href="{{ b.telU }}" style="font-size:12px;text-align:center;opacity:{{ b.phOp }};pointer-events:{{ b.phPe }}">Call</a>
-              <a class="btn btn-secondary" href="{{ b.webU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ b.webOp }};pointer-events:{{ b.webPe }}">Website</a>
-              <a class="btn btn-secondary" href="{{ b.mapsU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Map</a>
-              <sc-if value="{{ b.canLead }}"><button class="btn btn-secondary" onClick="{{ b.lead }}" style="font-size:12px">Add as Lead</button></sc-if>
-              <sc-if value="{{ b.isLead }}"><button class="btn btn-secondary" onClick="{{ b.openLead }}" style="font-size:12px">Open Lead</button></sc-if>
-            </div>
-          </div>
-        </sc-for>
+
+    <sc-if value="{{ F.mInbox }}">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ F.sel.title }}</span>
+      <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
+        <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">Reply on the post</span>
+        <span style="font-size:13px;text-wrap:pretty">{{ F.sel.reply }}</span>
+        <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ F.sel.urlH }}" target="_blank" rel="noopener" style="flex:1;font-size:12px;text-align:center;opacity:{{ F.sel.urlOp }};pointer-events:{{ F.sel.urlPe }}">Open post</a><button class="btn btn-secondary" onClick="{{ F.copyReply }}" style="font-size:12px">{{ F.copyReplyL }}</button></div>
+      </div>
+      <sc-if value="{{ F.sel.hasWa }}"><div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
+        <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">WhatsApp</span>
+        <span style="font-size:13px;text-wrap:pretty">{{ F.sel.wa }}</span>
+        <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ F.sel.waU }}" target="_blank" rel="noopener" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</a><button class="btn btn-secondary" onClick="{{ F.copyWa }}" style="font-size:12px">{{ F.copyWaL }}</button></div>
       </div></sc-if>
-      <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">Google doesn't give emails. Get it from their website's contact page, then use the intro below.</span>
-      <span style="font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.15">Intro email</span>
-      <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:12px"><span style="font-size:12px;font-weight:600">{{ P2.subj }}</span><span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ P2.body }}</span></div>
-      <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ P2.gm }}" target="_blank" rel="noopener" style="flex:1;text-align:center">Open Gmail draft</a><button class="btn btn-secondary" onClick="{{ P2.copy }}">{{ P2.copyL }}</button></div>
-      <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">Add the firm's email in Gmail. Replies that turn into work go in as a Lead with source {{ P2.srcL }}.</span>
+      <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
+        <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">Gmail · {{ F.sel.gmS }}</span>
+        <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ F.sel.gmB }}</span>
+        <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ F.sel.gmU }}" target="_blank" rel="noopener" style="flex:1;font-size:12px;text-align:center">Open Gmail draft</a><button class="btn btn-secondary" onClick="{{ F.copyGm }}" style="font-size:12px">{{ F.copyGmL }}</button></div>
+      </div>
+      <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">Once you accept it, the full Messages tab in Jobs takes over.</span>
+    </sc-if>
+
+    <sc-if value="{{ F.dBiz }}">
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ B.sel.name }}</span><span style="font-size:13px;color:var(--color-neutral-700)">{{ B.sel.typeL }} · {{ B.sel.rateL }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--color-divider);padding:14px">
+        <span style="font-size:14px">{{ B.sel.addr }}</span>
+        <div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 8px;font-size:15px;align-items:center"><span>📞</span><span style="color:{{ B.sel.phC }}">{{ B.sel.phoneL }}</span></div>
+        <input class="input" value="{{ B.sel.email }}" onChange="{{ B.sel.onEmail }}" placeholder="Email (copy it from their website)" style="min-width:0">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+          <a class="btn btn-secondary" href="{{ B.sel.telU }}" style="font-size:12px;text-align:center;opacity:{{ B.sel.phOp }};pointer-events:{{ B.sel.phPe }}">Call</a>
+          <a class="btn btn-secondary" href="{{ B.sel.waU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ B.sel.waOp }};pointer-events:{{ B.sel.waPe }}">WhatsApp</a>
+          <a class="btn btn-secondary" href="{{ B.sel.webU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center;opacity:{{ B.sel.webOp }};pointer-events:{{ B.sel.webPe }}">Website</a>
+          <a class="btn btn-secondary" href="{{ B.sel.mapsU }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Map</a>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px"><h6 style="margin:0;color:var(--color-neutral-700)">Status</h6><div class="seg" style="align-self:flex-start;flex-wrap:wrap"><sc-for list="{{ B.sel.sts }}" as="x" hint-placeholder-count="4"><span class="seg-opt" onClick="{{ x.onClick }}" style="cursor:pointer;font-size:12px;background:{{ x.bg }};color:{{ x.fg }}">{{ x.label }}</span></sc-for></div></div>
+      <div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;border:1px solid var(--color-divider);padding:12px">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:{{ B.sel.scBg }};color:{{ B.sel.scFg }}"><span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1">{{ B.sel.score }}</span><span style="font-size:10px">score</span></div>
+        <div style="display:flex;flex-direction:column;gap:3px"><sc-for list="{{ B.sel.reasons }}" as="r" hint-placeholder-count="4"><div style="display:flex;font-size:12px;gap:8px"><span style="flex:1">{{ r.l }}</span><span style="font-weight:600;color:{{ r.c }}">{{ r.p }}</span></div></sc-for></div>
+      </div>
+      <sc-if value="{{ B.sel.canLead }}"><button class="btn btn-primary" onClick="{{ B.sel.lead }}" style="min-height:42px">They replied · Move to Jobs</button></sc-if>
+      <sc-if value="{{ B.sel.isLead }}"><button class="btn btn-secondary" onClick="{{ B.sel.openLead }}" style="min-height:42px">Open in Jobs</button></sc-if>
+    </sc-if>
+
+    <sc-if value="{{ F.mBiz }}">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.15">{{ B.sel.name }}</span>
+      <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
+        <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">Gmail · {{ B.sel.gmS }}</span>
+        <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ B.sel.gmB }}</span>
+        <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ B.sel.gmU }}" target="_blank" rel="noopener" style="flex:1;font-size:12px;text-align:center">Open Gmail draft</a><button class="btn btn-secondary" onClick="{{ B.sel.copyGm }}" style="font-size:12px">{{ B.sel.copyGmL }}</button></div>
+        <span style="font-size:11px;color:{{ B.sel.toC }}">{{ B.sel.toL }}</span>
+      </div>
+      <sc-if value="{{ B.sel.hasWa }}"><div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
+        <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">WhatsApp</span>
+        <span style="font-size:13px;text-wrap:pretty">{{ B.sel.wa }}</span>
+        <div style="display:flex;gap:6px"><a class="btn btn-primary" href="{{ B.sel.waU }}" target="_blank" rel="noopener" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</a><button class="btn btn-secondary" onClick="{{ B.sel.copyWa }}" style="font-size:12px">{{ B.sel.copyWaL }}</button></div>
+      </div></sc-if>
+      <button class="btn btn-ghost" onClick="{{ B.sel.markSent }}" style="align-self:flex-start;padding-left:0;font-size:12px">{{ B.sel.markL }}</button>
+      <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-divider);padding-top:12px">
+        <h6 style="margin:0;color:var(--color-neutral-700)">Thread</h6>
+        <sc-if value="{{ B.sel.thNone }}"><span style="font-size:12px;color:var(--color-neutral-700)">No messages yet.</span></sc-if>
+        <sc-for list="{{ B.sel.th }}" as="m" hint-placeholder-count="2"><div style="align-self:{{ m.al }};max-width:85%;background:{{ m.bg }};padding:6px 9px;font-size:13px;display:flex;flex-direction:column;gap:2px"><span style="white-space:pre-wrap;text-wrap:pretty">{{ m.t }}</span><span style="align-self:flex-end;font-size:10px;color:var(--color-neutral-700)">{{ m.d }}</span></div></sc-for>
+        <textarea class="input" value="{{ B.paste }}" onChange="{{ B.onPaste }}" placeholder="Paste a reply or a message you sent" rows="3" style="width:100%;box-sizing:border-box;font:inherit;font-size:12px;resize:vertical"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="btn btn-primary" onClick="{{ B.sel.addThem }}" style="font-size:12px">Add their reply</button><button class="btn btn-secondary" onClick="{{ B.sel.addMe }}" style="font-size:12px">Add my message</button></div>
+        <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">When they reply, tap Move to Jobs on the Details tab. The thread goes with it.</span>
+      </div>
     </sc-if>
   </aside>
 </main>
@@ -672,6 +722,13 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Minimum job value</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ LF.mins }}" as="m" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ m.onClick }}" style="cursor:pointer;font-size:12px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</span></sc-for></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">Job types to target</span><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ LF.types }}" as="t" hint-placeholder-count="8"><button onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;border:1px solid var(--color-divider);background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div></div>
       <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:var(--color-neutral-700)">New lead alerts</span><div class="seg" style="align-self:flex-start"><sc-for list="{{ LF.alerts }}" as="a" hint-placeholder-count="3"><span class="seg-opt" onClick="{{ a.onClick }}" style="cursor:pointer;font-size:12px;background:{{ a.bg }};color:{{ a.fg }}">{{ a.label }}</span></sc-for></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:baseline"><span style="font-size:12px;color:var(--color-neutral-700)">Intro messages to businesses</span><button onClick="{{ LF.introReset }}" style="margin-left:auto;font:inherit;font-size:12px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Reset</button></div>
+        <span style="font-size:11px;color:var(--color-neutral-700)">{town} and {name} fill in by themselves.</span>
+        <input class="input" value="{{ LF.introS }}" onChange="{{ LF.onIntroS }}" placeholder="Email subject" style="min-width:0">
+        <textarea class="input" value="{{ LF.introB }}" onChange="{{ LF.onIntroB }}" rows="8" style="width:100%;box-sizing:border-box;font:inherit;font-size:12px;resize:vertical"></textarea>
+        <span style="font-size:11px;color:var(--color-neutral-700)">WhatsApp version</span>
+        <textarea class="input" value="{{ LF.introW }}" onChange="{{ LF.onIntroW }}" rows="3" style="width:100%;box-sizing:border-box;font:inherit;font-size:12px;resize:vertical"></textarea>
+      </div>
     </section>
   </div>
   <div style="position:relative;min-height:0;z-index:0">
@@ -952,7 +1009,7 @@ const NX={"SYDENHAM|becky":["Commercial","WhatsApp","Home staging business (Litt
 const nx=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NX[p+'|'+f]||null;};
 const ncon=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NCON[p+'|'+f]||null;};
 const withCon=j=>{const c=ncon(j);if(!c)return j;return {...j,phone:j.phone||c[0],email:j.email||c[1],full:j.full||c[2]};};
-const PERSIST=['pcLL','jobs','nextId','sel','pTab','base','navApp','rList','purposeBy','finds','cover','preset','startMode','minVal','jobTypes','alerts','pros','pBiz'];
+const PERSIST=['pcLL','jobs','nextId','sel','pTab','base','navApp','rList','purposeBy','finds','cover','preset','startMode','minVal','jobTypes','alerts','pros','biz','bizM','introS','introB','introW'];
 const SRC=[{k:'Facebook group',c:'FB'},{k:'Facebook Marketplace',c:'FM'},{k:'Gumtree',c:'GT'},{k:'Google',c:'GG'},{k:'Google Maps',c:'GM'},{k:'Nextdoor',c:'ND'},{k:'Job board',c:'JB'},{k:'Letting agent',c:'LA'},{k:'Facilities company',c:'FC'}];
 const SRC_C=Object.fromEntries(SRC.map(x=>[x.k,x.c]));
 const JT=['Handyman / small repairs','Carpentry','Decorating','Kitchens / bathrooms','Building / extensions','Maintenance contracts','End-of-tenancy / voids','Subcontract labour'];
@@ -985,15 +1042,20 @@ const FINDS=[
 {id:'f8',src:'Google',where:'Local forum thread',who:'Forum post',kind:'Homeowner',ago:540,pc:'SE19',jt:'Building / extensions',est:25000,title:'Builder for a small rear extension',text:'Recommendations for a builder for a small rear extension in Crystal Palace? Plans approved, hoping to start in spring.'},
 {id:'f9',src:'Job board',where:'Indeed · SE London and Kent',who:'Kitchen company',kind:'Trade/B2B',ago:1440,pc:'SE13',jt:'Kitchens / bathrooms',est:1200,title:'Subcontract kitchen fitter, 2–3 a month',text:'Kitchen company needs a subcontract fitter for two to three kitchens a month across SE London and Kent. Price per job.'},
 {id:'f10',src:'Nextdoor',where:'Watford',who:'Gary P.',kind:'Homeowner',ago:50,pc:'WD17',jt:'Handyman / small repairs',est:120,title:'Shelves and curtain poles',text:'Need a handyman to put up some shelves and two curtain poles this week.'}
-].map(f=>({...f,st:'New',...fcon(f.id)}));
-const LIVE_FIND={...fcon('live1'),id:'live1',src:'Facebook group',where:'Beckenham & Penge Community',who:'Mark D.',kind:'Trade/B2B',ago:0,pc:'BR3',jt:'End-of-tenancy / voids',est:750,st:'New',title:'Void flat: patch, paint, doors, locks',text:'Landlord here. Need a reliable handyman for a void flat in Beckenham: patch and paint, new bathroom extractor fan, rehang two doors and change the locks. Keys available from Monday. Happy to set up ongoing work if it goes well.'};
+].map(f=>({...f,st:'New',sample:true,...fcon(f.id)}));
 Object.assign(OUT,{BR6:[51.372,0.098],SE9:[51.445,0.055],DA1:[51.447,0.205],DA11:[51.440,0.355],WD17:[51.660,-0.400],BR5:[51.389,0.105],CR0:[51.375,-0.095]});
 const GJ_AREAS=['BR','SE','DA','CR','TN','ME','SM','KT','SW','EC','WC','E','RM'];
 const PRESETS=[['5 mi',5],['10 mi',10],['15 mi',15],['1 hr (~25 mi)',25]];
-const PROS_CAT=['Letting agents','Block and property management','Facilities management','Housing associations'];
-const PROS_TOWNS=[['Bromley','Beckenham'],['Orpington','Sidcup'],['Bexleyheath','Dartford'],['Lewisham','Croydon']];
 const PSTAT=['To do','Emailed','Replied','Pricing work'];
-const BIZ_TTL=7*864e5;
+const BIZ_TTL=30*864e5,BIZ_MAX=25;
+const BIZ_Q='letting agents, property management, housing associations and facilities management companies';
+const PC_RE=/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
+const bizTown=a=>{const ps=String(a||'').split(',').map(x=>x.trim()),p=ps.find(x=>PC_RE.test(x));return p?p.replace(PC_RE,'').trim():'';};
+const bizCells=(pts,la=0.09,lo=0.14)=>{const m={};pts.forEach(([y,x])=>{const i=Math.floor(y/la),j=Math.floor(x/lo),r=v=>+v.toFixed(4);m[i+'|'+j]=[r(i*la),r(j*lo),r((i+1)*la),r((j+1)*lo)];});return Object.values(m);};
+const bizGrid=(pts,max)=>{let la=0.09,lo=0.14,c=bizCells(pts,la,lo);for(let i=0;i<8&&c.length>max;i++){la*=1.25;lo*=1.25;c=bizCells(pts,la,lo);}return c;};
+const INTRO_S='Maintenance cover in {town} · Trust Tiger Solutions';
+const INTRO_B="Hello,\n\nI'm Sher from Trust Tiger Solutions, a handyman and multi-trade business based in Bromley. We cover reactive repairs, end-of-tenancy and void works, decorating and carpentry across {town}, SE London and Kent.\n\nEvery job gets before and after photos and a same-day invoice. If you need extra hands on your maintenance list, I'd be glad to price a few jobs.\n\nThanks,\nSher\nTrust Tiger Solutions";
+const INTRO_W="Hi, I'm Sher from Trust Tiger Solutions, a handyman and multi-trade business in Bromley. We do repairs, voids and decorating across {town} and SE London. Could I price a few jobs for {name}?";
 const bizPc=a=>{const m=String(a||'').toUpperCase().match(/\b([A-Z]{1,2}\d[A-Z\d]?)\s*\d[A-Z]{2}\b/);return m?m[1]:'';};
 const bizScore=(b,inC)=>{const v=b.reviews>=100?30:b.reviews>=30?20:b.reviews>=5?10:0;
   const r=[inC?['In your coverage',40]:['Outside your coverage',0],b.phone?['Phone listed',15]:['No phone listed',0],b.web?['Website listed',15]:['No website',0],[(b.reviews||0)+' Google reviews',v]];
@@ -1018,16 +1080,15 @@ const NO_MOB='No mobile number on this job yet. Paste the customer\'s mobile int
 const intl=p=>{const d=String(p||'').replace(/\D/g,'');return d.startsWith('0')?'44'+d.slice(1):d;};
 
 class Component extends DCLogic {
-  mapRef=React.createRef();covRef=React.createRef();
+  mapRef=React.createRef();covRef=React.createRef();pmapRef=React.createRef();
   state=(()=>{let sv=null;try{sv=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
     return {rList:sv?.rList||null,rDrag:null,rOver:null,purposeBy:sv?.purposeBy||{},navApp:sv?.navApp||null,base:sv?.base||null,baseIn:sv?.base?.pc||'',baseErr:'',stores:{},route:null,sMode:'Both',storeSel:null,jobs:(sv?.jobs||seed()).map(withCon),nextId:sv?.nextId||100,sel:sv?.sel??28,pTab:sv?.pTab||'job',view:'jobs',filt:'All',slot:0,cap:{open:false,step:'paste',src:'Facebook group',text:SAMPLE,p:null},
-      pcLL:sv?.pcLL||{},q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
+      pcLL:sv?.pcLL||{},q:'',rsOpen:false,histOpen:false,finds:(sv?.finds||FINDS).filter(f=>f.id!=='live1').map(f=>({...fcon(f.id),...(FINDS.find(x=>x.id===f.id)||{}),...f})),fSel:null,fTab:'Inbox',fKind:'All',showLow:false,toast:null,copied:null,
       cover:sv?.cover||null,addIn:'',preset:sv?.preset||25,dStat:'idle',
-      minVal:sv?.minVal??100,jobTypes:sv?.jobTypes||JT.slice(),alerts:sv?.alerts||'Live',pros:sv?.pros||{},pBiz:sv?.pBiz||{},pBizSt:null,week:0,pSel:0};})();
+      minVal:sv?.minVal??100,jobTypes:sv?.jobTypes||JT.slice(),alerts:sv?.alerts||'Live',pros:sv?.pros||{},biz:sv?.biz||null,bizM:sv?.bizM||{},bizSt:null,bSel:null,bizOut:false,bizPaste:'',fMv:'list',fdTab:'det',fWhere:false,introS:sv?.introS??null,introB:sv?.introB??null,introW:sv?.introW??null};})();
   applyTheme(){const st=document.documentElement.style,t=TIGER;st.setProperty('--tts-head',t.head);st.setProperty('--color-bg',t.bg);st.setProperty('--color-accent',t.r[4]);t.r.forEach((c,i)=>st.setProperty('--color-accent-'+(i+1)+'00',c));}
-  componentDidMount(){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._bip=e;this.setState({insCan:true});});window.addEventListener('appinstalled',()=>{this._bip=null;this.setState({insDone:true,insTip:''});});this.liveInit();this.applyTheme();this.geocode();this._t=setInterval(()=>{if(window.L&&this.mapRef.current){clearInterval(this._t);this.initMap();}},100);
-    this._live=setTimeout(()=>{if(this.state.finds.some(f=>f.id===LIVE_FIND.id))return;this.setState(st=>({finds:[{...LIVE_FIND},...st.finds],toast:st.alerts==='Live'?LIVE_FIND.id:null}));},12000);}
-  componentWillUnmount(){clearInterval(this._t);clearTimeout(this._live);if(this.map)this.map.remove();if(this.cmap)this.cmap.remove();}
+  componentDidMount(){window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this._bip=e;this.setState({insCan:true});});window.addEventListener('appinstalled',()=>{this._bip=null;this.setState({insDone:true,insTip:''});});this.liveInit();this.applyTheme();this.geocode();this._t=setInterval(()=>{if(window.L&&this.mapRef.current){clearInterval(this._t);this.initMap();}},100);}
+  componentWillUnmount(){clearInterval(this._t);clearTimeout(this._live);if(this.map)this.map.remove();if(this.cmap)this.cmap.remove();if(this.pmap)this.pmap.remove();}
 
   lvNote(t,err){clearTimeout(this._nT);this.setState({lvN:{t,err:!!err}});this._nT=setTimeout(()=>this.setState({lvN:null}),err?9000:3500);}
   liveInit(){this._snap={};this._q={};this.setState({lv:{st:'wait',msg:'Connecting to Notion…'}});
@@ -1184,6 +1245,9 @@ class Component extends DCLogic {
     if(ps.sel!==s.sel||ps.base!==s.base||ps.here!==s.here||ps.startMode!==s.startMode||ps.rList!==s.rList||ps.pcLL!==s.pcLL)this.loadFor();
     if(ps.jobs!==s.jobs&&(!s.route||s.route.key!==this.skey()))this.loadFor();
     if(ps.view!==s.view&&s.view==='map'&&(!s.route||s.route.key!==this.skey()))this.loadFor();
+    if(s.view==='find'&&s.fTab==='Businesses'){if(!this.pmap)setTimeout(()=>this.initPmap(),30);else if(ps.view!==s.view||ps.fTab!==s.fTab)setTimeout(()=>this.pmap&&this.pmap.invalidateSize(),50);}
+    if(this.pmap&&(ps.biz!==s.biz||ps.bSel!==s.bSel||ps.bizOut!==s.bizOut||ps.cover!==s.cover))this.drawBiz();
+    if(this.pmap&&ps.cover!==s.cover)this.drawBizCover();
     if(!this.map)return;
     if(ps.jobs!==s.jobs)this.geocode();
     if(ps.pcLL!==s.pcLL&&this.map){const J=this.cur(),c=J&&this.ll(J);this._fitted=null;}
@@ -1321,16 +1385,41 @@ class Component extends DCLogic {
   toggleD(n){this.setState(s=>{const c=s.cover||[];return {cover:c.includes(n)?c.filter(x=>x!==n):[...c,n].sort(),preset:null};});}
   ctr(){return this.state.base||{pc:'BR1',ll:[51.4057,0.0158]};}
   copy(txt,k){try{navigator.clipboard.writeText(txt);}catch(e){}this.setState({copied:k});setTimeout(()=>this.state.copied===k&&this.setState({copied:null}),1800);}
-  async bizFind(cat,t,k){if(this.state.pBizSt&&this.state.pBizSt.busy)return;
-    if(!window.ttsFetch){this.setState({pBizSt:{k,msg:'Google search works in the live TTS App only.'}});return;}
-    this.setState({pBizSt:{k,busy:true,msg:'Searching Google for '+cat.toLowerCase()+' in '+t+'…'}});
-    try{const r=await window.ttsFetch('/api/places',{q:cat+' in '+t,ll:OUT[AREAS[t]]||null});let j={};try{j=await r.json();}catch(e){}
-      if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||j.error||('HTTP '+r.status));
-      this.setState(st=>({pBiz:{...st.pBiz,[k]:{at:Date.now(),list:j.places||[]}},pBizSt:null}));}
-    catch(e){this.setState({pBizSt:{k,msg:'Could not search Google: '+(e&&e.message||e)}});}}
-  bizLead(b,cat,srcL){const id=this.state.nextId,pc=bizPc(b.addr);
-    const nj={id,name:b.name,phone:b.phone||'',email:'',post:b.web||'',job:'Maintenance work ('+cat.toLowerCase()+')',st:'Lead',src:srcL,cat:'Multi-skill',pc,req:'Trade prospect from Google: '+b.name+', '+b.addr+(b.web?' · '+b.web:''),val:null,hrs:null,nact:'Reply and offer to price a few jobs',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],log:[{d:TODAY,t:'From Trade prospects (Google) · '+b.addr}]};
-    this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',pros:{...st.pros,['g:'+b.id]:3,['gj:'+b.id]:id}}));window.scrollTo(0,0);}
+  bizArea(){const s=this.state;return s.cover&&s.cover.length?s.cover:this.byRadius(s.preset||10);}
+  async bizSearch(){const s=this.state;if(s.bizSt&&s.bizSt.busy)return;
+    if(!window.ttsFetch){this.setState({bizSt:{msg:'Google search works in the live TTS App only.'}});return;}
+    this.setState({bizSt:{busy:true,msg:'Getting your area…'}});await geoD();
+    const cov=this.bizArea();
+    const cells=bizGrid(cov.map(n=>OUT[n]).filter(Boolean),BIZ_MAX);
+    if(!cells.length){this.setState({bizSt:{msg:'Set your area in Settings first.'}});return;}
+    const seen={},list=[];let err=null;
+    for(let i=0;i<cells.length;i++){this.setState({bizSt:{busy:true,msg:'Searching Google… '+(i+1)+' of '+cells.length}});
+      try{const r=await window.ttsFetch('/api/places',{q:BIZ_Q,rect:cells[i]});let j={};try{j=await r.json();}catch(e){}
+        if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||j.error||('HTTP '+r.status));
+        (j.places||[]).forEach(p=>{if(!seen[p.id]){seen[p.id]=1;list.push(p);}});}
+      catch(e){err=(e&&e.message)||String(e);if(!list.length)break;}}
+    if(!list.length&&err){this.setState({bizSt:{msg:'Could not search Google: '+err}});return;}
+    this.setState({biz:{at:Date.now(),list,n:cells.length},bizSt:err?{msg:'Some areas did not load: '+err}:null,bSel:null});}
+  bizLead(b){const id=this.state.nextId,pc=bizPc(b.addr),m=(this.state.bizM||{})[b.id]||{};
+    const nj={id,name:b.name,phone:b.phone||'',email:m.email||'',post:b.web||'',job:'Maintenance work ('+(b.type||'business').toLowerCase()+')',st:'Lead',src:/real estate|letting|property/i.test(b.type||'')?'Letting agent':'Other',cat:'Multi-skill',pc,
+      req:'Business found on Google: '+b.name+', '+b.addr+(b.web?' · '+b.web:''),val:null,hrs:null,nact:'Reply and offer to price a few jobs',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],
+      log:[{d:TODAY,t:'From Lead Finder · Businesses · '+b.addr},...(m.th||[]).map(x=>({d:x.d,t:(x.me?'Sent: ':'They said: ')+x.t}))]};
+    this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',mv:'job',bizM:{...(st.bizM||{}),[b.id]:{...m,job:id,st:Math.max(m.st||0,2)}}}));window.scrollTo(0,0);}
+  initPmap(){const L=LF();if(this.pmap||!L||!this.pmapRef.current)return;
+    this.pmap=L.map(this.pmapRef.current,{minZoom:8,maxZoom:18}).setView(this.ctr().ll,11);
+    if(window.TTS_CF)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this.pmap);
+    try{this._ro3=new ResizeObserver(()=>this.pmap&&this.pmap.invalidateSize());this._ro3.observe(this.pmapRef.current);}catch(e){}
+    this.pCov=L.layerGroup().addTo(this.pmap);this.pPins=L.layerGroup().addTo(this.pmap);
+    L.circleMarker(this.ctr().ll,{radius:7,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('Base',{direction:'top'}).addTo(this.pmap);
+    this.drawBizCover();this.drawBiz();setTimeout(()=>this.pmap&&this.pmap.invalidateSize(),120);}
+  drawBizCover(){const L=LF();if(!this.pmap)return;geoD().then(fs=>{if(!this.pmap)return;this.pCov.clearLayers();const c=new Set(this.bizArea());
+    const f=(fs||[]).filter(x=>c.has(String(x.properties&&(x.properties.name||x.properties.Name)||'').toUpperCase()));if(!f.length)return;
+    const g=L.geoJSON({type:'FeatureCollection',features:f},{interactive:false,style:{color:'#f47920',weight:1,opacity:0.7,fillColor:'#f47920',fillOpacity:0.15}}).addTo(this.pCov);
+    if(!this._pFit){this._pFit=1;try{this.pmap.fitBounds(g.getBounds(),{padding:[10,10]});}catch(e){}}});}
+  drawBiz(){const L=LF();if(!this.pmap||!this.pPins)return;this.pPins.clearLayers();const s=this.state;if(!s.biz)return;
+    s.biz.list.forEach(b=>{if(!b.ll)return;const pc=bizPc(b.addr),inC=!!pc&&this.inCover(pc);if(!inC&&!s.bizOut)return;const n=bizScore(b,inC).n,on=b.id===s.bSel;
+      L.circleMarker(b.ll,{radius:on?10:6,color:'#fff',weight:on?3:1.5,fillColor:n>=75?'#188038':n>=50?'#f29900':'#9aa0a6',fillOpacity:1}).bindTooltip(b.name+' · '+n,{direction:'top'})
+        .on('click',()=>this.setState({bSel:b.id,...(window.innerWidth<600?{fMv:'det'}:{})})).addTo(this.pPins);});}
   accept(f,sc){const id=this.state.nextId,notion=(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title;
     const nj={id,name:f.cname||f.who,phone:f.phone||'',email:f.email||'',post:f.url||'',job:f.title,st:'Lead',src:f.src,cat:JT_CAT[f.jt]||'Multi-skill',pc:f.pc,req:f.text,val:f.est,hrs:null,nact:'Send WhatsApp/Gmail drafts with two slots',nad:TODAY,recv:TODAY,q:null,ac:{},offer:[0,1],log:[{d:TODAY,t:'Found on '+f.src+' via Lead Finder (score '+sc+')'},{d:TODAY,t:'Notion page: '+notion},...(f.url?[{d:TODAY,t:'Post: '+f.url}]:[])]};
     this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',toast:null,finds:st.finds.map(x=>x.id===f.id?{...x,st:'Accepted',job:id}:x)}));window.scrollTo(0,0);}
@@ -1357,51 +1446,78 @@ class Component extends DCLogic {
     const inK=all.filter(f=>s.fKind==='All'||f.kind===s.fKind);
     const hid=inK.filter(f=>f.sc.low&&f.st==='New');
     const shown=inK.filter(f=>s.showLow||!(f.sc.low&&f.st==='New')).sort((a,b)=>(a.st==='New'?0:1)-(b.st==='New'?0:1)||b.sc.n-a.sc.n);
-    const selF=all.find(f=>f.id===s.fSel)||shown[0];
+    const isInbox=s.fTab!=='Businesses',fMv=s.fMv||'list',dT=s.fdTab||'det';
+    const selF=isInbox?(all.find(f=>f.id===s.fSel)||shown[0]):null;
     const stCol=st=>st==='New'?'var(--color-accent-800)':'var(--color-neutral-700)';
-    const fx=f=>({...f,...scB(f.sc.n),agoL:agoL(f.ago),stL:f.st,stC:stCol(f.st),estL:f.est==null?'Unknown':g0(f.est)+(f.per||''),u:SRC_U[f.src]||'#',
-      covL:f.sc.inC?'In coverage':'Out of area',covC:f.sc.inC?'#188038':'var(--color-accent-800)',isNew:f.st==='New',isAcc:f.st==='Accepted',
-      notion:(f.cname||f.who)+' '+(SRC_C[f.src]||'OT')+' '+f.pc+' - '+f.title,reasons:f.sc.r.map(([l,p])=>({l,p:p>0?'+'+p:String(p),c:p>0?'var(--color-text)':p<0?'var(--color-accent-800)':'var(--color-neutral-500)'})),
-      ...(()=>{const up=(k)=>e=>{const v=e.target.value;this.setState(st=>({finds:st.finds.map(x=>x.id===f.id?{...x,[k]:v}:x)}));};
-        const ph=(f.phone||'').trim(),em=(f.email||'').trim(),url=(f.url||'').trim(),okU=/^https?:\/\//i.test(url),miss=[!f.cname&&'name',!ph&&'phone',!em&&'email'].filter(Boolean);
-        const dis=b=>b?{}:{op:'0.4',pe:'none'};const t=dis(ph),m=dis(em),u=dis(okU);
-        return {onName:up('cname'),onPhone:up('phone'),onEmail:up('email'),onUrl:up('url'),
-          conL:miss.length?'Missing: '+miss.join(', '):'Complete',conC:miss.length?'var(--color-accent-800)':'#188038',
-          telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,urlH:okU?url:'#',
-          telOp:t.op||'1',telPe:t.pe||'auto',mailOp:m.op||'1',mailPe:m.pe||'auto',urlOp:u.op||'1',urlPe:u.pe||'auto',
-          urlNote:okU?'Opens the original post.':url?'Link must start with https://':'Sample lead, no live post. On a real lead, paste the post link (Share → Copy link) here.',
-          reply:'Hi '+((f.cname||f.who).split(/[ ,]/)[0])+", I'm a local handyman based in Bromley (Trust Tiger Solutions) and can help with this."+(ph?" I'll message you now with a couple of times I could come and take a look.":" Could you send me your number so I can offer you a couple of times to come and take a look?")};})()});
-    const F={tabs:['Inbox','Trade prospects'].map(k=>({label:k,...(s.fTab===k?ON:OFF),onClick:()=>set({fTab:k})})),isInbox:s.fTab==='Inbox',isPros:s.fTab!=='Inbox',showDetail:s.fTab==='Inbox'&&!!selF,
+    const dis=b=>b?{op:'1',pe:'auto'}:{op:'0.4',pe:'none'};
+    const fx=f=>{const ph=(f.phone||'').trim(),em=(f.email||'').trim(),url=(f.url||'').trim(),okU=/^https?:\/\//i.test(url),mob=!!ph&&isMobile(ph),
+        first=((f.cname||f.who||'').split(/[ ,.]/)[0])||'there',jl=(f.title||'').toLowerCase(),miss=[!f.cname&&'name',!ph&&'phone',!em&&'email'].filter(Boolean),
+        up=k=>e=>{const v=e.target.value;this.setState(st=>({finds:st.finds.map(x=>x.id===f.id?{...x,[k]:v}:x)}));};
+      const reply='Hi '+first+", I'm a local handyman based in Bromley (Trust Tiger Solutions) and can help with this."+(ph?" I'll message you now with a couple of times I could come and take a look.":" Could you send me your number so I can offer you a couple of times to come and take a look?");
+      const wa='Hi '+first+", I'm Sher from Trust Tiger Solutions. I saw your post about the "+jl+" and can help. Could I come and take a look this week?";
+      const gmS='Your '+jl+' · Trust Tiger Solutions',gmB='Hi '+first+",\n\nI saw your post about the "+jl+" and I'd be glad to help. I'm a local handyman based in Bromley.\n\nCould I come and take a look this week? Send me a day and time that suits.\n\nThanks,\nSher\nTrust Tiger Solutions";
+      const t=dis(ph),w=dis(mob),m=dis(em),u=dis(okU);
+      return {...f,...scB(f.sc.n),agoL:agoL(f.ago),stL:f.st,stC:stCol(f.st),estL:f.est==null?'Unknown':g0(f.est)+(f.per||''),sample:!!f.sample,
+        covL:f.sc.inC?'In coverage':'Out of area',covC:f.sc.inC?'#188038':'var(--color-accent-800)',isNew:f.st==='New',isAcc:f.st==='Accepted',
+        reasons:f.sc.r.map(([l,p])=>({l,p:p>0?'+'+p:String(p),c:p>0?'var(--color-text)':p<0?'var(--color-accent-800)':'var(--color-neutral-500)'})),
+        nameL:f.cname||f.who,onName:up('cname'),onPhone:up('phone'),onEmail:up('email'),onUrl:up('url'),
+        conL:miss.length?'Missing: '+miss.join(', '):'Complete',conC:miss.length?'var(--color-accent-800)':'#188038',
+        telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph,wa),urlH:okU?url:'#',hasWa:mob,
+        gmU:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(em)+'&su='+enc(gmS)+'&body='+enc(gmB),
+        telOp:t.op,telPe:t.pe,waOp:w.op,waPe:w.pe,mailOp:m.op,mailPe:m.pe,urlOp:u.op,urlPe:u.pe,reply,wa,gmS,gmB};};
+    const selX=selF?fx(selF):{reasons:[]};
+    // Businesses
+    const bz=s.biz||null,bm=s.bizM||{},isOld=!bz||Date.now()-bz.at>BIZ_TTL,bst=s.bizSt||null;
+    const bx=b=>{const pc=bizPc(b.addr),inC=!!pc&&this.inCover(pc),sc=bizScore(b,inC),m=bm[b.id]||{},st=m.st||0,town=bizTown(b.addr)||'your area',
+        ph=(b.phone||'').trim(),mob=!!ph&&isMobile(ph),em=(m.email||'').trim(),fill=x=>String(x||'').replace(/\{town\}/g,town).replace(/\{name\}/g,b.name);
+      const gmS=fill(s.introS??INTRO_S),gmB=fill(s.introB??INTRO_B),wa=fill(s.introW??INTRO_W);
+      const setM=fn=>this.setState(st2=>{const o=(st2.bizM||{})[b.id]||{};return {bizM:{...(st2.bizM||{}),[b.id]:fn(o)}};});
+      const addTh=me=>{const t=String(this.state.bizPaste||'').trim();if(!t)return;setM(o=>({...o,th:[...(o.th||[]),{d:TODAY,t,me}],st:me?Math.max(o.st||0,1):Math.max(o.st||0,2)}));this.setState({bizPaste:''});};
+      const p=dis(ph),w=dis(mob),wb=dis(b.web);
+      return {...b,...scB(sc.n),sc:sc.n,inC,pc,town,typeL:b.type||'Business',rateL:b.rating?b.rating+'★ · '+b.reviews+' reviews':'No reviews yet',
+        reasons:sc.r.map(([l,v])=>({l,p:v>0?'+'+v:'0',c:v>0?'var(--color-text)':'var(--color-neutral-500)'})),
+        stL:PSTAT[st],stC:st?'var(--color-accent-800)':'var(--color-neutral-700)',
+        sts:PSTAT.map((l,i)=>({label:l,...(st===i?ON:OFF),onClick:()=>setM(o=>({...o,st:i}))})),
+        phoneL:ph||'No phone on Google',phC:ph?'var(--color-text)':'var(--color-neutral-500)',email:m.email||'',onEmail:e=>{const v=e.target.value;setM(o=>({...o,email:v}));},
+        telU:'tel:'+ph.replace(/\s/g,''),phOp:p.op,phPe:p.pe,waU:waLink(ph,wa),waOp:w.op,waPe:w.pe,hasWa:mob,webU:b.web||'#',webOp:wb.op,webPe:wb.pe,
+        mapsU:b.maps||'https://www.google.com/maps/search/'+enc(b.name+' '+b.addr),
+        gmS,gmB,wa,gmU:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(em)+'&su='+enc(gmS)+'&body='+enc(gmB),
+        toL:em?'To: '+em:'No email yet. Add it on the Details tab, or type it in Gmail.',toC:em?'var(--color-neutral-700)':'var(--color-accent-800)',
+        copyGm:()=>this.copy(gmS+'\n\n'+gmB,'bgm'),copyGmL:s.copied==='bgm'?'Copied':'Copy',copyWa:()=>this.copy(wa,'bwa'),copyWaL:s.copied==='bwa'?'Copied':'Copy',
+        markSent:()=>setM(o=>({...o,st:Math.max(o.st||0,1),th:[...(o.th||[]),{d:TODAY,t:'Intro sent',me:true}]})),markL:st?'Intro sent ✓ · log another':'Mark intro as sent',
+        th:(m.th||[]).map(x=>({t:x.t,d:d2(x.d)+(x.me?' · me':' · them'),al:x.me?'flex-end':'flex-start',bg:x.me?'#d9fdd3':'var(--color-neutral-100)'})),thNone:!(m.th||[]).length,
+        addThem:()=>addTh(false),addMe:()=>addTh(true),
+        canLead:m.job==null,isLead:m.job!=null,lead:()=>this.bizLead(b),openLead:()=>set({sel:m.job,view:'jobs',q:'',filt:'All',mv:'job'})};};
+    const bAll=(bz?bz.list:[]).map(bx).sort((a,b)=>b.sc-a.sc);
+    const bOut=bAll.filter(b=>!b.inC).length,bShown=s.bizOut?bAll:bAll.filter(b=>b.inC);
+    const bSelX=!isInbox?(bAll.find(b=>b.id===s.bSel)||bShown[0]||null):null;
+    const nCov=(s.cover||[]).length;
+    const B={areaL:'Your area: '+(s.cover&&nCov?nCov+' districts':(s.preset||10)+' miles around your base'),
+      search:()=>this.bizSearch(),searchL:bst&&bst.busy?'Searching…':bz?(isOld?'Search my area again':'Search again'):'Search my area',
+      msg:bst?bst.msg:bz?bAll.length+' businesses · '+(bAll.length-bOut)+' in your area · searched '+agoL(Math.round((Date.now()-bz.at)/6e4))+(isOld?' · time to refresh':''):'One tap searches your whole area on Google. Results are kept for 30 days.',
+      msgC:bst&&!bst.busy?'var(--color-accent-800)':'var(--color-neutral-700)',
+      outL:bOut?(s.bizOut?'Hide '+bOut+' outside your area':bOut+' outside your area hidden · Show'):'',toggleOut:()=>set({bizOut:!s.bizOut}),
+      list:bShown.map(b=>({...b,bg:bSelX&&b.id===bSelX.id?'var(--color-accent-100)':'transparent',bar:bSelX&&b.id===bSelX.id?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>{set({bSel:b.id,fMv:'det'});window.scrollTo(0,0);}})),
+      empty:!bShown.length,emptyL:bz?'No businesses in your area from this search.':'No search yet. Tap Search my area.',
+      sel:bSelX||{reasons:[],sts:[],th:[]},paste:s.bizPaste||'',onPaste:e=>this.setState({bizPaste:e.target.value})};
+    const hasSel=isInbox?!!selF:!!bSelX;
+    const F={tabs:[['Inbox',all.filter(f=>f.st==='New').length],['Businesses',bAll.length]].map(([k,n])=>({label:k+(n?' · '+n:''),...(((isInbox&&k==='Inbox')||(!isInbox&&k==='Businesses'))?ON:OFF),onClick:()=>set({fTab:k,fMv:'list'})})),
+      isInbox,isBiz:!isInbox,mv:fMv,vw:isInbox?'inbox':'biz',back:()=>{set({fMv:'list'});window.scrollTo(0,0);},
+      hasSel,noSel:!hasSel,noSelL:isInbox?'Nothing selected.':'Search your area, then tap a business.',
+      dTabs:[['det','Details'],['msg','Messages']].map(([k,l])=>({label:l,fw:dT===k?'600':'400',bg:dT===k?'var(--color-accent-100)':'var(--color-bg)',fg:'var(--color-text)',bar:dT===k?'inset 0 -3px 0 var(--color-accent)':'none',onClick:()=>set({fdTab:k})})),
+      dInbox:isInbox&&!!selF&&dT==='det',mInbox:isInbox&&!!selF&&dT==='msg',dBiz:!isInbox&&!!bSelX&&dT==='det',mBiz:!isInbox&&!!bSelX&&dT==='msg',
       kinds:['All','Homeowner','Trade/B2B'].map(k=>({label:k,...(s.fKind===k?ON:OFF),onClick:()=>set({fKind:k})})),
-      countL:all.filter(f=>f.st==='New').length+' new · '+all.filter(f=>f.st==='Accepted').length+' accepted',
-      lowL:hid.length?(s.showLow?'Hide '+hid.length+' low or out of area':hid.length+' low or out of area hidden · Show'):'',toggleLow:()=>set({showLow:!s.showLow}),
-      liveL:s.alerts==='Live'?'Live alerts on':'Alerts: '+s.alerts.toLowerCase(),
+      countL:isInbox?all.filter(f=>f.st==='New').length+' new · '+all.filter(f=>f.st==='Accepted').length+' accepted':bAll.filter(b=>(bm[b.id]||{}).st).length+' contacted',
+      lowL:hid.length?(s.showLow?'Hide '+hid.length+' low':hid.length+' low hidden · Show'):'',toggleLow:()=>set({showLow:!s.showLow}),
+      whereOn:isInbox&&!!s.fWhere,whereT:()=>set({fWhere:!s.fWhere}),whereL:s.fWhere?'Hide places':'Where to look',
       searches:SEARCHES,empty:!shown.length,
-      list:shown.map(f=>({...fx(f),bg:selF&&f.id===selF.id?'var(--color-accent-100)':'transparent',bar:selF&&f.id===selF.id?'inset 3px 0 0 var(--color-accent)':'none',op:f.st==='Dismissed'?'0.5':'1',onClick:()=>set({fSel:f.id})})),
-      sel:selF?fx(selF):{reasons:[]},
+      list:shown.map(f=>({...fx(f),bg:selF&&f.id===selF.id?'var(--color-accent-100)':'transparent',bar:selF&&f.id===selF.id?'inset 3px 0 0 var(--color-accent)':'none',op:f.st==='Dismissed'?'0.5':'1',onClick:()=>{set({fSel:f.id,fMv:'det'});window.scrollTo(0,0);}})),
+      sel:selX,
       accept:()=>selF&&this.accept(selF,selF.sc.n),dismiss:()=>selF&&set({finds:s.finds.map(x=>x.id===selF.id?{...x,st:'Dismissed'}:x)}),
-      openJob:()=>{if(selF&&selF.job!=null)set({sel:selF.job,view:'jobs',q:'',filt:'All'});},
-      copyReply:()=>selF&&this.copy(fx(selF).reply,'reply'),copyL:s.copied==='reply'?'Copied':'Copy reply'};
-    const wk=PROS_TOWNS[((s.week%PROS_TOWNS.length)+PROS_TOWNS.length)%PROS_TOWNS.length],nxt=PROS_TOWNS[(((s.week+1)%PROS_TOWNS.length)+PROS_TOWNS.length)%PROS_TOWNS.length];
-    const rows=wk.flatMap(t=>PROS_CAT.map(cat=>({t,cat,k:cat+'|'+t})));const pr=rows[s.pSel]||rows[0];
-    const subj='Maintenance cover in '+pr.t+' · Trust Tiger Solutions';
-    const body="Hello,\n\nI'm Sher from Trust Tiger Solutions, a handyman and multi-trade business based in Bromley. We cover reactive repairs, end-of-tenancy and void works, decorating and carpentry across "+pr.t+", SE London and Kent.\n\nEvery job gets before and after photos and a same-day invoice. If you need extra hands on your maintenance list, I'd be glad to price a few jobs.\n\nThanks,\nSher\nTrust Tiger Solutions";
-    const P2={weekL:'This week: '+wk.join(', ')+' · next: '+nxt.join(', '),prev:()=>set({week:s.week-1,pSel:0}),next:()=>set({week:s.week+1,pSel:0}),
-      doneL:Object.values(s.pros).filter(v=>v>0).length+' contacted',
-      rows:rows.map((r,i)=>{const st=s.pros[r.k]||0;return {cat:r.cat,town:r.t,maps:'https://www.google.com/maps/search/'+enc(r.cat+' near '+r.t),st:PSTAT[st],sbg:st?'var(--color-accent-100)':'transparent',sfg:st?'var(--color-accent-900)':'var(--color-text)',
-        bg:i===s.pSel?'var(--color-accent-100)':'transparent',bar:i===s.pSel?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>set({pSel:i}),
-        cycle:e=>{e.stopPropagation();set({pros:{...s.pros,[r.k]:(st+1)%PSTAT.length}});}};}),
-      ...(()=>{const cache=s.pBiz[pr.k],old=!cache||Date.now()-cache.at>BIZ_TTL,stt=s.pBizSt&&s.pBizSt.k===pr.k?s.pBizSt:null,srcL=/Letting|Block/.test(pr.cat)?'Letting agent':'Facilities company';
-        const list=(cache?cache.list:[]).map(b=>{const pc=bizPc(b.addr),sc=bizScore(b,!!pc&&this.inCover(pc)),st=s.pros['g:'+b.id]||0,jid=s.pros['gj:'+b.id],off={op:'0.4',pe:'none'},on={op:'1',pe:'auto'},ph=b.phone?on:off,wb=b.web?on:off;
-          return {...b,...scB(sc.n),sc:sc.n,why:sc.r.filter(x=>x[1]).map(x=>x[0]).join(' · ')||'Little info on Google',rateL:b.rating?b.rating+'★ ('+b.reviews+')':'No reviews',
-            telU:'tel:'+String(b.phone).replace(/\s/g,''),phOp:ph.op,phPe:ph.pe,webU:b.web||'#',webOp:wb.op,webPe:wb.pe,mapsU:b.maps||'https://www.google.com/maps/search/'+enc(b.name+' '+b.addr),
-            st:PSTAT[st],sbg:st?'var(--color-accent-100)':'transparent',sfg:st?'var(--color-accent-900)':'var(--color-text)',cycle:()=>set({pros:{...s.pros,['g:'+b.id]:(st+1)%PSTAT.length}}),
-            canLead:jid==null,isLead:jid!=null,lead:()=>this.bizLead(b,pr.cat,srcL),openLead:()=>set({sel:jid,view:'jobs',q:'',filt:'All'})};}).sort((a,b)=>b.sc-a.sc);
-        return {biz:list,hasBiz:list.length>0,bizNone:!!cache&&!list.length,bizBtn:old,bizBtnL:stt&&stt.busy?'Searching…':cache?'Search Google again':'Find real businesses on Google',
-          bizFind:()=>this.bizFind(pr.cat,pr.t,pr.k),bizMsg:stt?stt.msg:cache?list.length+' found · updated '+agoL(Math.round((Date.now()-cache.at)/6e4)):'',
-          bizMsgC:stt&&!stt.busy?'var(--color-accent-800)':'var(--color-neutral-700)'};})(),
-      selL:pr.cat+' · '+pr.t,subj,body,srcL:/Letting|Block/.test(pr.cat)?'Letting agent':'Facilities company',
-      gm:'https://mail.google.com/mail/?view=cm&fs=1&su='+enc(subj)+'&body='+enc(body),copy:()=>this.copy(subj+'\n\n'+body,'pros'),copyL:s.copied==='pros'?'Copied':'Copy'};
+      openJob:()=>{if(selF&&selF.job!=null)set({sel:selF.job,view:'jobs',q:'',filt:'All',mv:'job'});},
+      copyReply:()=>selF&&this.copy(selX.reply,'reply'),copyReplyL:s.copied==='reply'?'Copied':'Copy',
+      copyWa:()=>selF&&this.copy(selX.wa,'fwa'),copyWaL:s.copied==='fwa'?'Copied':'Copy',
+      copyGm:()=>selF&&this.copy(selX.gmS+'\n\n'+selX.gmB,'fgm'),copyGmL:s.copied==='fgm'?'Copied':'Copy'};
     const cov=s.cover||[];
     const CV={count:s.cover?cov.length+' districts':'Loading…',centreL:this.ctr().pc,
       presets:PRESETS.map(([l,m])=>({label:l,...(s.preset===m?ON:OFF),onClick:()=>set({cover:this.byRadius(m),preset:m})})),clear:()=>set({cover:[],preset:null}),
@@ -1410,7 +1526,8 @@ class Component extends DCLogic {
       status:s.dStat==='loading'?'Loading postcode district boundaries…':s.dStat==='err'?'District boundaries could not load. Add districts by name on the left.':s.dStat==='ok'?cov.length+' of '+(s.dN||0)+' districts covered · click to add or remove':'Satellite view'};
     const LF={mins:[50,100,150,250].map(m=>({label:'£'+m,...(s.minVal===m?ON:OFF),onClick:()=>set({minVal:m})})),
       types:JT.map(t=>({label:t,...(s.jobTypes.includes(t)?ON:OFF),onClick:()=>set({jobTypes:s.jobTypes.includes(t)?s.jobTypes.filter(x=>x!==t):[...s.jobTypes,t]})})),
-      alerts:['Live','Twice daily','Morning digest'].map(k=>({label:k,...(s.alerts===k?ON:OFF),onClick:()=>set({alerts:k})}))};
+      alerts:['Live','Twice daily','Morning digest'].map(k=>({label:k,...(s.alerts===k?ON:OFF),onClick:()=>set({alerts:k})})),
+      introS:s.introS??INTRO_S,introB:s.introB??INTRO_B,introW:s.introW??INTRO_W,onIntroS:e=>set({introS:e.target.value}),onIntroB:e=>set({introB:e.target.value}),onIntroW:e=>set({introW:e.target.value}),introReset:()=>set({introS:null,introB:null,introW:null})};
     const tf=s.toast&&all.find(f=>f.id===s.toast);
     const T={on:!!tf&&s.view!=='find',score:tf?tf.sc.n:'',title:tf?tf.title:'',sub:tf?tf.src+' · '+tf.where+' · '+tf.pc:'',close:()=>set({toast:null}),view:()=>set({toast:null,view:'find',fTab:'Inbox',fSel:s.toast})};
     const nkP=p=>String(p||'').replace(/\D/g,'').replace(/^44/,'0'),grp={};
@@ -1441,12 +1558,12 @@ class Component extends DCLogic {
           start:e=>{e.dataTransfer.setData('text/plain',String(j.id));e.dataTransfer.effectAllowed='move';this.setState({dragId:j.id});},end:()=>this.setState({dragId:null,dragOver:null}),
           open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);},
           back:e=>{e.stopPropagation();if(ci>0)move(j.id,STG[ci-1]);},fwd:e=>{e.stopPropagation();if(ci<STG.length-1)move(j.id,STG[ci+1]);}}))};})};
-    return {BD,PP,covRef:this.covRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
+    return {BD,PP,covRef:this.covRef,pmapRef:this.pmapRef,q:s.q,onQ:e=>set({q:e.target.value}),toSet:()=>this.go('set'),
       pt:s.view==='map'?{job:false,con:false,q:false,rt:true,st:true}:{job:!['con','q'].includes(s.pTab),con:s.pTab==='con',q:s.pTab==='q',rt:false,st:false},pTabN:s.view==='map'?2:3,notMap:s.view!=='map',pTabs:(s.view==='map'?[['rt','Route'],['st','Hardware stores']]:[['job','Job'],['con','Messages'],['q','Quote']]).map(([k,l])=>{const on=s.view==='map'?((s.rTab==='st'?'st':'rt')===k):((['con','q'].includes(s.pTab)?s.pTab:'job')===k);return {fs:'13px',ff:'inherit',label:l,onClick:()=>set(s.view==='map'?{rTab:k}:{pTab:k}),fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none'};}),
       INS:(()=>{const ua=navigator.userAgent||'',sa=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mac=/Macintosh/.test(ua)&&!ios,saf=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|Android/.test(ua);
         const how=ios?'1. Open this page in Safari.\n2. Tap the Share button (square with an arrow).\n3. Tap "Add to Home Screen", then "Add".':mac&&saf?'In the Safari menu bar: File → Add to Dock.':/Android/.test(ua)?'1. Tap ⋮ (top right of Chrome).\n2. Tap "Add to Home screen" or "Install app".\n3. Tap "Install".':'Click the install icon at the right end of the address bar, or open the browser menu and choose "Install TTS App".';
         return {show:!sa&&!s.insDone,go:()=>{if(this._bip){const e=this._bip;e.prompt();e.userChoice.then(r=>{if(r&&r.outcome==='accepted')this.setState({insDone:true});}).catch(()=>{});this._bip=null;this.setState({insCan:false});}else this.setState({insTip:how});},tip:s.insTip||'',close:()=>this.setState({insTip:''})};})(),
-      C,DR,F,P2,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
+      C,DR,F,B,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
   renderVals(){
     this.sched();
     const s=this.state,P=this.props,set=o=>this.setState(o),go=v=>this.go(v);

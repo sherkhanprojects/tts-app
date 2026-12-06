@@ -317,10 +317,12 @@ async function places(b, env) {
   const q = String(b.q || '').slice(0, 120).trim();
   if (!q) return json({ error: 'need q' }, 400);
   const body = { textQuery: q, regionCode: 'GB', pageSize: 20 };
-  if (Array.isArray(b.ll) && b.ll.length === 2) body.locationBias = { circle: { center: { latitude: +b.ll[0], longitude: +b.ll[1] }, radius: 15000 } };
+  const R = b.rect;
+  if (Array.isArray(R) && R.length === 4 && R.every(x => isFinite(+x))) body.locationRestriction = { rectangle: { low: { latitude: +R[0], longitude: +R[1] }, high: { latitude: +R[2], longitude: +R[3] } } };
+  else if (Array.isArray(b.ll) && b.ll.length === 2) body.locationBias = { circle: { center: { latitude: +b.ll[0], longitude: +b.ll[1] }, radius: 15000 } };
   const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': env.GMAPS_KEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.location,places.businessStatus,places.googleMapsUri' },
+    headers: { 'content-type': 'application/json', 'X-Goog-Api-Key': env.GMAPS_KEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.location,places.businessStatus,places.googleMapsUri,places.primaryTypeDisplayName' },
     body: JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
@@ -331,6 +333,7 @@ async function places(b, env) {
   return json({ places: (j.places || []).filter(p => p.businessStatus !== 'CLOSED_PERMANENTLY').map(p => ({
     id: p.id, name: p.displayName && p.displayName.text || '', addr: p.formattedAddress || '', phone: p.nationalPhoneNumber || '',
     web: p.websiteUri || '', rating: p.rating || null, reviews: p.userRatingCount || 0,
-    ll: p.location ? [p.location.latitude, p.location.longitude] : null, maps: p.googleMapsUri || ''
+    ll: p.location ? [p.location.latitude, p.location.longitude] : null, maps: p.googleMapsUri || '',
+    type: p.primaryTypeDisplayName && p.primaryTypeDisplayName.text || ''
   })) });
 }
