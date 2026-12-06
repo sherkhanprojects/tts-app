@@ -53,6 +53,10 @@
 .tmj.vw-jobs>div:first-child{position:sticky;top:var(--thh,0px);max-height:calc(100dvh - var(--thh,0px))!important;overflow:auto!important;border-right:1px solid var(--color-divider)!important}
 .tmj.vw-jobs>div:first-child>div:last-child{overflow:visible!important}
 .tmj.vw-jobs>aside{padding:20px 14px!important}
+.tm.tmp{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;align-items:start}
+.tm.tmp>*{border-bottom:0!important}
+.tm.tmp>div:first-child{position:sticky;top:var(--thh,0px);height:calc(100dvh - var(--thh,0px))!important;border-right:1px solid var(--color-divider)!important}
+.tm.tmp>section{padding:20px 14px!important}
 }
 @media (max-width:760px) and (pointer:coarse){
 .th{height:auto!important;flex-wrap:wrap;padding:8px 10px!important;gap:6px 8px!important}
@@ -481,11 +485,12 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
   </div>
 </main>
 
-<main class="tm tm2" style="display:{{ v.people }};grid-template-columns:minmax(280px,420px) minmax(0,1fr);height:calc(100vh - 56px)">
+<main class="tm tm2 tmp" style="display:{{ v.people }};grid-template-columns:minmax(280px,420px) minmax(0,1fr);height:calc(100vh - 56px)">
   <div style="display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--color-divider)">
     <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--color-divider)">
       <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Contacts</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ PP.countL }}</span></div>
-      <input class="input" type="search" value="{{ PP.q }}" onChange="{{ PP.onQ }}" placeholder="Search name, phone, email or postcode" style="width:100%;box-sizing:border-box">
+      <input class="input" type="search" value="{{ PP.q }}" onChange="{{ PP.onQ }}" placeholder="Search name, phone, email, postcode or supplies" style="width:100%;box-sizing:border-box">
+      <sc-if value="{{ PP.showTypes }}"><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ PP.types }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.onClick }}" style="font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;border:1px solid var(--color-divider);display:flex;gap:5px;background:{{ f.bg }};color:{{ f.fg }}"><span>{{ f.label }}</span><span>{{ f.n }}</span></button></sc-for></div></sc-if>
     </div>
     <div style="overflow:auto;flex:1">
       <sc-for list="{{ PP.list }}" as="p" hint-placeholder-count="10">
@@ -502,22 +507,18 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
   <section style="padding:24px;display:flex;flex-direction:column;gap:18px;overflow:auto;max-width:720px">
     <sc-if value="{{ PP.has }}">
       <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.1">{{ PP.sel.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ PP.sel.typeL }}</span></div>
-      <div style="display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 12px;font-size:14px;border:1px solid var(--color-divider);padding:14px">
-        <span style="font-size:12px;color:var(--color-neutral-700)">Phone</span><span style="color:{{ PP.sel.phC }}">{{ PP.sel.phoneL }}</span>
-        <span style="font-size:12px;color:var(--color-neutral-700)">Email</span><span style="color:{{ PP.sel.emC }};overflow-wrap:anywhere">{{ PP.sel.emailL }}</span>
-        <span style="font-size:12px;color:var(--color-neutral-700)">Postcode</span><span>{{ PP.sel.pcs }}</span>
-        <span style="font-size:12px;color:var(--color-neutral-700)">Prefers</span><span>{{ PP.sel.pref }}</span>
-        <span style="font-size:12px;color:var(--color-neutral-700)">Type</span><span style="color:{{ PP.sel.ctC }}">{{ PP.sel.ctype }}</span>
+      <div style="display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px 12px;font-size:14px;border:1px solid var(--color-divider);padding:14px">
+        <sc-for list="{{ PP.sel.facts }}" as="f" hint-placeholder-count="5"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="color:{{ f.c }};overflow-wrap:anywhere">{{ f.v }}</span></sc-for>
       </div>
       <sc-if value="{{ PP.sel.hasNote }}"><div style="font-size:13px;background:var(--color-accent-100);color:var(--color-accent-900);padding:10px 12px;text-wrap:pretty">{{ PP.sel.note }}</div></sc-if>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--color-divider)">
+      <sc-if value="{{ PP.sel.showJobs }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--color-divider)">
         <div style="padding:10px 12px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">Jobs</div><div style="font-size:13px;font-weight:500">{{ PP.sel.jobsL }}</div></div>
         <div style="padding:10px 12px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">Value won</div><div style="font-size:13px;font-weight:500">{{ PP.sel.wonL }}</div></div>
         <div style="padding:10px 12px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">First / last enquiry</div><div style="font-size:13px;font-weight:500">{{ PP.sel.firstL }} · {{ PP.sel.lastL }}</div></div>
         <div style="padding:10px 12px"><div style="font-size:11px;color:var(--color-neutral-700)">Lead source</div><div style="font-size:13px;font-weight:500">{{ PP.sel.srcs }}</div></div>
-      </div>
+      </div></sc-if>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px"><a class="btn btn-secondary" href="{{ PP.sel.telU }}" style="font-size:13px;text-align:center;opacity:{{ PP.sel.phOp }};pointer-events:{{ PP.sel.phPe }}">Call</a><a class="btn btn-secondary" href="{{ PP.sel.waU }}" target="_blank" rel="noopener" style="font-size:13px;text-align:center;opacity:{{ PP.sel.phOp }};pointer-events:{{ PP.sel.phPe }}">WhatsApp</a><a class="btn btn-secondary" href="{{ PP.sel.mailU }}" style="font-size:13px;text-align:center;opacity:{{ PP.sel.emOp }};pointer-events:{{ PP.sel.emPe }}">Email</a></div>
-      <div style="display:flex;flex-direction:column;gap:6px">
+      <sc-if value="{{ PP.sel.showJobs }}"><div style="display:flex;flex-direction:column;gap:6px">
         <h6 style="margin:0;color:var(--color-neutral-700)">Linked leads and jobs · {{ PP.sel.nL }}</h6>
         <sc-for list="{{ PP.sel.jobs }}" as="j" hint-placeholder-count="2">
           <div onClick="{{ j.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--color-divider);cursor:pointer" style-hover="background:var(--color-accent-100)">
@@ -526,8 +527,18 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
             <span style="font-size:12px;color:var(--color-accent-700)">Open →</span>
           </div>
         </sc-for>
-      </div>
-      <span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">Built from the Contact field in TTS JOBS. Same phone or email = same contact.</span>
+      </div></sc-if>
+      <sc-for list="{{ PP.sel.sq }}" as="q">
+        <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px 12px">
+          <div style="font-size:12px;color:var(--color-neutral-800)"><b>{{ q.ref }}</b> · {{ q.status }} · {{ q.date }}</div>
+          <div style="display:grid;grid-template-columns:1fr 40px 80px 80px 80px;gap:2px 8px;font-size:12px">
+            <b>Item</b><b>Qty</b><b>Our est</b><b>Their price</b><b>Line</b>
+            <sc-for list="{{ q.items }}" as="i"><span>{{ i.i }}</span><span>{{ i.q }}</span><span>{{ i.est }}</span><span style="color:{{ i.pC }}">{{ i.p }}</span><span>{{ i.lp }}</span></sc-for>
+          </div>
+          <div style="font-size:12px;border-top:1px solid var(--color-divider);padding-top:4px">Delivery {{ q.del }} · Their total <b>{{ q.tot }}</b> · Our estimate {{ q.est }}</div>
+        </div>
+      </sc-for>
+      <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">{{ PP.srcL }}</span><sc-if value="{{ PP.sel.hasN }}"><a href="{{ PP.sel.nurl }}" target="_blank" rel="noopener" style="font-size:12px">Open in Notion</a></sc-if></div>
     </sc-if>
   </section>
 </main>
@@ -788,7 +799,9 @@ const parse=(text,src)=>{const area=Object.keys(AREAS).find(a=>new RegExp(a,'i')
 
 /* ===== TTS LIVE: Notion (TTS JOBS), Gmail drafts, Google Calendar ===== */
 const NVIEW='https://www.notion.so/d88940d58ac94f63a4e3eb150cf6b926?v=e49064012a964d0fa5bc95e3100819c2';const NDS_ID='b6deee5b-2efb-4431-8453-f54c1a06eb9c',NDS='collection://'+NDS_ID;const CDS_ID='42e4ba6b-d4a7-81b3-884a-000b61983a94';
-const rowToSup=r=>{const nid=nIdOf(r.url);return {nid,nurl:r.url,name:unEsc(r.Name||''),email:r.Email||'',phone:r.Phone||'',ctype:r['Contact type']||''};};
+const rowToCon=r=>{const nid=nIdOf(r.url),t=k=>unEsc(r[k]||'');let jn=[];try{jn=JSON.parse(r.Jobs||'[]').map(nIdOf).filter(Boolean);}catch(e){}
+  return {nid,nurl:r.url,name:t('Name'),email:r.Email||'',phone:r.Phone||'',ctype:r['Contact type']||'',cltype:r['Client type']||'',pc:t('Postcode'),addr:t('Address'),web:r.Website||'',supplies:t('Supplies / services'),trade:r['Trade account']||'',notes:t('Notes'),nact:t('Next Action'),jn};};
+const CON_TYPES=['Client','Supplier','Contractor','Letting agent / B2B','Service provider'];
 const SV_N='Notion',SV_G='Gmail',SV_C='Google Calendar';
 const N2A={Completed:'Done',Invoiced:'Done',Paid:'Done'};
 const N_CATS=['Handyman','Carpentry','Electrical','Plumbing','Multi-skill','Removals & delivery'];
@@ -1007,18 +1020,18 @@ class Component extends DCLogic {
     mcpReady.then(m=>{if(!m){this.setState({lv:{st:'off',msg:'Showing sample data. Open the app in Claude to connect Notion.'}});return;}this.liveLoad();
       this._lvT=setInterval(()=>{if(!document.hidden)this.liveLoad();},600000);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(this._lvAt||0)>300000)this.liveLoad();});});}
-  async supList(){let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={data_source_id:CDS_ID,page_size:100};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
-    return rows.map(rowToSup).filter(x=>x.nid&&x.ctype==='Supplier');}
+  async conList(){let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={data_source_id:CDS_ID,page_size:100};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
+    return rows.map(rowToCon).filter(x=>x.nid);}
   async supLoad(){const L=this.state.sups||[];for(const x of L){try{const p=await mcpCall(SV_N,'notion-fetch',{id:x.nid});const t=typeof p==='string'?p:(p&&p.text)||'';const sq=[];(t.match(/```json\s*([\s\S]*?)```/g)||[]).forEach(b=>{try{const o=JSON.parse(b.replace(/```json|```/g,'').replace(/\\([_*\[\]])/g,'$1'));if(o&&o.sup&&Array.isArray(o.items))sq.push(o);}catch(e){}});this.setState(st=>({sups:(st.sups||[]).map(y=>y.nid===x.nid?{...y,sq}:y)}));}catch(e){}}}
   async liveLoad(){if(this._lvBusy)return;this._lvBusy=true;this.setState(st=>({lv:{...(st.lv||{}),busy:true}}));
     try{let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={mode:'view',view_url:NVIEW,page_size:100};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
-      const all=rows.map(rowToJob).filter(j=>j.nid);const nj=all.filter(j=>j.ctype!=='Supplier');let sups=null;try{sups=await this.supList();}catch(e){this.lvNote('Suppliers not loaded. '+errMsg(e,SV_N),true);}let retry=[];
+      const all=rows.map(rowToJob).filter(j=>j.nid);const nj=all.filter(j=>j.ctype!=='Supplier');let cons=null,sups=null;try{cons=await this.conList();sups=cons.filter(x=>x.ctype==='Supplier');}catch(e){this.lvNote('Suppliers not loaded. '+errMsg(e,SV_N),true);}let retry=[];
       this.setState(st=>{const old={};st.jobs.forEach(j=>{if(j.nid)old[j.nid]=j;});
         const merged=nj.map(j=>{const o=old[j.nid];if(o&&this._q[j.nid])return o;this._snap[j.nid]=liveSnap(j);
           return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
-        return {jobs,sel,sups:sups?sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
+        return {jobs,sel,contacts:cons||st.contacts,sups:sups?sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
       this._lvAt=Date.now();
     }catch(e){const m=errMsg(e,SV_N);this.setState(st=>({lv:{st:'err',msg:m,at:st.lv&&st.lv.at,busy:false}}));this.lvNote(m,true);}
     finally{this._lvBusy=false;}}
@@ -1371,16 +1384,28 @@ class Component extends DCLogic {
     const T={on:!!tf&&s.view!=='find',score:tf?tf.sc.n:'',title:tf?tf.title:'',sub:tf?tf.src+' · '+tf.where+' · '+tf.pc:'',close:()=>set({toast:null}),view:()=>set({toast:null,view:'find',fTab:'Inbox',fSel:s.toast})};
     const nkP=p=>String(p||'').replace(/\D/g,'').replace(/^44/,'0'),grp={};
     s.jobs.forEach(j=>{const ph=nkP(j.phone),em=(j.email||'').toLowerCase().trim(),k=ph||em||('n:'+(j.full||j.name).toLowerCase());(grp[k]=grp[k]||[]).push(j);});
-    const ppl=Object.entries(grp).map(([k,js])=>{const j0=js.find(x=>x.full)||js[0],ph=(js.find(x=>x.phone)||{}).phone||'',em=(js.find(x=>x.email)||{}).email||'',pcs=[...new Set(js.map(x=>x.pc).filter(Boolean))].join(', ');
+    const pplJ=()=>Object.entries(grp).map(([k,js])=>{const j0=js.find(x=>x.full)||js[0],ph=(js.find(x=>x.phone)||{}).phone||'',em=(js.find(x=>x.email)||{}).email||'',pcs=[...new Set(js.map(x=>x.pc).filter(Boolean))].join(', ');
       const x=js.map(nx).find(Boolean)||['','',''],ds=js.map(y=>y.recv||'').filter(Boolean).sort(),won=js.filter(y=>['Booked','In Progress','Done','Completed','Invoiced','Paid'].includes(y.st)),wonV=won.reduce((a,y)=>a+(y.val||0),0);
       return {k,name:j0.full||j0.name,ph,em,pcs,js,last:ds[ds.length-1],first:ds[0],type:x[0],pref:x[1]||(ph?'Phone / WhatsApp':em?'Email':''),note:x[2],srcs:[...new Set(js.map(y=>y.src).filter(Boolean))].join(', '),won:won.length,wonV,open:js.filter(y=>!['Done','Lost','Completed','Paid'].includes(y.st)).length};}).sort((a,b)=>a.name.localeCompare(b.name));
+    const pplC=()=>s.contacts.map(c=>{const ph=c.phone||'',em=(c.email||'').toLowerCase().trim(),phk=nkP(ph);
+      const js=s.jobs.filter(j=>(j.nid&&c.jn.includes(j.nid))||(c.ctype==='Client'&&((phk.length>6&&nkP(j.phone)===phk)||(em&&(j.email||'').toLowerCase().trim()===em))));
+      const ds=js.map(y=>y.recv||'').filter(Boolean).sort(),won=js.filter(y=>['Booked','In Progress','Done','Completed','Invoiced','Paid'].includes(y.st));
+      return {k:c.nid,c,name:c.name||'(no name)',ph,em:c.email||'',pcs:c.pc||'',js,last:ds[ds.length-1],first:ds[0],type:c.ctype,pref:ph?'Phone / WhatsApp':c.email?'Email':'',note:c.notes,srcs:[...new Set(js.map(y=>y.src).filter(Boolean))].join(', '),won:won.length,wonV:won.reduce((a,y)=>a+(y.val||0),0),open:js.filter(y=>!['Done','Lost','Completed','Paid'].includes(y.st)).length};}).sort((a,b)=>a.name.localeCompare(b.name));
+    const fromC=Array.isArray(s.contacts)&&s.contacts.length>0,ppl=fromC?pplC():pplJ(),pT=s.pType||'All',pplT=ppl.filter(p=>pT==='All'||p.type===pT);
     const pq=(s.pq||'').trim().toLowerCase(),pqd=pq.replace(/\D/g,''),pqc=pq.replace(/\s/g,'');
-    const pf=ppl.filter(p=>!pq||p.name.toLowerCase().includes(pq)||(p.em||'').toLowerCase().includes(pq)||(pqd.length>3&&nkP(p.ph).includes(pqd.replace(/^44/,'0')))||p.pcs.toLowerCase().replace(/\s/g,'').includes(pqc));
+    const pf=pplT.filter(p=>!pq||p.name.toLowerCase().includes(pq)||(p.em||'').toLowerCase().includes(pq)||(p.c&&(p.c.supplies+' '+p.c.addr).toLowerCase().includes(pq))||(pqd.length>3&&nkP(p.ph).includes(pqd.replace(/^44/,'0')))||p.pcs.toLowerCase().replace(/\s/g,'').includes(pqc));
     const psel=pf.find(p=>p.k===s.pSelK)||pf[0];
-    const PP={q:s.pq||'',onQ:e=>set({pq:e.target.value}),countL:ppl.length+' contacts',empty:!pf.length,has:!!psel,
-      list:pf.map(p=>({name:p.name,sub:[p.ph,p.em].filter(Boolean).join(' · ')||'No phone or email on file',pcs:p.pcs,nL:p.js.length+(p.js.length>1?' jobs':' job'),
+    const PP={q:s.pq||'',onQ:e=>set({pq:e.target.value}),countL:pplT.length+(pplT.length===1?' contact':' contacts'),showTypes:fromC,
+      srcL:fromC?'From Notion TTS CONTACTS.':'Built from the Contact field in TTS JOBS. Same phone or email = same contact.',
+      types:['All',...CON_TYPES].map(t=>({label:t==='Letting agent / B2B'?'Letting / B2B':t,n:t==='All'?ppl.length:ppl.filter(p=>p.type===t).length,...(pT===t?ON:OFF),onClick:()=>set({pType:t,pSelK:null})})),empty:!pf.length,has:!!psel,
+      list:pf.map(p=>({name:p.name,sub:[p.ph,p.em].filter(Boolean).join(' · ')||'No phone or email on file',pcs:p.pcs,nL:p.js.length?p.js.length+(p.js.length>1?' jobs':' job'):'',
         bg:psel&&p.k===psel.k?'var(--color-accent-100)':'transparent',bar:psel&&p.k===psel.k?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>set({pSelK:p.k})})),
-      sel:psel?{name:psel.name,pcs:psel.pcs||'Not on file',typeL:[psel.type||'Client type not set',psel.won?psel.won+' won':'No jobs won yet'].join(' · '),
+      sel:psel?{facts:(()=>{const c=psel.c,f=[['Phone',psel.ph],['Email',psel.em],['Postcode',psel.pcs]];
+          if(c)f.push(['Address',c.addr],['Website',c.web],['Type',c.ctype],...(c.ctype==='Client'?[['Client type',c.cltype]]:[]),['Supplies',c.supplies],['Trade account',c.trade],['Next action',c.nact]);else f.push(['Prefers',psel.pref],['Type',psel.type]);
+          return f.map(([k,v])=>({k,v:v||'Not on file',c:v?'var(--color-text)':'var(--color-neutral-500)'}));})(),
+        nurl:psel.c?psel.c.nurl:'',hasN:!!psel.c,showJobs:!psel.c||psel.type==='Client'||psel.js.length>0,
+        sq:(()=>{const u=psel.c&&psel.type==='Supplier'&&(s.sups||[]).find(x=>x.nid===psel.k);return u?supVals([u]).list[0].qs:[];})(),
+        name:psel.name,pcs:psel.pcs||'Not on file',typeL:[psel.type||'Type not set',psel.c&&psel.c.cltype,psel.won?psel.won+' won':(psel.js.length?'No jobs won yet':'')].filter(Boolean).join(' · '),
         ctype:psel.type||'Not set',ctC:psel.type?'var(--color-text)':'var(--color-neutral-500)',pref:psel.pref||'Not known',srcs:psel.srcs||'Not recorded',
         firstL:psel.first?d2(psel.first):'n/a',lastL:psel.last?d2(psel.last):'n/a',jobsL:psel.js.length+' total · '+psel.open+' open · '+psel.won+' won',wonL:psel.wonV?g0(psel.wonV):'£0',
         note:psel.note,hasNote:!!psel.note,nL:psel.js.length,
