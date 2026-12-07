@@ -229,15 +229,10 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
         <span style="font-size:11px;color:var(--color-neutral-700)">{{ DR.note }}</span>
         <sc-if value="{{ DR.showSlots }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ DR.slots }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.onClick }}" style="font:inherit;font-size:12px;padding:7px;cursor:pointer;border:1px solid var(--color-divider);background:{{ s.bg }};color:{{ s.fg }}">{{ s.label }}</button></sc-for></div></sc-if>
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
-          <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">WhatsApp</span>
+          <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">{{ DR.chan }}</span>
           <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ DR.wa }}</span>
-          <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ DR.waGo }}" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</button><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:12px">{{ DR.copyWaL }}</button></div>
-          <button class="btn btn-secondary" onClick="{{ DR.smsGo }}" style="font-size:12px;text-align:center">Not on WhatsApp? Send as text message</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
-          <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">Gmail · {{ DR.gmS }}</span>
-          <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ DR.gmB }}</span>
-          <sc-if value="{{ DR.canSave }}"><button class="btn btn-secondary" onClick="{{ DR.gmSave }}" style="font-size:12px">{{ DR.gmSaveL }}</button></sc-if><sc-if value="{{ DR.gmHas }}"><a class="btn btn-ghost" href="{{ DR.gmOpen }}" target="_blank" rel="noopener" style="font-size:12px;text-align:center">Open Gmail drafts</a></sc-if><sc-if value="{{ DR.noLive }}"><button class="btn btn-secondary" onClick="{{ DR.gmGo }}" style="font-size:12px;text-align:center">Open Gmail draft</button></sc-if>
+          <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ DR.send }}" style="flex:1;font-size:12px;text-align:center">{{ DR.sendL }}</button><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:12px">{{ DR.copyWaL }}</button></div>
+          <button class="btn btn-ghost" onClick="{{ DR.swap }}" style="align-self:flex-start;padding-left:0;font-size:12px">{{ DR.swapL }}</button>
         </div>
         <button class="btn btn-ghost" onClick="{{ DR.markSent }}" style="align-self:flex-start;padding-left:0;font-size:12px">{{ DR.markL }}</button>
       </div>
@@ -823,7 +818,7 @@ const SV_N='Notion',SV_G='Gmail',SV_C='Google Calendar';
 const N2A={Completed:'Done',Invoiced:'Done',Paid:'Done'};
 const N_CATS=['Handyman','Carpentry','Electrical','Plumbing','Multi-skill','Removals & delivery'];
 const N_SRCS=['Checkatrade Standard','Checkatrade Express','Repeat client','Referral','Other'];
-const LIVE_F=['st','nact','nad','val','hrs','phone','email','jd','req','qd'];const QDS_ID='3a34ba6b-d4a7-80f7-938d-000be0b6098e';
+const LIVE_F=['st','nact','nad','val','hrs','phone','email','noWa','jd','req','qd'];const QDS_ID='3a34ba6b-d4a7-80f7-938d-000be0b6098e';
 let MCP=null;
 const mcpReady=(async()=>{try{if(!window.claude||!window.claude.use)return null;MCP=await window.claude.use('mcp');}catch(e){MCP=null;}return MCP;})();
 const mcpCall=async(sv,tool,input)=>{const m=MCP||await mcpReady;if(!m)throw {code:'not_granted'};const r=await m.callTool(sv,tool,input,{cache:false});let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){}}return p;};
@@ -834,7 +829,7 @@ const splitT=t=>{t=String(t||'');let m=t.match(/^(.*?)\s+CHT\s+(.*?)\s+-\s+(.*)$
 const unEsc=t=>String(t??'').replace(/\\([\\`*_{}\[\]()#+\-.!:|>~])/g,'$1');
 const rowToJob=r0=>{const r={...r0};['CLIENT','Request','Next action','Contact','Postcode'].forEach(k=>{if(typeof r[k]==='string')r[k]=unEsc(r[k]);});const T=splitT(r.CLIENT);{const pc=String(r.Postcode||'').trim();if(pc){const full=pc.replace(/\s/g,'').toUpperCase(),dd=pc.split(/\s+/)[0].toUpperCase();const w=T.name.split(/\s+/);while(w.length>1){const l=w[w.length-1].toUpperCase();if(l===dd||full.endsWith(l)||full.startsWith(l))w.pop();else break;}T.name=w.join(' ');}}const _x=0,c=parseCon(r.Contact),nid=nIdOf(r.url),nst=r.STATUS||'Lead';
   return {id:'n'+nid,nid,nurl:r.url,nst,name:T.name,full:T.name,job:T.job||(r.Request||'').slice(0,48),st:N2A[nst]||nst,src:r['Lead source']||'Not recorded',cat:r['JOB CATEGORY']||'Handyman',pc:r.Postcode||'',req:r.Request||'',
-    val:r['Value £']??null,hrs:r['Hours est']??null,nact:r['Next action']||'',nad:r['date:Next action date:start']||'',recv:r['date:Date received:start']||(r.createdTime||'').slice(0,10),ct:r.createdTime||'',jd:r['date:Job date:start']||'',qd:r['date:Quote date:start']||'',qurl:(()=>{try{const a=JSON.parse(r.Quotes||'[]');return a.length?a[a.length-1]:'';}catch(e){return '';}})(),qurls:(()=>{try{return JSON.parse(r.Quotes||'[]');}catch(e){return [];}})(),ctype:r['Client type']||'',phone:c.phone,email:c.email,conRaw:r.Contact||''};};
+    val:r['Value £']??null,hrs:r['Hours est']??null,nact:r['Next action']||'',nad:r['date:Next action date:start']||'',recv:r['date:Date received:start']||(r.createdTime||'').slice(0,10),ct:r.createdTime||'',jd:r['date:Job date:start']||'',qd:r['date:Quote date:start']||'',qurl:(()=>{try{const a=JSON.parse(r.Quotes||'[]');return a.length?a[a.length-1]:'';}catch(e){return '';}})(),qurls:(()=>{try{return JSON.parse(r.Quotes||'[]');}catch(e){return [];}})(),ctype:r['Client type']||'',phone:c.phone,email:c.email,noWa:/text only/i.test(r.Contact||''),conRaw:r.Contact||''};};
 const liveSnap=j=>{const o={};LIVE_F.forEach(k=>o[k]=j[k]??null);return o;};
 const toNotion=(j,keys)=>{const p={};keys.forEach(k=>{
   if(k==='st')p.STATUS=j.st==='Done'?(['Completed','Invoiced','Paid'].includes(j.nst)?j.nst:'Completed'):j.st;
@@ -845,7 +840,7 @@ const toNotion=(j,keys)=>{const p={};keys.forEach(k=>{
   else if(k==='jd'){p['date:Job date:start']=j.jd||null;if(j.jd)p['date:Job date:is_datetime']=0;}
   else if(k==='req')p.Request=j.req||'';
   else if(k==='qd'){p['date:Quote date:start']=j.qd||null;if(j.qd)p['date:Quote date:is_datetime']=0;}
-  else if(k==='phone'||k==='email')p.Contact=[j.full||j.name,j.phone,j.email].filter(Boolean).join(' · ');});return p;};
+  else if(k==='phone'||k==='email'||k==='noWa')p.Contact=[j.full||j.name,j.phone,j.email,j.noWa?'Text only':''].filter(Boolean).join(' · ');});return p;};
 const nTitle=j=>(j.full||j.name||'New lead')+(/^Checkatrade/.test(j.src||'')?' CHT ':' ')+(j.pc||'')+' - '+(j.job||'Enquiry');
 const qRef=J=>'Q-'+(J.qd||TODAY).slice(2,7).replace('-','')+'-'+String(J.pc||'').replace(/\s/g,'').toUpperCase();
 const mdEsc=t=>String(t??'').replace(/([\\*_`<>\[\]#|~])/g,'\\$1');
@@ -1065,7 +1060,7 @@ class Component extends DCLogic {
   async liveCreate(id){const j=this.state.jobs.find(x=>x.id===id);if(!j||j.nid||j.ncreating)return;this.upd(x=>({...x,ncreating:true}),id);
     const props={CLIENT:nTitle(j),STATUS:['Lead','Quoted','Booked','In Progress','Lost'].includes(j.st)?j.st:'Lead','Lead source':N_SRCS.includes(j.src)?j.src:'Other','JOB CATEGORY':N_CATS.includes(j.cat)?j.cat:'Handyman',Postcode:j.pc||'',Request:j.req||j.job||'','Next action':j.nact||'Send intro with two slots','date:Date received:start':j.recv||TODAY,'date:Date received:is_datetime':0};
     if(j.nad){props['date:Next action date:start']=j.nad;props['date:Next action date:is_datetime']=0;}
-    const con=[j.full||j.name,j.phone,j.email].filter(Boolean).join(' · ');if(con)props.Contact=con;
+    const con=[j.full||j.name,j.phone,j.email,j.noWa?'Text only':''].filter(Boolean).join(' · ');if(con)props.Contact=con;
     try{const p=await mcpCall(SV_N,'notion-create-pages',{parent:{type:'data_source_id',data_source_id:NDS_ID},pages:[{properties:props}],allow_async:false});
       const pg=(p&&(p.pages||p.results))||[];let nid=pg[0]&&(nIdOf(pg[0].url)||nIdOf(pg[0].id));
       if(!nid){const all=(JSON.stringify(p).replace(/-/g,'').match(/[0-9a-f]{32}/gi)||[]).filter(x=>x.toLowerCase()!==NDS_ID.replace(/-/g,''));nid=all[0]||null;}
@@ -1344,11 +1339,13 @@ class Component extends DCLogic {
     const drTitle=nDraft?'Drafts · from Notion':'Drafts · intro';
     const drNote=nDraft?'Using the #TTS-DRAFT saved on the Notion job page.':'No #TTS-DRAFT on the Notion page yet, so this is a standard intro.';
     const intro=true,useSlots=false,sentLog=nDraft?'Notion draft sent':'Intro sent (asked for photos + days)';
+    const smsGo=()=>{const n=String(J.phone||'').replace(/[^\d+]/g,'');if(!n){this.lvNote('Add a phone number first',true);return;}window.location.href=smsLink(n,wa);};
+    const waGo=()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');};
     const DR={state:J.drafted?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,title:drTitle,note:drNote,showSlots:useSlots,
       waUrl:waLink(J.phone,wa),gmUrl:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),
       waGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');},
       gmGo:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM,true);window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),'_blank','noopener');},
-      copyWa:()=>this.copy(wa,'wa'),smsGo:()=>{const n=String(J.phone||'').replace(/[^\d+]/g,'');if(!n){this.lvNote('Add a phone number first',true);return;}window.location.href=smsLink(n,wa);},copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
+      copyWa:()=>this.copy(wa,'wa'),chan:J.noWa?'Text message (not on WhatsApp)':'WhatsApp',sendL:J.noWa?'Send as text message':'Open in WhatsApp',send:()=>{if(J.noWa)smsGo();else waGo();},swapL:J.noWa?'Back to WhatsApp':'Not on WhatsApp? Use text messages for this client',swap:()=>{const nw=!J.noWa;this.upd(j=>({...j,noWa:nw,log:[...j.log,{d:TODAY,t:nw?'Not on WhatsApp: text messages from now on':'Back to WhatsApp'}]}));if(nw)smsGo();},copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
       markL:J.drafted?'Drafts sent. Waiting for a reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:intro?'Wait for photos and days':'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:sentLog}]}))};
