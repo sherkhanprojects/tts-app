@@ -1335,20 +1335,13 @@ class Component extends DCLogic {
     this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',toast:null,finds:st.finds.map(x=>x.id===f.id?{...x,st:'Accepted',job:id}:x)}));window.scrollTo(0,0);}
   extraVals(J){const s=this.state,set=o=>this.setState(o),c=this.ctx();
     const off=J.offer||[0,1],sl=off.map(i=>SLOTS[i]),first=(J.name||'').split(' ')[0],jl=(J.job||'').toLowerCase();
-    // #TTS-DRAFT block in the Notion page wins. Else: new lead with nothing sent gets an intro (photos + which days); others get two free calendar slots.
-    const nDraft=((J.det&&J.det.draft)||'').trim(),sentAny=!!J.drafted||((J.det&&J.det.wa)||[]).some(o=>o.me);
-    const intro=!nDraft&&(J.nst||J.st)==='Lead'&&!sentAny,cal=s.cal||{},calOk=!!cal.ok,useSlots=!nDraft&&!intro&&calOk;
-    const wa=nDraft?nDraft:intro?'Hi '+first+', thanks for getting in touch about the '+jl+". I'm Sher from Trust Tiger Solutions. Could you send me a few photos or a short video of the job? And which days usually suit you for me to come over? Thanks"
-      :useSlots?'Hi '+first+', thanks for getting in touch about the '+jl+". I'm Sher from Trust Tiger Solutions. I can come over on "+sl[0]+' or '+(sl[1]||'another day that suits')+'. Which works better for you?'
-      :'Hi '+first+", it's Sher from Trust Tiger Solutions about the "+jl+'. Which days suit you for me to come over? Thanks';
-    const gmS='Your '+jl+' enquiry · Trust Tiger Solutions';
-    const gmB=nDraft?nDraft+(/sher/i.test(nDraft)?'':'\n\nThanks,\nSher\nTrust Tiger Solutions')
-      :intro?'Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. Could you send me a few photos or a short video of the job? And which days usually suit you for a visit?'+"\n\nThanks,\nSher\nTrust Tiger Solutions"
-      :useSlots?'Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. I can come and take a look on:\n\n• '+sl.join('\n• ')+"\n\nReply with the one that suits and I'll confirm it in the calendar.\n\nThanks,\nSher\nTrust Tiger Solutions"
-      :'Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. Which days suit you for me to come and take a look?'+"\n\nThanks,\nSher\nTrust Tiger Solutions";
-    const drTitle=nDraft?'Drafts · from Notion':intro?'Drafts · intro (photos + days)':'Drafts · offer two slots';
-    const drNote=nDraft?'Using the #TTS-DRAFT saved on the Notion job page.':intro?'New lead: ask for photos/videos and which days suit. No slots yet.':calOk?'Free weekdays from Google Calendar (busy days, all-day jobs and HOLDs skipped).':cal.busy?'Checking Google Calendar…':'Calendar not checked, so no dates offered. '+(cal.err||'');
-    const sentLog=nDraft?'Notion draft sent':intro?'Intro sent (asked for photos + days)':useSlots?'Drafts sent with slots: '+sl.join(' / '):'Drafts sent (asked which days suit)';
+    // #TTS-DRAFT block in the Notion page wins. Otherwise a long intro (photos/videos + which days suit). Never offer slots here.
+    const nDraft=((J.det&&J.det.draft)||'').trim(),src=/checkatrade/i.test(J.src||'')?' you posted on Checkatrade':'',area=J.pc?' in '+String(J.pc).split(/\s+/)[0].toUpperCase():'';
+    const gen='Hi '+first+",\n\nIt's Sher from Trust Tiger Solutions. I'm responding to the job"+src+area+': '+(J.req||J.job||'').replace(/\.\s*$/,'').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+". I'm local, skilled and reliable"+(src?", and you're welcome to check out my reviews on Checkatrade":'')+'.\n\nTo give you a fixed price, it would be really helpful if you could send a few photos or a short video here on WhatsApp of the job, plus any rough measurements.\n\nPlease let me know which weekdays usually suit you, and I\'ll come back to you with the earliest free day. I\'m happy to have a quick chat before anything is booked.\n\nCheers\nSher\nTrust Tiger Solutions';
+    const wa=nDraft||gen,gmS='Your '+jl+' enquiry · Trust Tiger Solutions',gmB=wa;
+    const drTitle=nDraft?'Drafts · from Notion':'Drafts · intro';
+    const drNote=nDraft?'Using the #TTS-DRAFT saved on the Notion job page.':'No #TTS-DRAFT on the Notion page yet, so this is a standard intro.';
+    const intro=true,useSlots=false,sentLog=nDraft?'Notion draft sent':'Intro sent (asked for photos + days)';
     const DR={state:J.drafted?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,title:drTitle,note:drNote,showSlots:useSlots,
       waUrl:waLink(J.phone,wa),gmUrl:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),
       waGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');},
