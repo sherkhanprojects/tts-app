@@ -28,6 +28,18 @@ function run(tool, inp) {
       { location: inp.location || '', description: inp.description || '' });
     return { eventId: ev.getId() };
   }
+  if (tool === 'list_events') {
+    // Read the calendar so the app only offers free weekdays (all-day jobs, HOLDs and timed events count as busy).
+    var tz = 'Europe/London';
+    var a = new Date(inp.timeMin || Date.now()), b = new Date(inp.timeMax || (Date.now() + 45 * 864e5));
+    var evs = CalendarApp.getDefaultCalendar().getEvents(a, b);
+    return { events: evs.map(function (ev) {
+      var all = ev.isAllDayEvent();
+      return { title: ev.getTitle(), allDay: all,
+        start: all ? Utilities.formatDate(ev.getAllDayStartDate(), tz, 'yyyy-MM-dd') : Utilities.formatDate(ev.getStartTime(), tz, "yyyy-MM-dd'T'HH:mm"),
+        end: all ? Utilities.formatDate(ev.getAllDayEndDate(), tz, 'yyyy-MM-dd') : Utilities.formatDate(ev.getEndTime(), tz, "yyyy-MM-dd'T'HH:mm") };
+    }) };
+  }
   throw new Error('Unknown tool ' + tool);
 }
 

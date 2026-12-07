@@ -225,11 +225,12 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <sc-if value="{{ pt.con }}">
     <sc-if value="{{ isLead }}">
       <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--color-divider);padding-top:12px">
-        <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Drafts · offer two slots</h6><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-700)">{{ DR.state }}</span></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ DR.slots }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.onClick }}" style="font:inherit;font-size:12px;padding:7px;cursor:pointer;border:1px solid var(--color-divider);background:{{ s.bg }};color:{{ s.fg }}">{{ s.label }}</button></sc-for></div>
+        <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">{{ DR.title }}</h6><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-700)">{{ DR.state }}</span></div>
+        <span style="font-size:11px;color:var(--color-neutral-700)">{{ DR.note }}</span>
+        <sc-if value="{{ DR.showSlots }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ DR.slots }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.onClick }}" style="font:inherit;font-size:12px;padding:7px;cursor:pointer;border:1px solid var(--color-divider);background:{{ s.bg }};color:{{ s.fg }}">{{ s.label }}</button></sc-for></div></sc-if>
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
           <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">WhatsApp</span>
-          <span style="font-size:13px;text-wrap:pretty">{{ DR.wa }}</span>
+          <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ DR.wa }}</span>
           <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ DR.waGo }}" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</button><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:12px">{{ DR.copyWaL }}</button></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
@@ -771,7 +772,22 @@ const BENCH=[{src:'TTS ladder (Sher)',note:'Light/medium full day',lo:240,hi:290
 const CT=[{src:'Checkatrade · London average',note:'£350/day; £50/h × 8 h',lo:350,hi:400,ct:'London'},{src:'Checkatrade · UK average',note:'£212/day; £30/h × 8 h',lo:212,hi:240,ct:'UK'}];
 const FORUMS=[{n:'Screwfix Community · Trade Talk',u:'community.screwfix.com',v:'Trade day rates'},{n:'Reddit r/uktrades',u:'reddit.com/r/uktrades',v:'UK rate checks by region'},{n:'DIYnot Forums',u:'diynot.com',v:'Quotes customers received'},{n:'Reddit r/DIYUK',u:'reddit.com/r/DIYUK',v:'"Is this quote fair?"'},{n:'MoneySavingExpert · House & Home',u:'forums.moneysavingexpert.com',v:'Customer view of London quotes'},{n:'ElectriciansForums / PlumbersForums',u:'Specialist trades',v:'Electrical and plumbing add-ons'}];
 const LIB=[{n:'Hinges 3" (pair + 1)',p:[6.49,5.98,7.5]},{n:'Lever latch handle set',p:[14.99,13.48,16]},{n:'Silicone sealant, white',p:[5.99,4.98,6.5]},{n:'Grout reviver pen',p:[4.99,4.48,5.5]},{n:'Wall plugs and screws pack',p:[7.99,6.98,9]},{n:'Shelf bracket pair',p:[8.49,7.98,9.5]},{n:'Wood filler 250 ml',p:[6.99,5.98,7.5]},{n:'Fence panel 6×6 ft',p:[39.99,36.98,42]}];
-const SLOT_D=(()=>{const o=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+1);while(o.length<4){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6)o.push(new Date(d));}return o;})();const SLOT_T=[['08:00','10:00'],['13:00','15:00'],['08:00','10:00'],['13:00','15:00']];const SLOTS=SLOT_D.map((d,i)=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+' · '+SLOT_T[i][0]+'–'+SLOT_T[i][1]),SLOT_ISO=SLOT_D.map(_iso);
+let SLOT_D=(()=>{const o=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+1);while(o.length<4){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6)o.push(new Date(d));}return o;})();let SLOT_T=[['08:00','10:00'],['13:00','15:00'],['08:00','10:00'],['13:00','15:00']];const slotLbl=(d,t)=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+' · '+t[0]+'–'+t[1];let SLOTS=SLOT_D.map((d,i)=>slotLbl(d,SLOT_T[i])),SLOT_ISO=SLOT_D.map(_iso);
+// Calendar-aware slots. Events come in as {title,start,end,allDay}: all-day dates are YYYY-MM-DD (end not included), timed are local YYYY-MM-DDTHH:mm.
+const SLOT_W=[['08:00','10:00'],['13:00','15:00']];
+const calNorm=p=>{const a=Array.isArray(p)?p:(p&&(p.events||p.items||p.result||(p.data&&p.data.items)))||[];const loc=x=>{const d=new Date(x);return isNaN(d)?String(x).slice(0,16):_iso(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  return a.map(e=>{const st=e.start,en=e.end;const sd=st&&typeof st==='object'?st:{},ed=en&&typeof en==='object'?en:{};const all=e.allDay===true||!!sd.date||(typeof st==='string'&&/^\d{4}-\d\d-\d\d$/.test(st));
+    const s0=sd.date||sd.dateTime||st||'',e0=ed.date||ed.dateTime||en||'';return {t:String(e.title||e.summary||''),all,s:all?String(s0).slice(0,10):loc(s0),e:all?String(e0||s0).slice(0,10):loc(e0||s0)};}).filter(e=>e.s);};
+const calBusy=evs=>{const B={},day=k=>B[k]||(B[k]={all:false,iv:[]}),mins=x=>{const m=String(x).match(/T(\d\d):(\d\d)/);return m?+m[1]*60+ +m[2]:0;};
+  evs.forEach(e=>{const sd=e.s.slice(0,10);let ed=e.e.slice(0,10)||sd;const hold=/\bhold\b/i.test(e.t);
+    if(e.all){if(ed<=sd)ed=addD(sd,1);for(let k=sd;k<ed;k=addD(k,1))day(k).all=true;return;}
+    if(hold||ed>sd){for(let k=sd;k<=ed;k=addD(k,1))day(k).all=true;return;}
+    day(sd).iv.push([mins(e.s),mins(e.e)]);});return B;};
+const freeSlots=(evs,from,n)=>{n=n||4;const B=calBusy(evs||[]),out=[],d=new Date(from||Date.now());d.setHours(12,0,0,0);d.setDate(d.getDate()+1);
+  for(let g=0;g<45&&out.length<n;g++){d.setDate(d.getDate()+1);const w=d.getDay();if(w===0||w===6)continue;const k=_iso(d),b=B[k];if(b&&b.all)continue;
+    const ok=t=>{const a=+t[0].slice(0,2)*60,z=+t[1].slice(0,2)*60;return !(b&&b.iv.some(([x,y])=>x<z&&y>a));};const pref=out.length%2?[SLOT_W[1],SLOT_W[0]]:SLOT_W;const t=pref.find(ok);if(t)out.push({d:new Date(d),t});}
+  return out;};
+const setSlots=f=>{SLOT_D=f.map(x=>x.d);SLOT_T=f.map(x=>x.t);SLOTS=f.map(x=>slotLbl(x.d,x.t));SLOT_ISO=SLOT_D.map(_iso);};
 const AREAS={'Brockley':'SE4','Lewisham':'SE13','Peckham':'SE15','Catford':'SE6','Forest Hill':'SE23','Dulwich':'SE22','Camberwell':'SE5','Bromley':'BR1','Beckenham':'BR3','Sydenham':'SE26','Thamesmead':'SE28','Sidcup':'DA14','Bexley':'DA5','Chislehurst':'BR7','Crystal Palace':'SE19','West Wickham':'BR4'};
 const VIEWS=[['jobs','Jobs'],['map','Map'],['people','Contacts'],['find','Lead Finder'],['quote','Quote'],['mat','Materials'],['board','Pipeline'],['pipe','Insights']];
 const SAMPLE='Anyone recommend a handyman in Brockley? Need 3 shelves put up and a bedroom door that sticks sorted. Ideally next week.';
@@ -1031,11 +1047,11 @@ class Component extends DCLogic {
           return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
-        return {jobs,sel,contacts:cons||st.contacts,sups:sups?sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);});
+        return {jobs,sel,contacts:cons||st.contacts,sups:sups?sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);this.calLoad();});
       this._lvAt=Date.now();
     }catch(e){const m=errMsg(e,SV_N);this.setState(st=>({lv:{st:'err',msg:m,at:st.lv&&st.lv.at,busy:false}}));this.lvNote(m,true);}
     finally{this._lvBusy=false;}}
-  liveSync(ps){if(this._live&&ps.sel!==this.state.sel)this.detLoad(this.state.sel);if(!this._live||!ps.jobs||ps.jobs===this.state.jobs)return;const pm={};ps.jobs.forEach(j=>pm[j.id]=j);
+  liveSync(ps){if(this._live&&ps.sel!==this.state.sel){this.detLoad(this.state.sel);this.calLoad();}if(!this._live||!ps.jobs||ps.jobs===this.state.jobs)return;const pm={};ps.jobs.forEach(j=>pm[j.id]=j);
     this.state.jobs.forEach(j=>{if(pm[j.id]===j)return;
       if(j.nid){const sn=this._snap[j.nid]||{};const ks=LIVE_F.filter(k=>(j[k]??null)!==(sn[k]??null));if(!ks.length)return;
         const q=this._q[j.nid]||(this._q[j.nid]={keys:new Set()});ks.forEach(k=>q.keys.add(k));clearTimeout(q.t);q.t=setTimeout(()=>this.livePush(j.id),1500);}
@@ -1157,6 +1173,11 @@ class Component extends DCLogic {
       setG({l:'Saved in Gmail drafts'+(inp.to?'':' · add the email address in Gmail'),u:/^https:\/\//.test(u)?u:'https://mail.google.com/mail/#drafts'});
       this.upd(j=>({...j,log:[...j.log,{d:TODAY,t:'Gmail draft saved: '+subj}]}),id);}
     catch(e){setG({l:errMsg(e,SV_G),err:true});}}
+  async calLoad(force){if(!MCP)return;const c=this.state.cal||{};if(c.busy||(!force&&c.at&&Date.now()-c.at<600000))return;this.setState({cal:{...c,busy:true}});
+    const t0=new Date(),t1=new Date(Date.now()+45*864e5);
+    try{const p=await mcpCall(SV_C,'list_events',{calendarId:'primary',timeMin:t0.toISOString(),timeMax:t1.toISOString()});const evs=calNorm(p);const f=freeSlots(evs,new Date(),4);
+      if(f.length<2)throw {code:'tool_error',message:'no free weekdays found in the next 6 weeks'};setSlots(f);this.setState({cal:{ok:true,at:Date.now(),n:evs.length}});}
+    catch(e){this.setState({cal:{ok:false,at:Date.now(),err:errMsg(e,SV_C)}});}}
   async calBook(i){const J=this.cur(),id=J.id,iso=SLOT_ISO[i],t=SLOT_T[i];const st=iso+'T'+t[0]+':00';const dur=Math.max(2,Math.ceil(J.hrs||2));const e=new Date(iso+'T'+t[0]+':00');e.setHours(e.getHours()+dur);
     const et=iso+'T'+String(e.getHours()).padStart(2,'0')+':'+String(e.getMinutes()).padStart(2,'0')+':00';
     const desc='Arrival window '+t[0]+'–'+t[1]+'\n'+(J.req||J.job||'')+'\n'+[J.phone,J.email].filter(Boolean).join(' · ')+(J.nurl?'\nNotion: '+J.nurl:'');
@@ -1314,17 +1335,28 @@ class Component extends DCLogic {
     this.setState(st=>({jobs:[nj,...st.jobs],nextId:id+1,sel:id,filt:'All',q:'',view:'jobs',toast:null,finds:st.finds.map(x=>x.id===f.id?{...x,st:'Accepted',job:id}:x)}));window.scrollTo(0,0);}
   extraVals(J){const s=this.state,set=o=>this.setState(o),c=this.ctx();
     const off=J.offer||[0,1],sl=off.map(i=>SLOTS[i]),first=(J.name||'').split(' ')[0],jl=(J.job||'').toLowerCase();
-    const wa='Hi '+first+', thanks for getting in touch about the '+jl+". I'm Sher from Trust Tiger Solutions. I can come over on "+sl[0]+' or '+(sl[1]||'another day that suits')+'. Which works better for you?';
+    // #TTS-DRAFT block in the Notion page wins. Else: new lead with nothing sent gets an intro (photos + which days); others get two free calendar slots.
+    const nDraft=((J.det&&J.det.draft)||'').trim(),sentAny=!!J.drafted||((J.det&&J.det.wa)||[]).some(o=>o.me);
+    const intro=!nDraft&&(J.nst||J.st)==='Lead'&&!sentAny,cal=s.cal||{},calOk=!!cal.ok,useSlots=!nDraft&&!intro&&calOk;
+    const wa=nDraft?nDraft:intro?'Hi '+first+', thanks for getting in touch about the '+jl+". I'm Sher from Trust Tiger Solutions. Could you send me a few photos or a short video of the job? And which days usually suit you for me to come over? Thanks"
+      :useSlots?'Hi '+first+', thanks for getting in touch about the '+jl+". I'm Sher from Trust Tiger Solutions. I can come over on "+sl[0]+' or '+(sl[1]||'another day that suits')+'. Which works better for you?'
+      :'Hi '+first+", it's Sher from Trust Tiger Solutions about the "+jl+'. Which days suit you for me to come over? Thanks';
     const gmS='Your '+jl+' enquiry · Trust Tiger Solutions';
-    const gmB='Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. I can come and take a look on:\n\n• '+sl.join('\n• ')+"\n\nReply with the one that suits and I'll confirm it in the calendar.\n\nThanks,\nSher\nTrust Tiger Solutions";
-    const DR={state:J.drafted?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,
+    const gmB=nDraft?nDraft+(/sher/i.test(nDraft)?'':'\n\nThanks,\nSher\nTrust Tiger Solutions')
+      :intro?'Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. Could you send me a few photos or a short video of the job? And which days usually suit you for a visit?'+"\n\nThanks,\nSher\nTrust Tiger Solutions"
+      :useSlots?'Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. I can come and take a look on:\n\n• '+sl.join('\n• ')+"\n\nReply with the one that suits and I'll confirm it in the calendar.\n\nThanks,\nSher\nTrust Tiger Solutions"
+      :'Hi '+first+',\n\nThanks for your enquiry about the '+jl+'. Which days suit you for me to come and take a look?'+"\n\nThanks,\nSher\nTrust Tiger Solutions";
+    const drTitle=nDraft?'Drafts · from Notion':intro?'Drafts · intro (photos + days)':'Drafts · offer two slots';
+    const drNote=nDraft?'Using the #TTS-DRAFT saved on the Notion job page.':intro?'New lead: ask for photos/videos and which days suit. No slots yet.':calOk?'Free weekdays from Google Calendar (busy days, all-day jobs and HOLDs skipped).':cal.busy?'Checking Google Calendar…':'Calendar not checked, so no dates offered. '+(cal.err||'');
+    const sentLog=nDraft?'Notion draft sent':intro?'Intro sent (asked for photos + days)':useSlots?'Drafts sent with slots: '+sl.join(' / '):'Drafts sent (asked which days suit)';
+    const DR={state:J.drafted?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,title:drTitle,note:drNote,showSlots:useSlots,
       waUrl:waLink(J.phone,wa),gmUrl:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),
       waGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');},
       gmGo:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM,true);window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),'_blank','noopener');},
       copyWa:()=>this.copy(wa,'wa'),copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
-      markL:J.drafted?'Drafts sent. Waiting for a slot reply':'Mark drafts as sent',
-      markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:'Drafts sent with slots: '+sl.join(' / ')}]}))};
+      markL:J.drafted?'Drafts sent. Waiting for a reply':'Mark drafts as sent',
+      markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:intro?'Wait for photos and days':'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:sentLog}]}))};
     const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
     const addr=jdWhere(J);const C={menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>{if(this.state.rList&&!this.onRoute('lead:'+J.id))this.addStop({k:'lead:'+J.id});this.go('map');},view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
       facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
