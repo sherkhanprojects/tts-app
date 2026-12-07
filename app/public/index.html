@@ -232,6 +232,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
           <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">WhatsApp</span>
           <span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ DR.wa }}</span>
           <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ DR.waGo }}" style="flex:1;font-size:12px;text-align:center">Open in WhatsApp</button><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:12px">{{ DR.copyWaL }}</button></div>
+          <button class="btn btn-secondary" onClick="{{ DR.smsGo }}" style="font-size:12px;text-align:center">Not on WhatsApp? Send as text message</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
           <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">Gmail · {{ DR.gmS }}</span>
@@ -1015,6 +1016,7 @@ const scoreF=(f,c)=>{const r=[],inC=c.inCover(f.pc);r.push(inC?['In your coverag
 const scoreJ=(j,c)=>(c.inCover(j.pc)?50:0)+(j.val==null?15:j.val>=c.min?30:0)+(/^Checkatrade/.test(j.src)?0:20);
 const scB=n=>({score:n,scBg:n>=75?'#188038':n>=50?'#f29900':'var(--color-neutral-200)',scFg:n>=50?'#fff':'var(--color-neutral-800)'});
 const waLink=(p,t)=>{const d=String(p||'').replace(/\D/g,'').replace(/^0/,'44');if(!d)return '#';const mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent||'');const q=t?(mob?'?text=':'&text=')+encodeURIComponent(t):'';return mob?'https://wa.me/'+d+q:'https://web.whatsapp.com/send?phone='+d+q;};
+const smsLink=(n,t)=>'sms:'+n+(/iPhone|iPad|Macintosh/i.test(navigator.userAgent||'')?'&':'?')+'body='+encodeURIComponent(t);
 const isMobile=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'44');return /^447\d{9}$/.test(d)||(d.length>=10&&!d.startsWith('44'));};
 const NO_MOB='No mobile number on this job yet. Paste the customer\'s mobile into Contact, then try again.',NO_EM='No email on this job yet. Paste the customer\'s email into Contact. The Gmail draft opened with the To box blank.';
 const intl=p=>{const d=String(p||'').replace(/\D/g,'');return d.startsWith('0')?'44'+d.slice(1):d;};
@@ -1346,7 +1348,7 @@ class Component extends DCLogic {
       waUrl:waLink(J.phone,wa),gmUrl:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),
       waGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');},
       gmGo:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM,true);window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),'_blank','noopener');},
-      copyWa:()=>this.copy(wa,'wa'),copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
+      copyWa:()=>this.copy(wa,'wa'),smsGo:()=>{const n=String(J.phone||'').replace(/[^\d+]/g,'');if(!n){this.lvNote('Add a phone number first',true);return;}window.location.href=smsLink(n,wa);},copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
       markL:J.drafted?'Drafts sent. Waiting for a reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:intro?'Wait for photos and days':'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:sentLog}]}))};
