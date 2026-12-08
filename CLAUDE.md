@@ -23,3 +23,7 @@ Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a tim
 
 ## Rules
 - Keep changes small. Test logic with node before pushing.
+
+## Messages tab
+- The Drafts box shows for any job with a `#TTS-DRAFT` block in Notion (not only Leads).
+- The Messages tab shows "Loaded from Notion at HH:MM" or "Couldn't load: <reason>". If drafts are missing, read that line first.
