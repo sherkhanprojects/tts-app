@@ -51,7 +51,7 @@ async function N(env, path, method = 'GET', body) {
 
 async function mcp(b, env) {
   const { server, tool, input = {} } = b;
-  if (server === 'Gmail' || server === 'Google Calendar') return json({ result: await gapps(env, tool, input) });
+  if (server === 'Gmail' || server === 'Google Calendar' || server === 'Google Contacts') return json({ result: await gapps(env, tool, input) });
   if (server !== 'Notion') return fail(server + ' is not connected to the TTS app.');
   if (tool === 'notion-query-data-sources') return json({ result: await qds(env, input) });
   if (tool === 'notion-fetch') return json({ result: await fetchPage(env, input.id) });

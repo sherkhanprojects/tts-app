@@ -40,11 +40,46 @@ function run(tool, inp) {
         end: all ? Utilities.formatDate(ev.getAllDayEndDate(), tz, 'yyyy-MM-dd') : Utilities.formatDate(ev.getEndTime(), tz, "yyyy-MM-dd'T'HH:mm") };
     }) };
   }
+  if (tool === 'sync_contacts') {
+    // Save clients into Google Contacts (trusttigersolutions@gmail.com). Updates the contact if it exists
+    // (matched by TTS job id, then by phone number), otherwise creates it. Needs the People API service.
+    var list = inp.contacts || [], all = [], tok;
+    do {
+      var r = People.People.Connections.list('people/me', { personFields: 'names,phoneNumbers,externalIds', pageSize: 1000, pageToken: tok });
+      all = all.concat(r.connections || []); tok = r.nextPageToken;
+    } while (tok);
+    var norm = function (x) { return String(x || '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '44'); };
+    var out = [];
+    list.forEach(function (c) {
+      var hit = null;
+      all.forEach(function (p) { if (!hit && (p.externalIds || []).some(function (x) { return x.type === 'TTS' && x.value === c.key; })) hit = p; });
+      if (!hit && c.phone) all.forEach(function (p) { if (!hit && (p.phoneNumbers || []).some(function (x) { return norm(x.value) === norm(c.phone); })) hit = p; });
+      var body = {
+        names: [{ givenName: c.name }],
+        phoneNumbers: c.phone ? [{ value: c.phone, type: 'mobile' }] : [],
+        emailAddresses: c.email ? [{ value: c.email, type: 'work' }] : [],
+        addresses: c.address ? [{ formattedValue: c.address, type: 'work' }] : [],
+        biographies: c.note ? [{ value: c.note, contentType: 'TEXT_PLAIN' }] : [],
+        externalIds: [{ value: c.key, type: 'TTS' }]
+      };
+      if (hit) {
+        body.etag = hit.etag;
+        People.People.updateContact(body, hit.resourceName, { updatePersonFields: 'names,phoneNumbers,emailAddresses,addresses,biographies,externalIds' });
+        out.push({ key: c.key, done: 'updated' });
+      } else {
+        all.push(People.People.createContact(body));
+        out.push({ key: c.key, done: 'created' });
+      }
+    });
+    return { results: out };
+  }
   throw new Error('Unknown tool ' + tool);
 }
 
-// Run this once from the editor to approve Gmail + Calendar access.
+// Run this once from the editor to approve Gmail, Calendar and Contacts access.
+// Contacts needs: Services (+) > People API > Add.
 function authorise() {
   GmailApp.getDrafts();
   CalendarApp.getDefaultCalendar();
+  People.People.Connections.list('people/me', { personFields: 'names', pageSize: 1 });
 }

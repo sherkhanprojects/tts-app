@@ -95,7 +95,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <div style="display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--color-divider);flex-wrap:wrap"><button class="btn btn-primary" onClick="{{ QV.edit }}">Edit in Quote page</button><sc-if value="{{ QV.notionU }}"><a class="btn btn-secondary" href="{{ QV.notionU }}" target="_blank" rel="noopener">Open in Notion</a></sc-if><button class="btn btn-ghost" onClick="{{ QV.close }}" style="margin-left:auto">Close</button></div>
     </div></div></sc-if>
     <sc-if value="{{ LV.note }}"><div role="status" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:3000;background:{{ LV.noteBg }};color:#fff;padding:10px 16px;font-size:13px;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.25)">{{ LV.noteT }}</div></sc-if>
-    <sc-if value="{{ cardsN }}"><button class="btn btn-secondary" onClick="{{ cardsGo }}" style="white-space:nowrap;flex:none">📇 Save {{ cardsN }} to phone</button></sc-if><button class="btn btn-primary" onClick="{{ openCap }}" style="white-space:nowrap;flex:none">+ Capture lead</button>
+    <sc-if value="{{ cardsN }}"><button class="btn btn-secondary" onClick="{{ cardsGo }}" style="white-space:nowrap;flex:none;border-color:var(--color-accent);color:var(--color-accent-800)">⟳ Sync {{ cardsN }} contacts</button></sc-if><button class="btn btn-primary" onClick="{{ openCap }}" style="white-space:nowrap;flex:none">+ Capture lead</button>
   </div>
 </header>
 <sc-if value="{{ INS.tip }}"><div onClick="{{ INS.close }}" style="position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px"><div role="dialog" aria-label="Install TTS App" style="background:var(--color-bg);width:min(420px,100%);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><span style="font-family:var(--font-heading);font-weight:600;font-size:20px">Install TTS App</span><span style="font-size:15px;line-height:1.5;white-space:pre-line">{{ INS.tip }}</span><button class="btn btn-primary" onClick="{{ INS.close }}" style="min-height:42px">OK</button></div></div></sc-if>
@@ -138,8 +138,9 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <sc-if value="{{ pt.job }}">
     <div style="display:flex;flex-direction:column;gap:12px;border:1px solid var(--color-divider);padding:14px">
       <div style="display:flex;flex-wrap:wrap;gap:12px 20px">
-        <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:6px">
-          <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:600;flex:1;min-width:0">{{ C.nameL }}</span><button onClick="{{ C.toggle }}" style="font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">{{ C.editL }}</button></div>
+        <div style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:8px;background:#fff7ef;border:1px solid var(--color-accent);border-left-width:4px;padding:12px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--color-accent-800);flex:1">CONTACT CARD</span><button class="btn btn-secondary" onClick="{{ C.toggle }}" style="font-size:12px;padding:4px 12px">{{ C.editL }}</button><button class="btn btn-primary" onClick="{{ C.card }}" style="font-size:12px;padding:4px 12px">⟳ Sync</button></div>
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:18px;font-weight:600">{{ C.nameL }}</span><span style="font-size:12px;color:var(--color-neutral-700)">📇 {{ C.cardN }} · {{ C.cardSt }}</span></div>
           <sc-if value="{{ C.view }}" hint-placeholder-val="{{ true }}">
             <div style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px 8px;font-size:15px;align-items:center">
               <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span><button type="button" onClick="{{ C.toMap }}" title="Show on the map" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px">{{ C.addrL }}</button>
@@ -152,10 +153,9 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
               <span aria-hidden="true" style="display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span><a href="{{ C.mailU }}" title="Email" style="all:unset;cursor:pointer;color:var(--color-text);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px;color:{{ C.emC }};pointer-events:{{ C.emPe }}">{{ C.emailL }}</a>
             </div>
           </sc-if>
-          <button class="btn btn-ghost" onClick="{{ C.card }}" style="align-self:flex-start;padding-left:0;font-size:12px">📇 Save to phone as “{{ C.cardN }}”{{ C.cardDone }}</button>
           <sc-if value="{{ C.editing }}">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input class="input" value="{{ C.phone }}" onChange="{{ C.onPhone }}" placeholder="Phone" style="min-width:0"><input class="input" value="{{ C.email }}" onChange="{{ C.onEmail }}" placeholder="Email" style="min-width:0"></div>
-            <span style="font-size:12px;color:var(--color-neutral-700)">Edits save to Notion TTS JOBS automatically.</span>
+            <span style="font-size:12px;color:var(--color-neutral-700)">Saves to Notion by itself. Tap Sync to update your phone.</span>
           </sc-if>
         </div>
         <div style="flex:1 1 170px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px;align-content:start;padding-left:12px;border-left:1px solid var(--color-divider)">
@@ -1020,6 +1020,9 @@ const cardName=j=>{const f=String(j.name||j.full||'Client').replace(/\(.*$/,'').
 const vEsc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const vcard=j=>{const n=cardName(j),ph=String(j.phone||'').replace(/[^\d+]/g,'').replace(/^0/,'+44');
   return ['BEGIN:VCARD','VERSION:3.0','N:;'+vEsc(n)+';;;','FN:'+vEsc(n),ph?'TEL;TYPE=CELL:'+ph:'',j.email?'EMAIL;TYPE=INTERNET:'+j.email:'','NOTE:'+vEsc([j.full||j.name,j.job,j.nurl?'Notion: '+j.nurl:''].filter(Boolean).join('\n')),'END:VCARD'].filter(Boolean).join('\r\n');};
+const cardSig=j=>[cardName(j),j.phone,j.email,jdWhere(j)].join('|');
+const cardOf=j=>({key:j.nid||('job'+j.id),name:cardName(j),phone:String(j.phone||'').replace(/[^\d+]/g,'').replace(/^0/,'+44'),email:j.email||'',address:jdWhere(j)||pcFull(j.pc),note:[j.full||j.name,j.job,j.nurl?'Notion: '+j.nurl:''].filter(Boolean).join('\n')});
+const needCard=j=>!!j.phone&&!['Done','Lost'].includes(j.st)&&j.cardSig!==cardSig(j);
 const saveCards=(list,fname)=>{const blob=new Blob([list.map(vcard).join('\r\n')+'\r\n'],{type:'text/vcard'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);};
 const smsLink=(n,t)=>'sms:'+n+(/iPhone|iPad|Macintosh/i.test(navigator.userAgent||'')?'&':'?')+'body='+encodeURIComponent(t);
 const isMobile=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'44');return /^447\d{9}$/.test(d)||(d.length>=10&&!d.startsWith('44'));};
@@ -1180,6 +1183,13 @@ class Component extends DCLogic {
       setG({l:'Saved in Gmail drafts'+(inp.to?'':' · add the email address in Gmail'),u:/^https:\/\//.test(u)?u:'https://mail.google.com/mail/#drafts'});
       this.upd(j=>({...j,log:[...j.log,{d:TODAY,t:'Gmail draft saved: '+subj}]}),id);}
     catch(e){setG({l:errMsg(e,SV_G),err:true});}}
+  async cardSync(list){if(!list.length)return;if(this._cs)return;this._cs=1;this.lvNote('Syncing '+list.length+' to Google Contacts…');
+    const done=()=>{const m={};list.forEach(j=>m[j.id]=cardSig(j));this.setState(st=>({jobs:st.jobs.map(j=>m[j.id]?{...j,cardAt:TODAY,cardSig:m[j.id]}:j)}));};
+    try{const p=await mcpCall('Google Contacts','sync_contacts',{contacts:list.map(cardOf)});const r=(p&&p.results)||[];done();
+      const c=r.filter(x=>x.done==='created').length,u=r.length-c;this.lvNote('Google Contacts: '+[c?c+' added':'',u?u+' updated':''].filter(Boolean).join(', ')+'. Your phone picks them up shortly.');}
+    catch(e){const msg=String((e&&e.message)||'');if(/Unknown tool|not set up|not connected|People/i.test(msg)||(e&&e.code)!=='tool_error'){saveCards(list,list.length>1?'TTS contacts.vcf':cardName(list[0]).replace(/[\\/:*?"<>|]/g,'')+'.vcf');done();this.lvNote('Contacts sync not set up yet, so a contact file was made instead: tap Import, choose trusttigersolutions@gmail.com',true);}
+      else this.lvNote('Not synced. '+errMsg(e,'Google Contacts'),true);}
+    finally{this._cs=0;}}
   async calLoad(force){if(!MCP)return;const c=this.state.cal||{};if(c.busy||(!force&&c.at&&Date.now()-c.at<600000))return;this.setState({cal:{...c,busy:true}});
     const t0=new Date(),t1=new Date(Date.now()+45*864e5);
     try{const p=await mcpCall(SV_C,'list_events',{calendarId:'primary',timeMin:t0.toISOString(),timeMax:t1.toISOString()});const evs=calNorm(p);const f=freeSlots(evs,new Date(),4);
@@ -1360,7 +1370,7 @@ class Component extends DCLogic {
       markL:J.drafted?'Drafts sent. Waiting for a reply':'Mark drafts as sent',
       markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:intro?'Wait for photos and days':'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:sentLog}]}))};
     const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
-    const addr=jdWhere(J);const C={cardN:cardName(J),cardDone:J.cardAt?' · saved '+d2(J.cardAt):'',card:()=>{if(!J.phone){this.lvNote('Add a phone number first',true);return;}saveCards([J],cardName(J).replace(/[\\/:*?"<>|]/g,'')+'.vcf');this.upd(j=>({...j,cardAt:TODAY}));},menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>{if(this.state.rList&&!this.onRoute('lead:'+J.id))this.addStop({k:'lead:'+J.id});this.go('map');},view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
+    const addr=jdWhere(J);const C={cardN:cardName(J),cardSt:!J.phone?'add a phone to sync':J.cardSig===cardSig(J)?'synced '+d2(J.cardAt):J.cardAt?'changed, tap Sync':'not synced yet',card:()=>{if(!J.phone){this.lvNote('Add a phone number first',true);return;}this.cardSync([J]);},menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>{if(this.state.rList&&!this.onRoute('lead:'+J.id))this.addStop({k:'lead:'+J.id});this.go('map');},view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
       facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),
       nameL:J.full||J.name,phoneL:ph||'Not on file',emailL:em||'Not on file',phC:ph?'var(--color-text)':'var(--color-neutral-500)',emC:em?'var(--color-text)':'var(--color-neutral-500)',
       telU:'tel:'+ph.replace(/\s/g,''),waU:waLink(ph),mailU:'mailto:'+em,phOp:ph?'1':'0.4',phPe:ph?'auto':'none',emOp:em?'1':'0.4',emPe:em?'auto':'none',
@@ -1566,7 +1576,7 @@ class Component extends DCLogic {
       Q,
       kpis:[{k:'Open jobs',v:open.length},{k:'Due by today',v:s.jobs.filter(FILT['Due now']).length},{k:'Quoted value',v:g0(s.jobs.filter(j=>j.st==='Quoted').reduce((a,j)=>a+(j.val||0),0))},{k:'Booked',v:s.jobs.filter(j=>j.st==='Booked').length},{k:'Captured this session',v:s.jobs.filter(j=>j.id>=100).length}],
       charts:[{title:'By status',bars:bars(['Lead','In Progress','Quoted','Booked','Done'].map(k=>[k,live.filter(j=>j.st===k).length]))},{title:'By lead source',bars:bars(cnt(live,j=>j.src))},{title:'By postcode area',bars:bars(cnt(live,j=>(j.pc.match(/^[A-Z]+/)||['None'])[0]))},{title:'By category',bars:bars(cnt(live,j=>j.cat))}],
-      cardsN:(this.state.jobs||[]).filter(j=>j.st==='Lead'&&j.phone&&!j.cardAt).length,cardsGo:()=>{const l=(this.state.jobs||[]).filter(j=>j.st==='Lead'&&j.phone&&!j.cardAt);if(!l.length)return;saveCards(l,'TTS new leads.vcf');const ids=new Set(l.map(j=>j.id));this.setState(st=>({jobs:st.jobs.map(j=>ids.has(j.id)?{...j,cardAt:TODAY}:j)}));this.lvNote('Contact cards ready: tap Add All on your phone');},capOpen:c.open,openCap:()=>setC({open:true,step:'paste',p:null}),closeCap:()=>setC({open:false}),
+      cardsN:(this.state.jobs||[]).filter(needCard).length,cardsGo:()=>this.cardSync((this.state.jobs||[]).filter(needCard)),capOpen:c.open,openCap:()=>setC({open:true,step:'paste',p:null}),closeCap:()=>setC({open:false}),
       capSrcs:SRC.map(x=>x.k).map(k=>({label:k,...(c.src===k?ON:OFF),onClick:()=>setC({src:k})})),
       capText:c.text,onCapText:e=>setC({text:e.target.value}),capParsed:c.step==='parsed'&&!!c.p,
       P:c.p?{...c.p,onName:setP('name'),onArea:setP('area'),onPc:setP('pc'),onTasks:setP('tasks'),onCat:setP('cat'),onWhen:setP('when'),pin:c.p.pc&&OUT[dist(c.p.pc)]?'Will pin in '+dist(c.p.pc)+' on the map.':'No map centre for this postcode yet. The job saves without a pin.'}:{},
