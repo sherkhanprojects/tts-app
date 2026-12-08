@@ -1020,7 +1020,7 @@ const cardName=j=>{const f=String(j.name||j.full||'Client').replace(/\(.*$/,'').
 const vEsc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
 const vcard=j=>{const n=cardName(j),ph=String(j.phone||'').replace(/[^\d+]/g,'').replace(/^0/,'+44');
   return ['BEGIN:VCARD','VERSION:3.0','N:;'+vEsc(n)+';;;','FN:'+vEsc(n),ph?'TEL;TYPE=CELL:'+ph:'',j.email?'EMAIL;TYPE=INTERNET:'+j.email:'','NOTE:'+vEsc([j.full||j.name,j.job,j.nurl?'Notion: '+j.nurl:''].filter(Boolean).join('\n')),'END:VCARD'].filter(Boolean).join('\r\n');};
-const cardSig=j=>[cardName(j),j.phone,j.email,jdWhere(j)].join('|');
+const cardSig=j=>['v2',cardName(j),j.phone,j.email,jdWhere(j)].join('|');
 const cardOf=j=>({key:j.nid||('job'+j.id),name:cardName(j),phone:String(j.phone||'').replace(/[^\d+]/g,'').replace(/^0/,'+44'),email:j.email||'',address:jdWhere(j)||pcFull(j.pc),note:[j.full||j.name,j.job,j.nurl?'Notion: '+j.nurl:''].filter(Boolean).join('\n')});
 const needCard=j=>!!j.phone&&!['Done','Lost'].includes(j.st)&&j.cardSig!==cardSig(j);
 const saveCards=(list,fname)=>{const blob=new Blob([list.map(vcard).join('\r\n')+'\r\n'],{type:'text/vcard'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);};
@@ -1183,12 +1183,19 @@ class Component extends DCLogic {
       setG({l:'Saved in Gmail drafts'+(inp.to?'':' · add the email address in Gmail'),u:/^https:\/\//.test(u)?u:'https://mail.google.com/mail/#drafts'});
       this.upd(j=>({...j,log:[...j.log,{d:TODAY,t:'Gmail draft saved: '+subj}]}),id);}
     catch(e){setG({l:errMsg(e,SV_G),err:true});}}
-  async cardSync(list){if(!list.length)return;if(this._cs)return;this._cs=1;this.lvNote('Syncing '+list.length+' to Google Contacts…');
-    const done=()=>{const m={};list.forEach(j=>m[j.id]=cardSig(j));this.setState(st=>({jobs:st.jobs.map(j=>m[j.id]?{...j,cardAt:TODAY,cardSig:m[j.id]}:j)}));};
-    try{const p=await mcpCall('Google Contacts','sync_contacts',{contacts:list.map(cardOf)});const r=(p&&p.results)||[];done();
-      const c=r.filter(x=>x.done==='created').length,u=r.length-c;this.lvNote('Google Contacts: '+[c?c+' added':'',u?u+' updated':''].filter(Boolean).join(', ')+'. Your phone picks them up shortly.');}
-    catch(e){const msg=String((e&&e.message)||'');if(/Unknown tool|not set up|not connected|People/i.test(msg)||(e&&e.code)!=='tool_error'){saveCards(list,list.length>1?'TTS contacts.vcf':cardName(list[0]).replace(/[\\/:*?"<>|]/g,'')+'.vcf');done();this.lvNote('Contacts sync not set up yet, so a contact file was made instead: tap Import, choose trusttigersolutions@gmail.com',true);}
-      else this.lvNote('Not synced. '+errMsg(e,'Google Contacts'),true);}
+  async cardSync(list){if(!list.length)return;if(this._cs)return;this._cs=1;
+    const ok={},errs=[];let add=0,upd=0;
+    const mark=()=>this.setState(st=>({jobs:st.jobs.map(j=>ok[j.id]?{...j,cardAt:TODAY,cardSig:ok[j.id]}:j)}));
+    try{for(let k=0;k<list.length;k+=8){const part=list.slice(k,k+8),byKey={};part.forEach(j=>byKey[cardOf(j).key]=j);
+        this.lvNote('Syncing contacts '+(k+1)+'–'+Math.min(k+8,list.length)+' of '+list.length+'…');
+        const p=await mcpCall('Google Contacts','sync_contacts',{contacts:part.map(cardOf)});
+        ((p&&p.results)||[]).forEach(r=>{const j=byKey[r.key];if(!j)return;if(r.error){errs.push((j.name||'')+': '+r.error);return;}ok[j.id]=cardSig(j);r.done==='created'?add++:upd++;});
+        if(k+8<list.length)await new Promise(r=>setTimeout(r,1500));}
+      mark();const left=list.length-Object.keys(ok).length;
+      this.lvNote('Google Contacts: '+[add?add+' added':'',upd?upd+' updated':'',left?left+' not synced, tap Sync again':''].filter(Boolean).join(', ')+(errs.length?' ('+errs[0]+')':''),!!left);}
+    catch(e){mark();const msg=String((e&&e.message)||'');const done=Object.keys(ok).length;
+      if(!done&&(/Unknown tool sync_contacts|not set up yet|GAPPS/i.test(msg)||(e&&['not_granted','capability_disabled','server_not_connected'].includes(e.code)))){saveCards(list,list.length>1?'TTS contacts.vcf':cardName(list[0]).replace(/[\\/:*?"<>|]/g,'')+'.vcf');this.lvNote('Contacts sync not set up, so a contact file was made instead',true);}
+      else this.lvNote((done?done+' synced, then it stopped. Tap Sync again for the rest. ':'Not synced. ')+errMsg(e,'Google Contacts'),true);}
     finally{this._cs=0;}}
   async calLoad(force){if(!MCP)return;const c=this.state.cal||{};if(c.busy||(!force&&c.at&&Date.now()-c.at<600000))return;this.setState({cal:{...c,busy:true}});
     const t0=new Date(),t1=new Date(Date.now()+45*864e5);

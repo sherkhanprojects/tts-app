@@ -50,25 +50,30 @@ function run(tool, inp) {
     } while (tok);
     var norm = function (x) { return String(x || '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '44'); };
     var out = [];
-    list.forEach(function (c) {
-      var hit = null;
-      all.forEach(function (p) { if (!hit && (p.externalIds || []).some(function (x) { return x.type === 'TTS' && x.value === c.key; })) hit = p; });
-      if (!hit && c.phone) all.forEach(function (p) { if (!hit && (p.phoneNumbers || []).some(function (x) { return norm(x.value) === norm(c.phone); })) hit = p; });
-      var body = {
-        names: [{ givenName: c.name }],
-        phoneNumbers: c.phone ? [{ value: c.phone, type: 'mobile' }] : [],
-        emailAddresses: c.email ? [{ value: c.email, type: 'work' }] : [],
-        addresses: c.address ? [{ formattedValue: c.address, type: 'work' }] : [],
-        biographies: c.note ? [{ value: c.note, contentType: 'TEXT_PLAIN' }] : [],
-        externalIds: [{ value: c.key, type: 'TTS' }]
-      };
-      if (hit) {
-        body.etag = hit.etag;
-        People.People.updateContact(body, hit.resourceName, { updatePersonFields: 'names,phoneNumbers,emailAddresses,addresses,biographies,externalIds' });
-        out.push({ key: c.key, done: 'updated' });
-      } else {
-        all.push(People.People.createContact(body));
-        out.push({ key: c.key, done: 'created' });
+    list.forEach(function (c, i) {
+      try {
+        var hit = null;
+        all.forEach(function (p) { if (!hit && (p.externalIds || []).some(function (x) { return x.type === 'TTS' && x.value === c.key; })) hit = p; });
+        if (!hit && c.phone) all.forEach(function (p) { if (!hit && (p.phoneNumbers || []).some(function (x) { return norm(x.value) === norm(c.phone); })) hit = p; });
+        var body = {
+          names: [{ givenName: c.name }],
+          phoneNumbers: c.phone ? [{ value: c.phone, type: 'mobile' }] : [],
+          emailAddresses: c.email ? [{ value: c.email, type: 'work' }] : [],
+          addresses: c.address ? [{ formattedValue: c.address, type: 'work' }] : [],
+          biographies: c.note ? [{ value: c.note, contentType: 'TEXT_PLAIN' }] : [],
+          externalIds: [{ value: c.key, type: 'TTS' }]
+        };
+        if (i) Utilities.sleep(400); // Google allows about 60 contact changes a minute
+        if (hit) {
+          body.etag = hit.etag;
+          People.People.updateContact(body, hit.resourceName, { updatePersonFields: 'names,phoneNumbers,emailAddresses,addresses,biographies,externalIds' });
+          out.push({ key: c.key, done: 'updated' });
+        } else {
+          all.push(People.People.createContact(body));
+          out.push({ key: c.key, done: 'created' });
+        }
+      } catch (err) {
+        out.push({ key: c.key, error: String(err && err.message || err).slice(0, 200) });
       }
     });
     return { results: out };
