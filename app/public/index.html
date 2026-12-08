@@ -202,6 +202,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <sc-if value="{{ pt.con }}">
     <div style="display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">WhatsApp · {{ J.name }}</h6><span style="font-size:11px;font-weight:600;color:{{ WA.syncC }}">● {{ WA.synced }}</span><button class="btn btn-ghost" onClick="{{ WA.askC }}" style="font-size:11px">Update from WhatsApp</button><button class="btn btn-ghost" onClick="{{ WA.refresh }}" style="margin-left:auto;font-size:12px;padding:0 4px">Reload saved thread</button></div>
+      <sc-if value="{{ WA.ld }}"><span style="font-size:11px;color:{{ WA.ldC }}">{{ WA.ld }}</span></sc-if>
       <div style="border:1px solid var(--color-divider);background:#efeae2;height:420px;overflow-y:auto;display:flex;flex-direction:column-reverse">
         <div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px">
           <sc-if value="{{ WA.none }}"><span style="align-self:center;font-size:12px;color:#54656f;background:#fff;padding:6px 10px;border-radius:6px">No messages yet. Paste below or ask Claude to sync.</span></sc-if>
@@ -224,10 +225,11 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     </div>
     </sc-if>
     <sc-if value="{{ pt.con }}">
-    <sc-if value="{{ isLead }}">
+    <sc-if value="{{ DR.show }}">
       <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--color-divider);padding-top:12px">
         <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">{{ DR.title }}</h6><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-700)">{{ DR.state }}</span></div>
         <span style="font-size:11px;color:var(--color-neutral-700)">{{ DR.note }}</span>
+        <sc-if value="{{ DR.ld }}"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:11px;color:{{ DR.ldC }}">{{ DR.ld }}</span><button class="btn btn-ghost" onClick="{{ DR.reload }}" style="margin-left:auto;font-size:12px;padding:0 4px">Reload from Notion</button></div></sc-if>
         <sc-if value="{{ DR.showSlots }}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><sc-for list="{{ DR.slots }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.onClick }}" style="font:inherit;font-size:12px;padding:7px;cursor:pointer;border:1px solid var(--color-divider);background:{{ s.bg }};color:{{ s.fg }}">{{ s.label }}</button></sc-for></div></sc-if>
         <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px">
           <span style="font-size:11px;font-weight:600;color:var(--color-neutral-700)">{{ DR.chan }}</span>
@@ -966,6 +968,12 @@ const waParse=t=>{const out=[];String(t||'').replace(/\r/g,'').split('\n').forEa
 const waMerge=(a,b)=>{const k=o=>o.ts+'|'+o.me+'|'+o.txt.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim().slice(0,80);const seen=new Set(),r=[];[...(a||[]),...(b||[])].forEach(o=>{const x=k(o);if(!seen.has(x)){seen.add(x);r.push(o);}});return r.sort((x,y)=>x.ts<y.ts?-1:x.ts>y.ts?1:0);};
 const waLine=o=>{const [d,t]=o.ts.split('T'),[y,mo,da]=d.split('-');return `[${t}, ${da}/${mo}/${y}] ${o.who}: ${o.txt}`;};
 const waBody=(msgs,stamp)=>'#TTS-WA synced '+stamp+'\n'+msgs.map(waLine).join('\n');
+// What the app knows about loading a job page from Notion: shown in the Messages tab so a failed load is never silent.
+const detLd=(J,st)=>{const v=st||'',at=J.det&&J.det.at?new Date(J.det.at).toTimeString().slice(0,5):'';
+  if(v==='loading')return {ld:'Loading from Notion…',ldC:'var(--color-neutral-700)'};
+  if(v.startsWith('err:'))return {ld:"Couldn't load from Notion: "+v.slice(4)+(at?' (showing what was loaded at '+at+')':''),ldC:'#c5221f'};
+  if(!J.nid)return {ld:'This job has no Notion page yet.',ldC:'#c5221f'};
+  return {ld:at?'Loaded from Notion at '+at:'Not loaded from Notion yet',ldC:'var(--color-neutral-700)'};};
 const drFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n#TTS-DRAFT[^\n]*\n([\s\S]*?)\n```/);return m?m[1].trim():'';};
 const waFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n(#TTS-WA[\s\S]*?)\n```/);return m?m[1]:null;};
 // Trust Tiger colours: tiger orange accent, deep jungle-green header, clean off-white background.
@@ -1165,7 +1173,7 @@ class Component extends DCLogic {
       askC:()=>{try{navigator.clipboard.writeText('update '+J.name);this.setState({waSt:'Copied "update '+J.name+'". Paste it into Claude to pull the latest WhatsApp.'});}catch(e){}},
       paste:s.waPaste||'',onPaste:e=>this.setState({waPaste:e.target.value}),add:()=>{const raw=String(this.state.waPaste||'').trim();if(!raw){this.setState({waSt:'Paste messages first.'});return;}if(!J.nid){this.setState({waSt:'Not saved: this job has no Notion page yet.'});return;}if(!J.det){this.detLoad(J.id,true);this.setState({waSt:'Loading the saved thread first. Tap Add again in a moment.'});return;}let a=waParse(raw);if(!a.length){const t=new Date(),pd=x=>String(x).padStart(2,'0');a=[{ts:t.getFullYear()+'-'+pd(t.getMonth()+1)+'-'+pd(t.getDate())+'T'+pd(t.getHours())+':'+pd(t.getMinutes()),who:'Sher',txt:raw,me:true}];}const old=(J.det&&J.det.wa)||[],n=waMerge(old,a).length-old.length;if(!n){this.setState({waSt:'Nothing new: all '+a.length+' already in the thread.',waPaste:''});return;}this.waSave(J.id,a,n,a.length-n);},
       st:s.waSt||'',
-      open:waLink(J.phone,''),openGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,''),'_blank','noopener');},refresh:()=>this.detLoad(J.id,true)};}
+      open:waLink(J.phone,''),openGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,''),'_blank','noopener');},refresh:()=>this.detLoad(J.id,true),...detLd(J,(s.detSt||{})[J.id])};}
   jdVals(J){const s=this.state,st=(s.detSt||{})[J.id]||'',open=s.detOpen||{};const blocks=(J.det?jdParse(J.det.raw):[]).filter(b=>{if(b.kind!=='p')return true;const t=b.segs.map(g=>g.t).join('').trim();return !/^JOB DETAILS$/i.test(t)&&!/^(Contact|Where|Received|Source)\b[^:]{0,12}:/i.test(t);}).filter(b=>!(b.kind==='t'&&/verbatim|checkatrade request/i.test(b.title||'')));
     return {show:!!J.nid,has:blocks.length>0,useReq:!blocks.length,stL:st==='loading'?'Loading from Notion…':st.startsWith('err:')?st.slice(4):J.det?'From Notion · '+new Date(J.det.at).toTimeString().slice(0,5):'',
       refresh:()=>this.detLoad(J.id,true),
@@ -1395,18 +1403,18 @@ class Component extends DCLogic {
     const gen='Hi '+first+",\n\nIt's Sher from Trust Tiger Solutions. I'm responding to the job"+src+area+': '+(J.req||J.job||'').replace(/\.\s*$/,'').replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())+". I'm local, skilled and reliable"+(src?", and you're welcome to check out my reviews on Checkatrade":'')+'.\n\nTo give you a fixed price, it would be really helpful if you could send a few photos or a short video here on WhatsApp of the job, plus any rough measurements.\n\nPlease let me know which weekdays usually suit you, and I\'ll come back to you with the earliest free day. I\'m happy to have a quick chat before anything is booked.\n\nCheers\nSher\nTrust Tiger Solutions';
     const wa=nDraft||gen,gmS='Your '+jl+' enquiry · Trust Tiger Solutions',gmB=wa;
     const drTitle=nDraft?'Drafts · from Notion':'Drafts · intro';
-    const drNote=nDraft?'Using the #TTS-DRAFT saved on the Notion job page.':'No #TTS-DRAFT on the Notion page yet, so this is a standard intro.';
-    const intro=true,useSlots=false,sentLog=nDraft?'Notion draft sent':'Intro sent (asked for photos + days)';
+    const drNote=nDraft?'Using the #TTS-DRAFT saved on the Notion job page.':!J.det?'Checking the Notion page for a #TTS-DRAFT…':'No #TTS-DRAFT on the Notion page yet, so this is a standard intro.';
+    const intro=true,useSlots=false,sentLog=nDraft?'Notion draft sent':'Intro sent (asked for photos + days)',isL=['Lead','In Progress'].includes(J.st),dsig=wa.slice(0,80),sent=!!J.drafted&&J.dsig===dsig;
     const smsGo=()=>{const n=String(J.phone||'').replace(/[^\d+]/g,'');if(!n){this.lvNote('Add a phone number first',true);return;}window.location.href=smsLink(n,wa);};
     const waGo=()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');};
-    const DR={state:J.drafted?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,title:drTitle,note:drNote,showSlots:useSlots,
+    const DR={show:isL||!!nDraft,...detLd(J,(s.detSt||{})[J.id]),reload:()=>this.detLoad(J.id,true),state:sent?'Sent '+d2(J.drafted):'Not sent',wa,gmS,gmB,title:drTitle,note:drNote,showSlots:useSlots,
       waUrl:waLink(J.phone,wa),gmUrl:'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),
       waGo:()=>{if(!isMobile(J.phone)){this.lvNote(NO_MOB,true);return;}window.open(waLink(J.phone,wa),'_blank','noopener');},
       gmGo:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM,true);window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+enc(J.email||'')+'&su='+enc(gmS)+'&body='+enc(gmB),'_blank','noopener');},
       copyWa:()=>this.copy(wa,'wa'),chan:J.noWa?'Text message (not on WhatsApp)':'WhatsApp',sendL:J.noWa?'Send as text message':'Open in WhatsApp',send:()=>{if(J.noWa)smsGo();else waGo();},swapL:J.noWa?'Back to WhatsApp':'Not on WhatsApp? Use text messages for this client',swap:()=>{const nw=!J.noWa;this.upd(j=>({...j,noWa:nw,log:[...j.log,{d:TODAY,t:nw?'Not on WhatsApp: text messages from now on':'Back to WhatsApp'}]}));if(nw)smsGo();},copyWaL:s.copied==='wa'?'Copied':'Copy',canSave:!!MCP,gmSave:()=>{if(!String(J.email||'').includes('@'))this.lvNote(NO_EM.replace('The Gmail draft opened','The Gmail draft is saved'),true);this.gmDraft('intro',gmS,gmB);},gmSaveL:((s.gm||{})['intro:'+J.id]||{}).l||'Save as Gmail draft',gmOpen:((s.gm||{})['intro:'+J.id]||{}).u||'',gmHas:!!((s.gm||{})['intro:'+J.id]||{}).u,noLive:!MCP,
       slots:SLOTS.map((l,i)=>({label:l,...(off.includes(i)?ON:OFF),onClick:()=>this.upd(j=>{const o=j.offer||[0,1];return {...j,offer:o.includes(i)?(o.length>1?o.filter(x=>x!==i):o):[...o,i].slice(-2).sort()};})})),
-      markL:J.drafted?'Drafts sent. Waiting for a reply':'Mark drafts as sent',
-      markSent:()=>this.upd(j=>({...j,drafted:TODAY,nact:intro?'Wait for photos and days':'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:sentLog}]}))};
+      markL:sent?'Drafts sent. Waiting for a reply':'Mark drafts as sent',
+      markSent:()=>this.upd(j=>!isL?{...j,drafted:TODAY,dsig,log:[...j.log,{d:TODAY,t:sentLog}]}:({...j,drafted:TODAY,dsig,nact:intro?'Wait for photos and days':'Wait for slot reply; confirm in calendar',nad:addD(TODAY,1),log:[...j.log,{d:TODAY,t:sentLog}]}))};
     const ph=(J.phone||'').trim(),em=(J.email||'').trim(),ed=!!s.cEdit;
     const addr=jdWhere(J);const C={cardN:cardName(J),cardSt:!J.phone?'add a phone to sync':J.cardSig===cardSig(J)?'synced '+d2(J.cardAt):J.cardAt?'changed, tap Sync':'not synced yet',card:()=>{if(!J.phone){this.lvNote('Add a phone number first',true);return;}this.cardSync([J]);},menu:!!s.cMenu&&!!ph,phTap:()=>set({cMenu:!s.cMenu}),menuOff:()=>set({cMenu:false}),toMap:()=>{if(this.state.rList&&!this.onRoute('lead:'+J.id))this.addStop({k:'lead:'+J.id});this.go('map');},view:!ed,editing:ed,editL:ed?'Done':'Edit',toggle:()=>set({cEdit:!ed}),addrL:addr||'Not on file',smsU:'sms:'+ph.replace(/\s/g,''),
       facts:[['Status',J.st],['Source',J.src],['Received',J.recv?d2(J.recv):''],['Type',J.cat],['Booked',J.booked||''],['Value',J.val?g0(J.val):'']].filter(x=>x[1]).map(([k,v])=>({k,v})),

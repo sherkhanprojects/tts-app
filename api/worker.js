@@ -38,15 +38,20 @@ async function gapps(env, tool, input) {
 }
 
 // ---------------- Notion ----------------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function N(env, path, method = 'GET', body) {
   if (!env.NOTION_KEY) throw new Error('NOTION_KEY not set in Cloudflare');
-  const r = await fetch('https://api.notion.com/v1/' + path, {
-    method, headers: { Authorization: 'Bearer ' + env.NOTION_KEY, 'Notion-Version': NV, 'content-type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Notion: ' + (j.message || r.status));
-  return j;
+  // Notion says "slow down" (429) or hiccups (502/503) when the app asks for a lot at once: wait and try again.
+  for (let i = 0; ; i++) {
+    const r = await fetch('https://api.notion.com/v1/' + path, {
+      method, headers: { Authorization: 'Bearer ' + env.NOTION_KEY, 'Notion-Version': NV, 'content-type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if ([429, 502, 503].includes(r.status) && i < 3) { await sleep(Math.min(3000, (parseFloat(r.headers.get('retry-after')) || (i + 1)) * 1000)); continue; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('Notion: ' + (j.message || r.status));
+    return j;
+  }
 }
 
 async function mcp(b, env) {
@@ -87,13 +92,21 @@ function flat(props) {
   return o;
 }
 
-async function children(env, id, depth = 0) {
+// Reads a page's blocks. The top level is always read in full (the #TTS-DRAFT and #TTS-WA blocks live there).
+// Nested blocks share a budget so a big page never hits Cloudflare's request limit, and a nested block
+// that fails is skipped instead of failing the whole page.
+async function children(env, id, depth = 0, bud = { left: 35 }) {
   let out = [], cur;
   do {
+    bud.left--;
     const j = await N(env, 'blocks/' + id + '/children?page_size=100' + (cur ? '&start_cursor=' + cur : ''));
-    for (const b of j.results) { if (b.has_children && depth < 4 && b.type !== 'child_page' && b.type !== 'child_database') b._kids = await children(env, b.id, depth + 1); out.push(b); }
+    out.push(...j.results);
     cur = j.has_more ? j.next_cursor : null;
   } while (cur);
+  for (const b of out) {
+    if (!b.has_children || depth >= 4 || b.type === 'child_page' || b.type === 'child_database' || bud.left <= 0) continue;
+    try { b._kids = await children(env, b.id, depth + 1, bud); } catch (e) { /* skip this nested block */ }
+  }
   return out;
 }
 
