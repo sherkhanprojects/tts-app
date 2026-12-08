@@ -12,6 +12,7 @@ Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a tim
 - `app/` → Cloudflare Worker **tts-app** (static files in `app/public/`).
 - `api/` → Cloudflare Worker **tts-api** (`api/worker.js`): password check (header x-tts-key), Notion bridge, Google Routes. Secrets live in Cloudflare only: APP_PASSWORD, NOTION_KEY, GMAPS_KEY. Never put keys in code.
 - Pushing to `main` deploys both workers automatically (Cloudflare Workers Builds, root dirs `app` and `api`).
+- Deploy gotcha: if a commit was pushed to another branch first, Cloudflare builds it as a preview and it fails ("root directory not found"). Make the final commit directly on `main` so it gets a live build.
 
 ## How the app works
 - `app/public/index.html` is the app. `cf-shim.js` sends Notion calls to tts-api `/api/mcp` and routes to `/api/route`.
@@ -27,3 +28,5 @@ Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a tim
 ## Messages tab
 - The Drafts box shows for any job with a `#TTS-DRAFT` block in Notion (not only Leads).
 - The Messages tab shows "Loaded from Notion at HH:MM" or "Couldn't load: <reason>". If drafts are missing, read that line first.
+- One draft box under the thread. "Open in WhatsApp" adds the message to the thread (#TTS-WA) and relabels the Notion block #TTS-DRAFT -> #TTS-SENT <time>. Nothing is ever sent automatically.
+- Pasting copied WhatsApp messages into the box adds them to the thread straight away (duplicates skipped).
