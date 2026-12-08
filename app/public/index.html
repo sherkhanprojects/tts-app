@@ -81,9 +81,9 @@
 body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-800)}.leaflet-tooltip.pc{background:#fff;border:0;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:1px 5px;font:600 10px/1.4 var(--font-body);color:#202124}.leaflet-tooltip.pc:before{display:none}.leaflet-popup-content-wrapper{border-radius:8px}.leaflet-tooltip.sel{border-radius:6px;border:0;box-shadow:0 2px 6px rgba(0,0,0,.3);font:13px/1.35 var(--font-body);color:#202124;padding:5px 9px}</style>
 </helmet>
 <header class="th" style="height:56px;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid var(--color-divider);background:var(--tts-head,var(--color-bg));position:sticky;top:0;z-index:1100">
-  <span style="font-family:var(--font-heading);font-weight:600;font-size:20px;white-space:nowrap">TTS</span>
+  <span style="display:flex;align-items:center;gap:8px;flex:none"><span aria-hidden="true" style="width:24px;height:24px;border-radius:6px;background:repeating-linear-gradient(135deg,#f26b1d 0 5px,#2b1f17 5px 9px);box-shadow:0 0 0 1.5px #f26b1d"></span><span style="font-family:var(--font-heading);font-weight:600;font-size:20px;white-space:nowrap">TTS</span></span>
   <nav style="display:flex;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0">
-    <sc-for list="{{ views }}" as="v" hint-placeholder-count="5"><button onClick="{{ v.onClick }}" style="font:inherit;font-size:14px;padding:8px 12px;border:0;cursor:pointer;display:flex;gap:6px;white-space:nowrap;flex:none;background:{{ v.bg }};color:{{ v.fg }}"><span>{{ v.label }}</span><span style="font-size:12px">{{ v.n }}</span></button></sc-for>
+    <sc-for list="{{ views }}" as="v" hint-placeholder-count="5"><button onClick="{{ v.onClick }}" style="font:inherit;font-size:14px;padding:7px 13px;border:0;border-radius:999px;cursor:pointer;display:flex;gap:6px;white-space:nowrap;flex:none;background:{{ v.bg }};color:{{ v.fg }}"><span>{{ v.label }}</span><span style="font-size:12px">{{ v.n }}</span></button></sc-for>
   </nav>
   <div style="margin-left:auto;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex:none">
     <sc-if value="{{ INS.show }}"><button class="btn btn-ghost" onClick="{{ INS.go }}" title="Install TTS App on this device" style="white-space:nowrap;flex:none;display:flex;gap:6px;align-items:center;padding-left:10px;padding-right:10px;font-weight:600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>Install app</button></sc-if>
@@ -95,7 +95,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       <div style="display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--color-divider);flex-wrap:wrap"><button class="btn btn-primary" onClick="{{ QV.edit }}">Edit in Quote page</button><sc-if value="{{ QV.notionU }}"><a class="btn btn-secondary" href="{{ QV.notionU }}" target="_blank" rel="noopener">Open in Notion</a></sc-if><button class="btn btn-ghost" onClick="{{ QV.close }}" style="margin-left:auto">Close</button></div>
     </div></div></sc-if>
     <sc-if value="{{ LV.note }}"><div role="status" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:3000;background:{{ LV.noteBg }};color:#fff;padding:10px 16px;font-size:13px;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.25)">{{ LV.noteT }}</div></sc-if>
-    <sc-if value="{{ cardsN }}"><button class="btn btn-secondary" onClick="{{ cardsGo }}" style="white-space:nowrap;flex:none;border-color:var(--color-accent);color:var(--color-accent-800)">⟳ Sync {{ cardsN }} contacts</button></sc-if><button class="btn btn-primary" onClick="{{ openCap }}" style="white-space:nowrap;flex:none">+ Capture lead</button>
+    <sc-if value="{{ cardsN }}"><button class="btn btn-secondary" onClick="{{ cardsGo }}" style="white-space:nowrap;flex:none;border-color:var(--color-accent);color:var(--color-accent-300)">⟳ Sync {{ cardsN }} contacts</button></sc-if><button class="btn btn-primary" onClick="{{ openCap }}" style="white-space:nowrap;flex:none">+ Capture lead</button>
   </div>
 </header>
 <sc-if value="{{ INS.tip }}"><div onClick="{{ INS.close }}" style="position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px"><div role="dialog" aria-label="Install TTS App" style="background:var(--color-bg);width:min(420px,100%);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><span style="font-family:var(--font-heading);font-weight:600;font-size:20px">Install TTS App</span><span style="font-size:15px;line-height:1.5;white-space:pre-line">{{ INS.tip }}</span><button class="btn btn-primary" onClick="{{ INS.close }}" style="min-height:42px">OK</button></div></div></sc-if>
@@ -106,7 +106,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--color-divider)">
       <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">TTS JOBS</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ listCount }}</span></div>
       <input class="input" type="search" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search name or postcode" style="width:100%;box-sizing:border-box">
-      <div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ filts }}" as="f" hint-placeholder-count="7"><button onClick="{{ f.onClick }}" style="font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;border:1px solid var(--color-divider);display:flex;gap:5px;background:{{ f.bg }};color:{{ f.fg }}"><span>{{ f.label }}</span><span>{{ f.n }}</span></button></sc-for></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ filts }}" as="f" hint-placeholder-count="7"><button onClick="{{ f.onClick }}" style="font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1.5px solid var(--color-divider);display:flex;gap:5px;background:{{ f.bg }};color:{{ f.fg }}"><span>{{ f.label }}</span><span>{{ f.n }}</span></button></sc-for></div>
     </div>
     <div style="overflow:auto;flex:1">
       <sc-for list="{{ list }}" as="l" hint-placeholder-count="10">
@@ -488,55 +488,70 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
     <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--color-divider)">
       <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">Contacts</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ PP.countL }}</span></div>
       <input class="input" type="search" value="{{ PP.q }}" onChange="{{ PP.onQ }}" placeholder="Search name, phone, email, postcode or supplies" style="width:100%;box-sizing:border-box">
-      <sc-if value="{{ PP.showTypes }}"><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ PP.types }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.onClick }}" style="font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;border:1px solid var(--color-divider);display:flex;gap:5px;background:{{ f.bg }};color:{{ f.fg }}"><span>{{ f.label }}</span><span>{{ f.n }}</span></button></sc-for></div></sc-if>
+      <sc-if value="{{ PP.showTypes }}"><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ PP.types }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.onClick }}" style="font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1.5px solid var(--color-divider);display:flex;gap:5px;background:{{ f.bg }};color:{{ f.fg }}"><span>{{ f.label }}</span><span>{{ f.n }}</span></button></sc-for></div></sc-if>
     </div>
     <div style="overflow:auto;flex:1">
       <sc-for list="{{ PP.list }}" as="p" hint-placeholder-count="10">
-        <div onClick="{{ p.onClick }}" style="padding:10px 16px;border-bottom:1px solid var(--color-divider);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:{{ p.bg }};box-shadow:{{ p.bar }}">
-          <span style="font-weight:500;font-size:14px">{{ p.name }}</span>
-          <span style="font-size:11px;color:var(--color-neutral-700);text-align:right">{{ p.nL }}</span>
-          <span style="font-size:12px;color:var(--color-neutral-700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.sub }}</span>
-          <span style="font-size:11px;color:var(--color-neutral-700);text-align:right">{{ p.pcs }}</span>
+        <div onClick="{{ p.onClick }}" style="padding:10px 12px 10px 14px;border-bottom:1px solid var(--color-divider);cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 10px;align-items:center;background:{{ p.bg }};box-shadow:{{ p.bar }}">
+          <span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:{{ p.avBg }}">{{ p.icon }}</span>
+          <div style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span><span style="font-size:12px;color:var(--color-neutral-700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.sub }}</span></div>
+          <sc-if value="{{ p.hasPh }}"><a href="{{ p.telU }}" onClick="{{ p.stop }}" aria-label="Call {{ p.name }}" style="width:38px;height:38px;border-radius:50%;background:var(--color-accent);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:17px;box-shadow:0 2px 0 var(--color-accent-800)">📞</a></sc-if>
         </div>
       </sc-for>
       <sc-if value="{{ PP.empty }}"><p style="margin:0;padding:16px;font-size:14px;color:var(--color-neutral-700)">No contacts match.</p></sc-if>
     </div>
   </div>
-  <section style="padding:24px;display:flex;flex-direction:column;gap:18px;overflow:auto;max-width:720px">
+  <section class="pcard" style="scroll-margin-top:calc(var(--thh,0px) + 8px);padding:22px;display:flex;flex-direction:column;gap:14px;overflow:auto">
     <sc-if value="{{ PP.has }}">
-      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.1">{{ PP.sel.name }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ PP.sel.typeL }}</span></div>
-      <div style="display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px 12px;font-size:14px;border:1px solid var(--color-divider);padding:14px">
-        <sc-for list="{{ PP.sel.facts }}" as="f" hint-placeholder-count="5"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="color:{{ f.c }};overflow-wrap:anywhere">{{ f.v }}</span></sc-for>
+     <div style="flex:none;background:#fff;border:1px solid var(--color-divider);border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(120,60,10,.10);max-width:680px;width:100%">
+      <div style="background:{{ PP.sel.th.band }};color:{{ PP.sel.th.fg }};padding:9px 14px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:12px;font-weight:700;letter-spacing:.1em;flex:1">{{ PP.sel.th.icon }} {{ PP.sel.th.label }}</span>
+        <sc-if value="{{ PP.sel.canEdit }}"><button type="button" onClick="{{ PP.sel.onEdit }}" style="font:inherit;font-size:13px;font-weight:600;padding:5px 14px;border-radius:999px;border:0;cursor:pointer;background:{{ PP.sel.th.btn }};color:{{ PP.sel.th.btnFg }}">{{ PP.sel.editL }}</button></sc-if>
       </div>
-      <sc-if value="{{ PP.sel.hasNote }}"><div style="font-size:13px;background:var(--color-accent-100);color:var(--color-accent-900);padding:10px 12px;text-wrap:pretty">{{ PP.sel.note }}</div></sc-if>
-      <sc-if value="{{ PP.sel.showJobs }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--color-divider)">
-        <div style="padding:10px 12px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">Jobs</div><div style="font-size:13px;font-weight:500">{{ PP.sel.jobsL }}</div></div>
-        <div style="padding:10px 12px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">Value won</div><div style="font-size:13px;font-weight:500">{{ PP.sel.wonL }}</div></div>
-        <div style="padding:10px 12px;border-right:1px solid var(--color-divider)"><div style="font-size:11px;color:var(--color-neutral-700)">First / last enquiry</div><div style="font-size:13px;font-weight:500">{{ PP.sel.firstL }} · {{ PP.sel.lastL }}</div></div>
-        <div style="padding:10px 12px"><div style="font-size:11px;color:var(--color-neutral-700)">Lead source</div><div style="font-size:13px;font-weight:500">{{ PP.sel.srcs }}</div></div>
-      </div></sc-if>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px"><a class="btn btn-secondary" href="{{ PP.sel.telU }}" style="font-size:13px;text-align:center;opacity:{{ PP.sel.phOp }};pointer-events:{{ PP.sel.phPe }}">Call</a><a class="btn btn-secondary" href="{{ PP.sel.waU }}" target="_blank" rel="noopener" style="font-size:13px;text-align:center;opacity:{{ PP.sel.phOp }};pointer-events:{{ PP.sel.phPe }}">WhatsApp</a><a class="btn btn-secondary" href="{{ PP.sel.mailU }}" style="font-size:13px;text-align:center;opacity:{{ PP.sel.emOp }};pointer-events:{{ PP.sel.emPe }}">Email</a></div>
-      <sc-if value="{{ PP.sel.showJobs }}"><div style="display:flex;flex-direction:column;gap:6px">
-        <h6 style="margin:0;color:var(--color-neutral-700)">Linked leads and jobs · {{ PP.sel.nL }}</h6>
-        <sc-for list="{{ PP.sel.jobs }}" as="j" hint-placeholder-count="2">
-          <div onClick="{{ j.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--color-divider);cursor:pointer" style-hover="background:var(--color-accent-100)">
-            <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:500">{{ j.job }}</span><span style="font-size:12px;color:var(--color-neutral-700)">{{ j.pc }} · {{ j.src }} · received {{ j.recvL }}</span></div>
-            <span style="font-size:11px;font-weight:600;padding:2px 8px;color:#fff;background:{{ j.stC }}">{{ j.st }}</span>
-            <span style="font-size:12px;color:var(--color-accent-700)">Open →</span>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+        <div><div style="font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.05;overflow-wrap:anywhere">{{ PP.sel.name }}</div><sc-if value="{{ PP.sel.subL }}"><div style="font-size:13px;color:var(--color-neutral-700);margin-top:3px">{{ PP.sel.subL }}</div></sc-if></div>
+        <sc-if value="{{ PP.sel.ed }}">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ PP.sel.edTypes }}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1.5px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div>
+            <sc-for list="{{ PP.sel.edF }}" as="f" hint-placeholder-count="6"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--color-neutral-700)">{{ f.label }}<input class="input" value="{{ f.val }}" onChange="{{ f.onC }}" inputmode="{{ f.im }}" placeholder="{{ f.ph }}"></label></sc-for>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" onClick="{{ PP.sel.onSave }}" style="padding:10px 20px;font-size:15px">{{ PP.sel.saveL }}</button><button type="button" class="btn btn-secondary" onClick="{{ PP.sel.onCancel }}" style="padding:10px 16px">Cancel</button></div>
+            <span style="font-size:11px;color:var(--color-neutral-700)">Saves to Notion TTS CONTACTS.</span>
           </div>
-        </sc-for>
-      </div></sc-if>
-      <sc-for list="{{ PP.sel.sq }}" as="q">
-        <div style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--color-divider);padding:10px 12px">
-          <div style="font-size:12px;color:var(--color-neutral-800)"><b>{{ q.ref }}</b> · {{ q.status }} · {{ q.date }}</div>
-          <div style="display:grid;grid-template-columns:1fr 40px 80px 80px 80px;gap:2px 8px;font-size:12px">
-            <b>Item</b><b>Qty</b><b>Our est</b><b>Their price</b><b>Line</b>
-            <sc-for list="{{ q.items }}" as="i"><span>{{ i.i }}</span><span>{{ i.q }}</span><span>{{ i.est }}</span><span style="color:{{ i.pC }}">{{ i.p }}</span><span>{{ i.lp }}</span></sc-for>
-          </div>
-          <div style="font-size:12px;border-top:1px solid var(--color-divider);padding-top:4px">Delivery {{ q.del }} · Their total <b>{{ q.tot }}</b> · Our estimate {{ q.est }}</div>
-        </div>
-      </sc-for>
-      <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">{{ PP.srcL }}</span><sc-if value="{{ PP.sel.hasN }}"><a href="{{ PP.sel.nurl }}" target="_blank" rel="noopener" style="font-size:12px">Open in Notion</a></sc-if></div>
+        </sc-if>
+        <sc-if value="{{ PP.sel.view }}">
+          <sc-if value="{{ PP.sel.hasPh }}"><a href="{{ PP.sel.telU }}" style="display:block;text-align:center;font-size:19px;font-weight:700;padding:14px;border-radius:12px;background:linear-gradient(180deg,#ff7a2a,#d9560e);color:#fff;text-decoration:none;box-shadow:0 4px 0 #a8430b">📞 Call {{ PP.sel.ph }}</a></sc-if>
+          <sc-if value="{{ PP.sel.noPh }}"><div style="font-size:13px;color:var(--color-neutral-700);background:var(--color-neutral-100);border-radius:12px;padding:10px 12px">No phone number on file{{ PP.sel.noPhT }}</div></sc-if>
+          <sc-if value="{{ PP.sel.hasActs }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px"><sc-for list="{{ PP.sel.acts }}" as="x" hint-placeholder-count="4"><a href="{{ x.href }}" target="{{ x.tgt }}" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:{{ x.bg }};color:#2b1f17;text-decoration:none;font-size:13px;font-weight:600"><span style="font-size:20px">{{ x.icon }}</span>{{ x.label }}</a></sc-for></div></sc-if>
+          <sc-if value="{{ PP.sel.hasFacts }}"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:7px 12px;font-size:14px;background:var(--color-bg);border-radius:12px;padding:12px 14px"><sc-for list="{{ PP.sel.facts }}" as="f" hint-placeholder-count="4"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="overflow-wrap:anywhere;white-space:pre-line">{{ f.v }}</span></sc-for></div></sc-if>
+          <sc-if value="{{ PP.sel.hasStats }}"><div style="font-size:13px;color:var(--color-neutral-800)">{{ PP.sel.statL }}</div></sc-if>
+          <sc-if value="{{ PP.sel.hasSq }}"><div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--color-accent-700)">QUOTES · {{ PP.sel.sqN }}</span>
+            <sc-for list="{{ PP.sel.sq }}" as="q">
+              <div style="display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--color-divider);border-radius:12px;padding:10px 12px">
+                <div style="font-size:12px;color:var(--color-neutral-800)"><b>{{ q.ref }}</b> · {{ q.status }} · {{ q.date }}</div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 34px 64px 72px;gap:2px 8px;font-size:12px">
+                  <b>Item</b><b>Qty</b><b>Our est</b><b>Their price</b>
+                  <sc-for list="{{ q.items }}" as="i"><span>{{ i.i }}</span><span>{{ i.q }}</span><span>{{ i.est }}</span><span style="color:{{ i.pC }}">{{ i.p }}</span></sc-for>
+                </div>
+                <div style="font-size:12px;border-top:1px solid var(--color-divider);padding-top:4px">Delivery {{ q.del }} · Their total <b>{{ q.tot }}</b> · Our estimate {{ q.est }}</div>
+              </div>
+            </sc-for>
+          </div></sc-if>
+          <sc-if value="{{ PP.sel.showJobs }}"><div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--color-accent-700)">JOBS · {{ PP.sel.nL }}</span>
+            <sc-for list="{{ PP.sel.jobs }}" as="j" hint-placeholder-count="2">
+              <div onClick="{{ j.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1.5px solid var(--color-divider);border-radius:12px;cursor:pointer" style-hover="background:var(--color-accent-100)">
+                <span style="font-size:14px;font-weight:600;min-width:0">{{ j.job }}</span>
+                <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff;background:{{ j.stC }}">{{ j.st }}</span>
+                <span style="font-size:12px;color:var(--color-neutral-700)">{{ j.pc }} · {{ j.recvL }}</span>
+                <span style="font-size:12px;color:var(--color-accent-700);text-align:right">Open →</span>
+              </div>
+            </sc-for>
+          </div></sc-if>
+        </sc-if>
+      </div>
+     </div>
+     <div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;max-width:680px"><span style="font-size:11px;color:var(--color-neutral-700);text-wrap:pretty">{{ PP.srcL }}</span><sc-if value="{{ PP.sel.hasN }}"><a href="{{ PP.sel.nurl }}" target="_blank" rel="noopener" style="font-size:12px">Open in Notion</a></sc-if></div>
     </sc-if>
   </section>
 </main>
@@ -815,6 +830,12 @@ const NVIEW='https://www.notion.so/d88940d58ac94f63a4e3eb150cf6b926?v=e49064012a
 const rowToCon=r=>{const nid=nIdOf(r.url),t=k=>unEsc(r[k]||'');let jn=[];try{jn=JSON.parse(r.Jobs||'[]').map(nIdOf).filter(Boolean);}catch(e){}
   return {nid,nurl:r.url,name:t('Name'),email:r.Email||'',phone:r.Phone||'',ctype:r['Contact type']||'',cltype:r['Client type']||'',pc:t('Postcode'),addr:t('Address'),web:r.Website||'',supplies:t('Supplies / services'),trade:r['Trade account']||'',notes:t('Notes'),nact:t('Next Action'),jn};};
 const CON_TYPES=['Client','Supplier','Contractor','Letting agent / B2B','Service provider'];
+const CON_TH={Client:{label:'CLIENT',icon:'🏠',band:'#e36a0c',fg:'#fff',btn:'#fff',btnFg:'#a64a07',soft:'#ffe9d6'},Supplier:{label:'SUPPLIER',icon:'🏪',band:'#2b1f17',fg:'#ffb238',btn:'#ffb238',btnFg:'#2b1f17',soft:'#f3e6d8'},
+  Contractor:{label:'CONTRACTOR',icon:'🧰',band:'#155e63',fg:'#fff',btn:'#fff',btnFg:'#155e63',soft:'#d9eff0'},'Letting agent / B2B':{label:'LETTING / B2B',icon:'🏢',band:'#8a2f1c',fg:'#fff',btn:'#fff',btnFg:'#8a2f1c',soft:'#f6ddd6'},
+  'Service provider':{label:'SERVICE PROVIDER',icon:'🔧',band:'#5b2a5e',fg:'#fff',btn:'#fff',btnFg:'#5b2a5e',soft:'#eedff0'}};
+const conTh=t=>CON_TH[t]||{label:'CONTACT',icon:'👤',band:'#6b594c',fg:'#fff',btn:'#fff',btnFg:'#4a3c32',soft:'#f0e7de'};
+const telOf=p=>{const d=String(p||'').replace(/\D/g,'');return d?'tel:+'+(d.startsWith('0')?'44'+d.slice(1):d):'';};
+const OWN_PH='07867745452';
 const SV_N='Notion',SV_G='Gmail',SV_C='Google Calendar';
 const N2A={Completed:'Done',Invoiced:'Done',Paid:'Done'};
 const N_CATS=['Handyman','Carpentry','Electrical','Plumbing','Multi-skill','Removals & delivery'];
@@ -950,7 +971,7 @@ const waFind=txt=>{const m=String(txt||'').match(/```[^\n]*\n(#TTS-WA[\s\S]*?)\n
 // Trust Tiger colours: tiger orange accent, deep jungle-green header, clean off-white background.
 // The map library can get loaded a second time; a map only works with the copy it was made with, so pin the first one.
 const LF=()=>window.__L0||(window.__L0=window.L);
-const TIGER={bg:'#fbfaf7',head:'#1e3a2b',r:['#fff1e6','#ffd9b8','#ffb877','#ff9a3d','#e36a0c','#c85a08','#a64a07','#7d3805','#542604']};
+const TIGER={bg:'#fff9f2',head:'#2b1f17',r:['#fff1e6','#ffd9b8','#ffb877','#ff9a3d','#e36a0c','#c85a08','#a64a07','#7d3805','#542604']};
 const NCON={"BR87LS|liz":["+44 7914 821608","",""],"SYDENHAM|becky":["+44 7545 757143","",""],"SE92HD|michael":["+44 7594 888381","",""],"SE153EJ|kelly":["+44 77121 11833","kellybarrett1980@icloud.com",""],"SE41PY|john":["+44 78506 95828","2pvnwjzh78@privaterelay.appleid.com",""],"SE233DH|hilary":["+44 77367 76034","hilarytrevelyan@mac.com",""],"SE280GJ|andrew":["+44 73972 92926","",""],"SE264NQ|caroline":["","cmmoore@protonmail.com","Caroline Moore"],"SE137HQ|michael":["+447895265449","","Michael Portlock"],"SE153XH|tanya":["+447983326076","","Tanya Hassan"],"SE193HR|ade":["0770 688 7654","","Ade Tijani"],"EC1V0BQ|martyn":["+447976919581","","Martyn Emmerson"],"SE280LH|moushumee":["+44 7821 962220","priobdas@gmail.com",""],"DA175HD|eroni":["+44 7594 758634","",""],"SE128JG|titilope":["+447969396637","","Titilope Okubena"],"SE64BG|sara":["+44 7889 791400","",""],"SE231BS|sean":["+44 75048 02405","sweensean@gmail.com","Sean Sweeney"],"SE233PL|michella":["+44 77001 27689","michellacoleman.hr22@gmail.com","Michella Coleman"],"BR35PH|ramao":["+447827051785","","Ramao Netto"],"SE266TW|katherine":["+447454141148","","Katherine Banks"],"SE233DZ|patience":["+44 75552 19263","emwantap@yahoo.co.uk","Patience Emwanta"],"SE137HQ|lucy":["+447500478065","","Lucy Russell-Sharp"],"BR12BT|jane":["+44 78340 82385","","Jane Hunter"],"SE152BJ|joseph":["+44 78370 94611","josephpricemail@gmail.com","Joseph Price"],"SE231NU|famela":["+447926922820","","Famela Medina"],"SE58EB|susana":["+447593935204","","Susana Rosa"],"BR27HJ|nathalie":["+44 78430 61050","nathalie.caswell@gmail.com","Nathalie Caswell"],"BR76AQ|benjamin":["+447463756862","benap7@gmail.com","Benjamin Pearson"],"SE229HD|andrew":["+44 77376 83103","hellomcbride@hotmail.com","Andrew McBride"],"SE57TF|natasha":["+44 79284 70413","tashafrost@icloud.com","Natasha Frost"],"DA144NX|christopher":["+44 79716 91411","cansell05@aol.com","Christopher Ansell"],"DA158PU|daniela":["+44 7889 552013","danielabianca11@hotmail.com","Daniela Figueiredo"],"EC4R1EB|blair":["+44 77965 50193","blairrankine@gmail.co.uk","Blair Rankine"],"SE58GB|miranda":["+44 7805 121555","",""],"BR49EG|nick":["+44 78757 25629","nicoladilello123@hotmail.com","Nick Di Lello"],"EC2Y5EB|gurpreet":["+44 78252 87391","gurpreet.rai@almalasers.com","Gurpreet Rai"],"SE154AN|jennifer":["+44 77610 36706","jennifer_singh@yahoo.com","Jennifer Singh"],"SE61NA|ronald":["+44 77182 10947","ronhuntley8@gmail.com","Ronald Huntley"],"SE229EU|daniel":["+44 77110 30401","dpkeane144@gmail.com","Daniel Keane"],"SE41XZ|annie":["+44 77952 85022","4.48dreaming@gmail.com",""],"DA53AW|ka":["","boguszendaya@gmail.com",""],"SE41DZ|julia":["07531 948672","julia.field74@hotmail.co.uk",""],"SE136BZ|ben":["+44 7734 103532","",""],"BR33NH|eileen":["+44 7908 227464","",""],"EC2N3AR|will":["+44 7769 112076","","Will Whay"],"SE228LA|liam":["+44 7507 563735","lscannell65@gmail.com","Liam Scannell"],"SE191XF|prasun":["","",""],"SE96JH|charlene":["","",""],"BR52LY|david":["","",""]};
 const NX={"SYDENHAM|becky":["Commercial","WhatsApp","Home staging business (Little Barn Door). WhatsApp Business."],"SE264NQ|caroline":["Landlord","WhatsApp",""],"DA175HD|eroni":["","WhatsApp",""],"SE64BG|sara":["","WhatsApp","Sara is Liam's mum. Checkatrade customer: Liam Smith."],"BR12BT|jane":["","WhatsApp",""],"SE229HD|andrew":["Landlord","","Access: Thomas (tenant) +44 7796 062242"],"SE58GB|miranda":["","WhatsApp",""],"EC2Y5EB|gurpreet":["Commercial","",""],"DA53AW|ka":["","Email","07867 745452 is Sher's own WhatsApp, not the customer."],"SE136BZ|ben":["","WhatsApp","Also on Checkatrade chat."],"BR33NH|eileen":["","WhatsApp","Also on Checkatrade chat."],"EC2N3AR|will":["","WhatsApp",""],"SE120JG|titilope":["","","Same number as a cancelled canopy lead: check it."],"SE128JG|titilope":["","","Same number as a cancelled canopy lead: check it."]};
 const nx=j=>{const p=(j.pc||'').toUpperCase().replace(/\s/g,''),f=(j.name||'').split(/[ (]/)[0].toLowerCase();return NX[p+'|'+f]||null;};
@@ -1042,6 +1063,15 @@ class Component extends DCLogic {
     this._live=setTimeout(()=>{if(this.state.finds.some(f=>f.id===LIVE_FIND.id))return;this.setState(st=>({finds:[{...LIVE_FIND},...st.finds],toast:st.alerts==='Live'?LIVE_FIND.id:null}));},12000);}
   componentWillUnmount(){clearInterval(this._t);clearTimeout(this._live);if(this.map)this.map.remove();if(this.cmap)this.cmap.remove();}
 
+  async conSave(c,f){const tr=v=>String(v||'').trim();
+    if(String(f.phone||'').replace(/\D/g,'').replace(/^44/,'0')===OWN_PH){this.lvNote("That's your own number. Not saved on a contact.",true);return;}
+    const map={name:['Name',0],phone:['Phone',1],email:['Email',1],pc:['Postcode',0],addr:['Address',0],web:['Website',1],supplies:['Supplies / services',0],trade:['Trade account',0],nact:['Next Action',0],notes:['Notes',0],ctype:['Contact type',1]};
+    const props={},patch={};Object.keys(map).forEach(k=>{const v=tr(f[k]);if(v===tr(c[k]))return;if(k==='name'&&!v)return;const [n,nul]=map[k];props[n]=v||(nul?null:'');patch[k]=v;});
+    if(!Object.keys(props).length){this.setState({pEd:null});return;}
+    this.setState({pBusy:true});
+    try{await mcpCall(SV_N,'notion-update-page',{page_id:c.nid,command:'update_properties',properties:props,allow_async:false});
+      this.setState(st=>({pBusy:false,pEd:null,contacts:(st.contacts||[]).map(x=>x.nid===c.nid?{...x,...patch}:x),sups:(st.sups||[]).map(x=>x.nid===c.nid?{...x,...patch}:x)}));this.lvNote('Saved to Notion · '+(patch.name||c.name));}
+    catch(e){this.setState({pBusy:false});this.lvNote('Not saved. '+errMsg(e,SV_N),true);}}
   lvNote(t,err){clearTimeout(this._nT);this.setState({lvN:{t,err:!!err}});this._nT=setTimeout(()=>this.setState({lvN:null}),err?9000:3500);}
   liveInit(){this._snap={};this._q={};this.setState({lv:{st:'wait',msg:'Connecting to Notion…'}});
     mcpReady.then(m=>{if(!m){this.setState({lv:{st:'off',msg:'Showing sample data. Open the app in Claude to connect Notion.'}});return;}this.liveLoad();
@@ -1450,20 +1480,27 @@ class Component extends DCLogic {
     const PP={q:s.pq||'',onQ:e=>set({pq:e.target.value}),countL:pplT.length+(pplT.length===1?' contact':' contacts'),showTypes:fromC,
       srcL:fromC?'From Notion TTS CONTACTS.':'Built from the Contact field in TTS JOBS. Same phone or email = same contact.',
       types:['All',...CON_TYPES].map(t=>({label:t==='Letting agent / B2B'?'Letting / B2B':t,n:t==='All'?ppl.length:ppl.filter(p=>p.type===t).length,...(pT===t?ON:OFF),onClick:()=>set({pType:t,pSelK:null})})),empty:!pf.length,has:!!psel,
-      list:pf.map(p=>({name:p.name,sub:[p.ph,p.em].filter(Boolean).join(' · ')||'No phone or email on file',pcs:p.pcs,nL:p.js.length?p.js.length+(p.js.length>1?' jobs':' job'):'',
-        bg:psel&&p.k===psel.k?'var(--color-accent-100)':'transparent',bar:psel&&p.k===psel.k?'inset 3px 0 0 var(--color-accent)':'none',onClick:()=>set({pSelK:p.k})})),
-      sel:psel?{facts:(()=>{const c=psel.c,f=[['Phone',psel.ph],['Email',psel.em],['Postcode',psel.pcs]];
-          if(c)f.push(['Address',c.addr],['Website',c.web],['Type',c.ctype],...(c.ctype==='Client'?[['Client type',c.cltype]]:[]),['Supplies',c.supplies],['Trade account',c.trade],['Next action',c.nact]);else f.push(['Prefers',psel.pref],['Type',psel.type]);
-          return f.map(([k,v])=>({k,v:v||'Not on file',c:v?'var(--color-text)':'var(--color-neutral-500)'}));})(),
-        nurl:psel.c?psel.c.nurl:'',hasN:!!psel.c,showJobs:!psel.c||psel.type==='Client'||psel.js.length>0,
-        sq:(()=>{const u=psel.c&&psel.type==='Supplier'&&(s.sups||[]).find(x=>x.nid===psel.k);return u?supVals([u]).list[0].qs:[];})(),
-        name:psel.name,pcs:psel.pcs||'Not on file',typeL:[psel.type||'Type not set',psel.c&&psel.c.cltype,psel.won?psel.won+' won':(psel.js.length?'No jobs won yet':'')].filter(Boolean).join(' · '),
-        ctype:psel.type||'Not set',ctC:psel.type?'var(--color-text)':'var(--color-neutral-500)',pref:psel.pref||'Not known',srcs:psel.srcs||'Not recorded',
-        firstL:psel.first?d2(psel.first):'n/a',lastL:psel.last?d2(psel.last):'n/a',jobsL:psel.js.length+' total · '+psel.open+' open · '+psel.won+' won',wonL:psel.wonV?g0(psel.wonV):'£0',
-        note:psel.note,hasNote:!!psel.note,nL:psel.js.length,
-        phoneL:psel.ph||'Not on file',emailL:psel.em||'Not on file',phC:psel.ph?'var(--color-text)':'var(--color-neutral-500)',emC:psel.em?'var(--color-text)':'var(--color-neutral-500)',
-        telU:'tel:'+psel.ph.replace(/\s/g,''),waU:'https://wa.me/'+intl(psel.ph),mailU:'mailto:'+psel.em,phOp:psel.ph?'1':'0.4',phPe:psel.ph?'auto':'none',emOp:psel.em?'1':'0.4',emPe:psel.em?'auto':'none',
-        jobs:psel.js.map(j=>({job:j.job,pc:j.pc||'',src:j.src,recvL:j.recv?d2(j.recv):'n/a',st:j.st,stC:ST_C[j.st]||'#80868b',open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);}}))}:{jobs:[]}};
+      list:pf.map(p=>{const t=conTh(p.type);return {name:p.name,sub:(p.c&&p.type==='Supplier'&&p.c.supplies)||[p.ph,p.pcs].filter(Boolean).join(' · ')||p.em||'No phone or email on file',pcs:p.pcs,
+        icon:t.icon,avBg:t.soft,hasPh:!!p.ph,telU:telOf(p.ph),stop:e=>e.stopPropagation(),
+        bg:psel&&p.k===psel.k?'var(--color-accent-100)':'transparent',bar:psel&&p.k===psel.k?'inset 4px 0 0 var(--color-accent)':'none',onClick:()=>{set({pSelK:p.k,pEd:null});if(window.innerWidth<700)setTimeout(()=>{const el=document.querySelector('.pcard');el&&el.scrollIntoView({behavior:'smooth',block:'start'});},60);}};}),
+      sel:psel?(()=>{const c=psel.c,t=conTh(psel.type),ed=!!(c&&s.pEd&&s.pEd.nid===c.nid),sup=psel.type==='Supplier',cli=!c||psel.type==='Client';
+        const where=c?(c.addr||psel.pcs):psel.pcs,web=c&&c.web?(/^https?:/i.test(c.web)?c.web:'https://'+c.web):'';
+        const acts=[psel.ph&&{icon:'💬',label:'WhatsApp',href:'https://wa.me/'+intl(psel.ph),tgt:'_blank',bg:'#ddf7e6'},psel.em&&{icon:'✉️',label:'Email',href:'mailto:'+psel.em,tgt:'_self',bg:'#ffefd1'},
+          where&&{icon:'🗺️',label:'Directions',href:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(where),tgt:'_blank',bg:'#e3f0ff'},web&&{icon:'🌐',label:'Website',href:web,tgt:'_blank',bg:'#f3e8ff'}].filter(Boolean);
+        const facts=(c?[[sup?'Branch':'Address',c.addr||psel.pcs],[sup||cli?'':'Services',sup||cli?'':c.supplies],['Trade account',c.trade],['Email',psel.em],...(cli?[['Client type',c.cltype]]:[]),['Next action',c.nact],['Notes',c.notes]]:[['Postcode',psel.pcs],['Email',psel.em],['Prefers',psel.pref]]).filter(x=>x[1]).map(([k,v])=>({k,v}));
+        const sq=(()=>{const u=c&&sup&&(s.sups||[]).find(x=>x.nid===psel.k);return u?supVals([u]).list[0].qs:[];})();
+        const f=ed?s.pEd.f:{},fld=(k,label,im,ph)=>({k,label,val:f[k]||'',im:im||'text',ph:ph||'',onC:e=>{const v=e.target.value;this.setState(st=>({pEd:{...st.pEd,f:{...st.pEd.f,[k]:v}}}));}});
+        return {th:t,name:psel.name,ph:psel.ph,hasPh:!!psel.ph,noPh:!psel.ph,noPhT:c?' · tap Edit to add one':'',telU:telOf(psel.ph),
+          subL:sup?(c.supplies||''):[psel.type,c&&c.cltype,psel.won?psel.won+' won':''].filter(Boolean).join(' · '),
+          acts,hasActs:acts.length>0,facts,hasFacts:facts.length>0,sq,hasSq:sq.length>0,sqN:sq.length,
+          hasStats:cli&&psel.js.length>0,statL:psel.js.length+(psel.js.length>1?' jobs':' job')+' · '+psel.open+' open · '+psel.won+' won'+(psel.wonV?' ('+g0(psel.wonV)+')':'')+(psel.srcs?' · from '+psel.srcs:''),
+          nurl:c?c.nurl:'',hasN:!!c,showJobs:psel.js.length>0,nL:psel.js.length,
+          canEdit:!!c,ed,view:!ed,editL:ed?'Close':'✏️ Edit',saveL:s.pBusy?'Saving…':'Save',
+          onEdit:()=>set(ed?{pEd:null}:{pEd:{nid:c.nid,f:{name:c.name,phone:c.phone,email:c.email,pc:c.pc,addr:c.addr,web:c.web,supplies:c.supplies,trade:c.trade,nact:c.nact,notes:c.notes,ctype:c.ctype}}}),
+          onCancel:()=>set({pEd:null}),onSave:()=>{if(!s.pBusy)this.conSave(c,s.pEd.f);},
+          edTypes:ed?CON_TYPES.map(x=>{const on=f.ctype===x;return {label:x,bg:on?'var(--color-accent)':'#fff',fg:on?'#fff':'var(--color-text)',bd:on?'var(--color-accent)':'var(--color-divider)',onClick:()=>this.setState(st=>({pEd:{...st.pEd,f:{...st.pEd.f,ctype:x}}}))};}):[],
+          edF:ed?[fld('name','Name'),fld('phone','Phone','tel','07…'),fld('email','Email','email'),fld('pc','Postcode'),fld('addr',sup?'Branch address':'Address'),...(f.ctype==='Client'?[]:[fld('supplies','Supplies / services'),fld('trade','Trade account','text','Account no · payment terms'),fld('web','Website','url')]),fld('nact','Next action'),fld('notes','Notes','text',sup?'Opening hours, who to ask for…':'')]:[],
+          jobs:psel.js.map(j=>({job:j.job,pc:j.pc||'',src:j.src,recvL:j.recv?d2(j.recv):'n/a',st:j.st,stC:ST_C[j.st]||'#80868b',open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);}}))};})():{jobs:[]}};
     const STG=['Lead','Quoted','Booked','In Progress','Done','Lost'],bq=(s.bq||'').trim().toLowerCase(),bqc=bq.replace(/\s/g,'');
     const move=(id,to)=>{const j0=s.jobs.find(x=>x.id===id);if(!j0||j0.st===to)return;this.setState(st=>({jobs:st.jobs.map(x=>x.id===id?{...x,st:to,...(to==='Done'&&!x.done?{done:TODAY}:{}),log:[...x.log,{d:TODAY,t:'Moved '+x.st+' → '+to+' on the pipeline'}]}:x),dragId:null,dragOver:null}));};
     const bj=s.jobs.filter(j=>!bq||j.name.toLowerCase().includes(bq)||(j.full||'').toLowerCase().includes(bq)||(j.pc||'').toLowerCase().replace(/\s/g,'').includes(bqc));
