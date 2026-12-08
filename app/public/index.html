@@ -1022,7 +1022,8 @@ const vcard=j=>{const n=cardName(j),ph=String(j.phone||'').replace(/[^\d+]/g,'')
   return ['BEGIN:VCARD','VERSION:3.0','N:;'+vEsc(n)+';;;','FN:'+vEsc(n),ph?'TEL;TYPE=CELL:'+ph:'',j.email?'EMAIL;TYPE=INTERNET:'+j.email:'','NOTE:'+vEsc([j.full||j.name,j.job,j.nurl?'Notion: '+j.nurl:''].filter(Boolean).join('\n')),'END:VCARD'].filter(Boolean).join('\r\n');};
 const cardSig=j=>['v2',cardName(j),j.phone,j.email,jdWhere(j)].join('|');
 const cardOf=j=>({key:j.nid||('job'+j.id),name:cardName(j),phone:String(j.phone||'').replace(/[^\d+]/g,'').replace(/^0/,'+44'),email:j.email||'',address:jdWhere(j)||pcFull(j.pc),note:[j.full||j.name,j.job,j.nurl?'Notion: '+j.nurl:''].filter(Boolean).join('\n')});
-const needCard=j=>!!j.phone&&!['Done','Lost'].includes(j.st)&&j.cardSig!==cardSig(j);
+const fakePh=p=>/^(?:\+?44|0)7?0{6,}$/.test(String(p||'').replace(/\D/g,''))||/^(?:\+?44|0)70{8}$/.test(String(p||'').replace(/\D/g,''));
+const needCard=j=>!!j.phone&&!fakePh(j.phone)&&!['Done','Lost'].includes(j.st)&&j.cardSig!==cardSig(j);
 const saveCards=(list,fname)=>{const blob=new Blob([list.map(vcard).join('\r\n')+'\r\n'],{type:'text/vcard'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);};
 const smsLink=(n,t)=>'sms:'+n+(/iPhone|iPad|Macintosh/i.test(navigator.userAgent||'')?'&':'?')+'body='+encodeURIComponent(t);
 const isMobile=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0/,'44');return /^447\d{9}$/.test(d)||(d.length>=10&&!d.startsWith('44'));};
