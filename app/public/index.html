@@ -877,8 +877,12 @@ const OWN_PH='07867745452';
 // Supplier quotes (```json blocks on the supplier's TTS CONTACTS page) -> one row each, matched to a job by postcode in the ref.
 const sqDays=iso=>{const a=Date.parse(iso),b=Date.parse(TODAY);return isNaN(a)||isNaN(b)?0:Math.round((b-a)/864e5);};
 const sqJob=(q,all,rel)=>{const r=String(q.ref||'').toUpperCase().replace(/\s/g,''),jobs=all.filter(j=>j.nid);
-  const hit=jobs.find(j=>{const pc=String(j.pc||'').toUpperCase().replace(/\s/g,'');const dist=String(j.pc||'').toUpperCase().trim().split(/\s+/)[0];return (pc.length>4&&r.includes(pc))||(dist&&new RegExp('-'+dist+'(-|$|V)').test(r));});
-  return hit||(!/^TTS-\d{4}-/.test(r)&&rel.length===1?rel[0]:null);};
+  const hits=jobs.filter(j=>{const pc=String(j.pc||'').toUpperCase().replace(/\s/g,'');const dist=String(j.pc||'').toUpperCase().trim().split(/\s+/)[0];return (pc.length>4&&r.includes(pc))||(dist&&new RegExp('-'+dist+'(-|$|V)').test(r));});
+  if(hits.length>1){// same postcode, several jobs: prefer the one linked to this supplier, then open jobs, then the one whose request mentions the items
+    const words=new Set((q.items||[]).map(i=>String(i.i||'').toLowerCase()).join(' ').match(/[a-z]{4,}/g)||[]);
+    const sc=j=>(rel.includes(j)?100:0)+(['Paid','Done','Completed','Lost'].includes(j.st)?0:10)+(String((j.req||'')+' '+(j.job||'')).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>words.has(w)).length;
+    return hits.slice().sort((a,b)=>sc(b)-sc(a))[0];}
+  return hits[0]||(!/^TTS-\d{4}-/.test(r)&&rel.length===1?rel[0]:null);};
 const sqRows=(u,allJobs)=>{const rel=allJobs.filter(j=>j.nid&&(u.jn||[]).includes(j.nid));
   return (u.sq||[]).filter(q=>!/supersed/i.test(String(q.ref||'')+' '+String(q.status||''))).map(q=>{let e=0,ep=0,t=0,np=0;(q.items||[]).forEach(i=>{e+=(i.q||0)*(i.est||0);if(i.p!=null){t+=(i.q||0)*i.p;ep+=(i.q||0)*(i.est||0);np++;}});if(q.del!=null&&np)t+=Number(q.del)||0;
     const st0=String(q.status||'').toLowerCase(),ordered=/order|collect|deliver|paid/.test(st0),got=np>0||/quot|receiv/.test(st0),days=sqDays(q.date),chase=!ordered&&!got&&days>=2;
