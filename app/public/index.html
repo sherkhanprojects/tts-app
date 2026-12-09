@@ -164,6 +164,17 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
       </div>
       <sc-if value="{{ CJ.has }}"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700)">Other jobs for {{ CJ.first }}:</span><sc-for list="{{ CJ.items }}" as="o" hint-placeholder-count="1"><button type="button" onClick="{{ o.open }}" style="font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);cursor:pointer">{{ o.label }} · {{ o.st }}</button></sc-for></div></sc-if>
     </div>
+    <sc-if value="{{ JS.has }}"><div style="display:flex;flex-direction:column;gap:6px;background:#f6efe8;border-radius:12px;padding:10px 12px">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#4a3c32">🏪 SUPPLIERS FOR THIS JOB · {{ JS.n }}</span>
+      <sc-for list="{{ JS.list }}" as="u" hint-placeholder-count="2">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;background:#fff;border-radius:10px;padding:8px 10px">
+          <div onClick="{{ u.open }}" style="display:flex;flex-direction:column;min-width:0;cursor:pointer"><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--color-divider);text-underline-offset:3px">{{ u.name }}</span><span style="font-size:12px"><b style="color:{{ u.totC }}">{{ u.totL }}</b> <span style="color:var(--color-neutral-600)">{{ u.estL }}</span></span></div>
+          <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:{{ u.stC }};background:{{ u.stBg }}">{{ u.st }}</span>
+          <sc-if value="{{ u.hasPh }}"><a href="{{ u.telU }}" aria-label="Call {{ u.name }}" style="width:36px;height:36px;border-radius:50%;background:var(--color-accent);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:16px;box-shadow:0 2px 0 var(--color-accent-800)">📞</a></sc-if>
+          <sc-if value="{{ u.noPh }}"><span style="width:36px"></span></sc-if>
+        </div>
+      </sc-for>
+    </div></sc-if>
     <div style="display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;align-items:baseline;gap:8px"><h6 style="margin:0;color:var(--color-neutral-700)">Job details</h6><span style="font-size:12px;color:var(--color-neutral-700)">{{ JD.stL }}</span><sc-if value="{{ JD.show }}"><button onClick="{{ JD.refresh }}" style="margin-left:auto;font:inherit;font-size:13px;border:0;background:none;cursor:pointer;color:var(--color-accent-700);padding:0">Refresh</button></sc-if></div>
       <sc-if value="{{ JD.useReq }}"><p style="margin:0;font-size:15px;line-height:1.5;text-wrap:pretty">{{ J.req }}</p></sc-if>
@@ -512,6 +523,7 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
         <sc-if value="{{ PP.sel.ed }}">
           <div style="display:flex;flex-direction:column;gap:10px">
             <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ PP.sel.edTypes }}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1.5px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div>
+            <sc-if value="{{ PP.sel.hasTrade }}"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--color-neutral-700);margin-right:4px">Trade account</span><sc-for list="{{ PP.sel.edTrade }}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{ t.onClick }}" style="font:inherit;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1.5px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</button></sc-for></div></sc-if>
             <sc-for list="{{ PP.sel.edF }}" as="f" hint-placeholder-count="6"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--color-neutral-700)">{{ f.label }}<input class="input" value="{{ f.val }}" onChange="{{ f.onC }}" inputmode="{{ f.im }}" placeholder="{{ f.ph }}"></label></sc-for>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" onClick="{{ PP.sel.onSave }}" style="padding:10px 20px;font-size:15px">{{ PP.sel.saveL }}</button><button type="button" class="btn btn-secondary" onClick="{{ PP.sel.onCancel }}" style="padding:10px 16px">Cancel</button></div>
             <span style="font-size:11px;color:var(--color-neutral-700)">Saves to Notion TTS CONTACTS.</span>
@@ -524,15 +536,13 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
           <sc-if value="{{ PP.sel.hasFacts }}"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:7px 12px;font-size:14px;background:var(--color-bg);border-radius:12px;padding:12px 14px"><sc-for list="{{ PP.sel.facts }}" as="f" hint-placeholder-count="4"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="overflow-wrap:anywhere;white-space:pre-line">{{ f.v }}</span></sc-for></div></sc-if>
           <sc-if value="{{ PP.sel.hasStats }}"><div style="font-size:13px;color:var(--color-neutral-800)">{{ PP.sel.statL }}</div></sc-if>
           <sc-if value="{{ PP.sel.hasSq }}"><div style="display:flex;flex-direction:column;gap:8px">
-            <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--color-accent-700)">QUOTES · {{ PP.sel.sqN }}</span>
-            <sc-for list="{{ PP.sel.sq }}" as="q">
-              <div style="display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--color-divider);border-radius:12px;padding:10px 12px">
-                <div style="font-size:12px;color:var(--color-neutral-800)"><b>{{ q.ref }}</b> · {{ q.status }} · {{ q.date }}</div>
-                <div style="display:grid;grid-template-columns:minmax(0,1fr) 34px 64px 72px;gap:2px 8px;font-size:12px">
-                  <b>Item</b><b>Qty</b><b>Our est</b><b>Their price</b>
-                  <sc-for list="{{ q.items }}" as="i"><span>{{ i.i }}</span><span>{{ i.q }}</span><span>{{ i.est }}</span><span style="color:{{ i.pC }}">{{ i.p }}</span></sc-for>
-                </div>
-                <div style="font-size:12px;border-top:1px solid var(--color-divider);padding-top:4px">Delivery {{ q.del }} · Their total <b>{{ q.tot }}</b> · Our estimate {{ q.est }}</div>
+            <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--color-accent-700)">QUOTES FOR JOBS · {{ PP.sel.sqN }}</span>
+            <sc-for list="{{ PP.sel.sq }}" as="q" hint-placeholder-count="2">
+              <div onClick="{{ q.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;border:1.5px solid var(--color-divider);border-radius:12px;padding:10px 12px;cursor:{{ q.cur }}" style-hover="background:var(--color-accent-100)">
+                <span style="font-size:14px;font-weight:600;min-width:0">{{ q.jobL }}</span>
+                <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:{{ q.stC }};background:{{ q.stBg }}">{{ q.st }}</span>
+                <span style="font-size:12px;color:var(--color-neutral-700)">{{ q.ref }} · {{ q.dateL }}</span>
+                <span style="font-size:13px;text-align:right"><b style="color:{{ q.totC }}">{{ q.totL }}</b> <span style="color:var(--color-neutral-600)">{{ q.estL }}</span></span>
               </div>
             </sc-for>
           </div></sc-if>
@@ -835,6 +845,19 @@ const CON_TH={Client:{label:'CLIENT',icon:'🏠',band:'#e36a0c',fg:'#fff',btn:'#
 const conTh=t=>CON_TH[t]||{label:'CONTACT',icon:'👤',band:'#6b594c',fg:'#fff',btn:'#fff',btnFg:'#4a3c32',soft:'#f0e7de'};
 const telOf=p=>{const d=String(p||'').replace(/\D/g,'');return d?'tel:+'+(d.startsWith('0')?'44'+d.slice(1):d):'';};
 const OWN_PH='07867745452';
+// Supplier quotes (```json blocks on the supplier's TTS CONTACTS page) -> one row each, matched to a job by postcode in the ref.
+const sqDays=iso=>{const a=Date.parse(iso),b=Date.parse(TODAY);return isNaN(a)||isNaN(b)?0:Math.round((b-a)/864e5);};
+const sqJob=(q,all,rel)=>{const r=String(q.ref||'').toUpperCase().replace(/\s/g,''),jobs=all.filter(j=>j.nid);
+  const hit=jobs.find(j=>{const pc=String(j.pc||'').toUpperCase().replace(/\s/g,'');const dist=String(j.pc||'').toUpperCase().trim().split(/\s+/)[0];return (pc.length>4&&r.includes(pc))||(dist&&new RegExp('-'+dist+'(-|$|V)').test(r));});
+  return hit||(!/^TTS-\d{4}-/.test(r)&&rel.length===1?rel[0]:null);};
+const sqRows=(u,allJobs)=>{const rel=allJobs.filter(j=>j.nid&&(u.jn||[]).includes(j.nid));
+  return (u.sq||[]).filter(q=>!/supersed/i.test(String(q.ref||'')+' '+String(q.status||''))).map(q=>{let e=0,ep=0,t=0,np=0;(q.items||[]).forEach(i=>{e+=(i.q||0)*(i.est||0);if(i.p!=null){t+=(i.q||0)*i.p;ep+=(i.q||0)*(i.est||0);np++;}});if(q.del!=null&&np)t+=Number(q.del)||0;
+    const st0=String(q.status||'').toLowerCase(),ordered=/order|collect|deliver|paid/.test(st0),got=np>0||/quot|receiv/.test(st0),days=sqDays(q.date),chase=!ordered&&!got&&days>=2;
+    const st=ordered?'ordered':chase?'chase':got?'received':'requested',stC={ordered:'#137a3a',received:'#1a5fb4',chase:'#c23a0c',requested:'#857365'}[st],stBg={ordered:'#ddf7e6',received:'#e3f0ff',chase:'#ffe1d6',requested:'#f0e7de'}[st];
+    const j=sqJob(q,allJobs,rel),cheap=np&&t<=ep;
+    return {date:q.date||'',ref:String(q.ref||'').replace(/\s*\(.*\)$/,''),j,jobL:j?((j.full||j.name||'').split(' ')[0]+' · '+(j.job||'')):'Job not matched',st,stC,stBg,
+      totL:np?'£'+t.toFixed(0)+(np<(q.items||[]).length?' ('+((q.items||[]).length-np)+' not priced)':''):'no prices yet',estL:e?'est £'+e.toFixed(0):'',totC:!np?'var(--color-neutral-600)':cheap?'#137a3a':'#c23a0c',
+      dateL:(st==='chase'?'asked '+days+' days ago':q.date?d2(q.date):'')};});};
 const SV_N='Notion',SV_G='Gmail',SV_C='Google Calendar';
 const N2A={Completed:'Done',Invoiced:'Done',Paid:'Done'};
 const N_CATS=['Handyman','Carpentry','Electrical','Plumbing','Multi-skill','Removals & delivery'];
@@ -1078,7 +1101,7 @@ class Component extends DCLogic {
 
   async conSave(c,f){const tr=v=>String(v||'').trim();
     if(String(f.phone||'').replace(/\D/g,'').replace(/^44/,'0')===OWN_PH){this.lvNote("That's your own number. Not saved on a contact.",true);return;}
-    const map={name:['Name',0],phone:['Phone',1],email:['Email',1],pc:['Postcode',0],addr:['Address',0],web:['Website',1],supplies:['Supplies / services',0],trade:['Trade account',0],nact:['Next Action',0],notes:['Notes',0],ctype:['Contact type',1]};
+    const map={name:['Name',0],phone:['Phone',1],email:['Email',1],pc:['Postcode',0],addr:['Address',0],web:['Website',1],supplies:['Supplies / services',0],trade:['Trade account',1],nact:['Next Action',0],notes:['Notes',0],ctype:['Contact type',1]};
     const props={},patch={};Object.keys(map).forEach(k=>{const v=tr(f[k]);if(v===tr(c[k]))return;if(k==='name'&&!v)return;const [n,nul]=map[k];props[n]=v||(nul?null:'');patch[k]=v;});
     if(!Object.keys(props).length){this.setState({pEd:null});return;}
     this.setState({pBusy:true});
@@ -1518,7 +1541,7 @@ class Component extends DCLogic {
         const acts=[psel.ph&&{icon:'💬',label:'WhatsApp',href:'https://wa.me/'+intl(psel.ph),tgt:'_blank',bg:'#ddf7e6'},psel.em&&{icon:'✉️',label:'Email',href:'mailto:'+psel.em,tgt:'_self',bg:'#ffefd1'},
           where&&{icon:'🗺️',label:'Directions',href:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(where),tgt:'_blank',bg:'#e3f0ff'},web&&{icon:'🌐',label:'Website',href:web,tgt:'_blank',bg:'#f3e8ff'}].filter(Boolean);
         const facts=(c?[[sup?'Branch':'Address',c.addr||psel.pcs],[sup||cli?'':'Services',sup||cli?'':c.supplies],['Trade account',c.trade],['Email',psel.em],...(cli?[['Client type',c.cltype]]:[]),['Next action',c.nact],['Notes',c.notes]]:[['Postcode',psel.pcs],['Email',psel.em],['Prefers',psel.pref]]).filter(x=>x[1]).map(([k,v])=>({k,v}));
-        const sq=(()=>{const u=c&&sup&&(s.sups||[]).find(x=>x.nid===psel.k);return u?supVals([u]).list[0].qs:[];})();
+        const sq=(()=>{const u=c&&sup&&(s.sups||[]).find(x=>x.nid===psel.k);return u?sqRows(u,s.jobs).map(r=>({...r,cur:r.j?'pointer':'default',open:()=>{if(r.j){set({sel:r.j.id,view:'jobs',q:'',filt:'All',pTab:'job'});window.scrollTo(0,0);}}})):[];})();
         const f=ed?s.pEd.f:{},fld=(k,label,im,ph)=>({k,label,val:f[k]||'',im:im||'text',ph:ph||'',onC:e=>{const v=e.target.value;this.setState(st=>({pEd:{...st.pEd,f:{...st.pEd.f,[k]:v}}}));}});
         return {th:t,name:psel.name,ph:psel.ph,hasPh:!!psel.ph,noPh:!psel.ph,noPhT:c?' · tap Edit to add one':'',telU:telOf(psel.ph),
           subL:sup?(c.supplies||''):[psel.type,c&&c.cltype,psel.won?psel.won+' won':''].filter(Boolean).join(' · '),
@@ -1528,8 +1551,9 @@ class Component extends DCLogic {
           canEdit:!!c,ed,view:!ed,editL:ed?'Close':'✏️ Edit',saveL:s.pBusy?'Saving…':'Save',
           onEdit:()=>set(ed?{pEd:null}:{pEd:{nid:c.nid,f:{name:c.name,phone:c.phone,email:c.email,pc:c.pc,addr:c.addr,web:c.web,supplies:c.supplies,trade:c.trade,nact:c.nact,notes:c.notes,ctype:c.ctype}}}),
           onCancel:()=>set({pEd:null}),onSave:()=>{if(!s.pBusy)this.conSave(c,s.pEd.f);},
+          edTrade:ed&&f.ctype!=='Client'?['Applied','Active','None'].map(x=>{const on=f.trade===x;return {label:x,bg:on?'var(--color-accent)':'#fff',fg:on?'#fff':'var(--color-text)',bd:on?'var(--color-accent)':'var(--color-divider)',onClick:()=>this.setState(st=>({pEd:{...st.pEd,f:{...st.pEd.f,trade:on?'':x}}}))};}):[],hasTrade:ed&&f.ctype!=='Client',
           edTypes:ed?CON_TYPES.map(x=>{const on=f.ctype===x;return {label:x,bg:on?'var(--color-accent)':'#fff',fg:on?'#fff':'var(--color-text)',bd:on?'var(--color-accent)':'var(--color-divider)',onClick:()=>this.setState(st=>({pEd:{...st.pEd,f:{...st.pEd.f,ctype:x}}}))};}):[],
-          edF:ed?[fld('name','Name'),fld('phone','Phone','tel','07…'),fld('email','Email','email'),fld('pc','Postcode'),fld('addr',sup?'Branch address':'Address'),...(f.ctype==='Client'?[]:[fld('supplies','Supplies / services'),fld('trade','Trade account','text','Account no · payment terms'),fld('web','Website','url')]),fld('nact','Next action'),fld('notes','Notes','text',sup?'Opening hours, who to ask for…':'')]:[],
+          edF:ed?[fld('name','Name'),fld('phone','Phone','tel','07…'),fld('email','Email','email'),fld('pc','Postcode'),fld('addr',sup?'Branch address':'Address'),...(f.ctype==='Client'?[]:[fld('supplies','Supplies / services'),fld('web','Website','url')]),fld('nact','Next action'),fld('notes','Notes','text',sup?'Opening hours, who to ask for…':'')]:[],
           jobs:psel.js.map(j=>({job:j.job,pc:j.pc||'',src:j.src,recvL:j.recv?d2(j.recv):'n/a',st:j.st,stC:ST_C[j.st]||'#80868b',open:()=>{set({sel:j.id,view:'jobs',q:'',filt:'All'});window.scrollTo(0,0);}}))};})():{jobs:[]}};
     const STG=['Lead','Quoted','Booked','In Progress','Done','Lost'],bq=(s.bq||'').trim().toLowerCase(),bqc=bq.replace(/\s/g,'');
     const move=(id,to)=>{const j0=s.jobs.find(x=>x.id===id);if(!j0||j0.st===to)return;this.setState(st=>({jobs:st.jobs.map(x=>x.id===id?{...x,st:to,...(to==='Done'&&!x.done?{done:TODAY}:{}),log:[...x.log,{d:TODAY,t:'Moved '+x.st+' → '+to+' on the pipeline'}]}:x),dragId:null,dragOver:null}));};
@@ -1546,6 +1570,9 @@ class Component extends DCLogic {
       INS:(()=>{const ua=navigator.userAgent||'',sa=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mac=/Macintosh/.test(ua)&&!ios,saf=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|Android/.test(ua);
         const how=ios?'1. Open this page in Safari.\n2. Tap the Share button (square with an arrow).\n3. Tap "Add to Home Screen", then "Add".':mac&&saf?'In the Safari menu bar: File → Add to Dock.':/Android/.test(ua)?'1. Tap ⋮ (top right of Chrome).\n2. Tap "Add to Home screen" or "Install app".\n3. Tap "Install".':'Click the install icon at the right end of the address bar, or open the browser menu and choose "Install TTS App".';
         return {show:!sa&&!s.insDone,go:()=>{if(this._bip){const e=this._bip;e.prompt();e.userChoice.then(r=>{if(r&&r.outcome==='accepted')this.setState({insDone:true});}).catch(()=>{});this._bip=null;this.setState({insCan:false});}else this.setState({insTip:how});},tip:s.insTip||'',close:()=>this.setState({insTip:''})};})(),
+      JS:(()=>{const L=(s.sups||[]).map(u=>({u,rs:sqRows(u,s.jobs).filter(r=>r.j&&r.j.id===J.id)})).filter(x=>x.rs.length||(J.nid&&(x.u.jn||[]).includes(J.nid))).map(({u,rs})=>{const r=rs.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+          return {name:u.name,hasPh:!!u.phone,noPh:!u.phone,telU:telOf(u.phone),st:r?r.st:'no quote',stC:r?r.stC:'#857365',stBg:r?r.stBg:'#f0e7de',totL:r?r.totL:(u.sq==null?'loading…':'no quote on file'),totC:r?r.totC:'var(--color-neutral-600)',estL:r?r.estL:'',
+            open:()=>{set({view:'people',pType:'All',pq:'',pSelK:u.nid,pEd:null});window.scrollTo(0,0);}};});return {has:L.length>0,n:L.length,list:L};})(),
       MS:(()=>{const m=s.mTab==='thread'?'thread':'draft';return {draftOn:m==='draft',threadOn:m==='thread',tabs:[['draft','Draft'],['thread','Thread']].map(([k,l])=>{const on=m===k;return {label:l,fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none',onClick:()=>set({mTab:k})};})};})(),
       C,DR,F,P2,CV,LF,T,CJ:(()=>{const k=j=>String(j.full||j.name||'').trim().split(/\s+/)[0].toLowerCase()+'|'+String(j.pc||'').replace(/\s/g,'').toUpperCase();const kk=k(J);const items=s.jobs.filter(j=>j.id!==J.id&&k(j)===kk&&kk.length>3).map(j=>({label:j.job||'Job',st:j.st,open:()=>this.setState({sel:j.id,view:'jobs'})}));return {has:items.length>0,items,first:String(J.full||J.name||'').split(' ')[0]};})(),QL:this.qlVals(J),JD:this.jdVals(J),WA:this.waVals(J),QV:this.qvVals(J),MK:mkVals(),SUP:supVals(s.sups),LV:(()=>{const v=s.lv||{st:'wait'};return {label:v.busy?'Syncing…':v.st==='ok'?'Notion ✓ '+(v.at||''):v.st==='err'?'Notion ⚠ retry':v.st==='off'?'Sample data':'Connecting…',tip:v.msg||'',c:v.st==='err'?'#c5221f':v.st==='ok'?'#188038':'var(--color-text)',sync:()=>{if(MCP){this.setState(st=>({jobs:st.jobs.map(j=>j.nfail?{...j,nfail:false}:j)}));this.liveLoad();}else this.lvNote(v.msg||'Not connected',true);},note:!!s.lvN,noteT:(s.lvN||{}).t||'',noteBg:(s.lvN||{}).err?'#c5221f':'#202124'};})()};}
   renderVals(){
