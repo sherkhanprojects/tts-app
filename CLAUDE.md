@@ -26,7 +26,7 @@ Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a tim
 - Keep changes small. Test logic with node before pushing.
 
 ## Messages tab
-- Job title shows on the Job tab only. Messages and Quote tabs show a pinned "<First name>'s messages / quote" line instead.
+- Job title shows on the Job tab only.
 - Grey line top right: "Synced HH:MM · Tu 9 Dec" (tap to reload). Errors show in red: "Couldn't load from Notion: <reason>". If drafts are missing, read that line first.
 - Two sub-tabs: **Draft** (first) and **Thread**.
 - Draft tab has ONE box. If there is a draft (#TTS-DRAFT in Notion, or the standard intro for a new lead), it shows in the box and can be edited. "Open in WhatsApp" adds the (edited) text to the thread (#TTS-WA) and relabels #TTS-DRAFT -> #TTS-SENT <time>; the box then empties. Nothing is ever sent automatically.
