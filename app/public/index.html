@@ -535,6 +535,34 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
           <sc-if value="{{ PP.sel.noPh }}"><div style="font-size:13px;color:var(--color-neutral-700);background:var(--color-neutral-100);border-radius:12px;padding:10px 12px">No phone number on file{{ PP.sel.noPhT }}</div></sc-if>
           <sc-if value="{{ PP.sel.hasActs }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px"><sc-for list="{{ PP.sel.acts }}" as="x" hint-placeholder-count="4"><a href="{{ x.href }}" target="{{ x.tgt }}" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:{{ x.bg }};color:#2b1f17;text-decoration:none;font-size:13px;font-weight:600"><span style="font-size:20px">{{ x.icon }}</span>{{ x.label }}</a></sc-for></div></sc-if>
           <sc-if value="{{ PP.sel.hasFacts }}"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:7px 12px;font-size:14px;background:var(--color-bg);border-radius:12px;padding:12px 14px"><sc-for list="{{ PP.sel.facts }}" as="f" hint-placeholder-count="4"><span style="font-size:12px;color:var(--color-neutral-700)">{{ f.k }}</span><span style="overflow-wrap:anywhere;white-space:pre-line">{{ f.v }}</span></sc-for></div></sc-if>
+          <sc-if value="{{ PP.sel.waOn }}"><div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--color-accent-700)">💬 WHATSAPP</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--color-divider)"><sc-for list="{{ PP.sel.CW.tabs }}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{ t.onClick }}" style="font:inherit;font-size:13px;font-weight:{{ t.fw }};padding:9px 8px;border:0;border-radius:0;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};box-shadow:{{ t.bar }}">{{ t.label }}</button></sc-for></div>
+            <sc-if value="{{ PP.sel.CW.loading }}"><span style="font-size:12px;color:var(--color-neutral-600)">Loading their messages…</span></sc-if>
+            <sc-if value="{{ PP.sel.CW.draftOn }}">
+              <sc-if value="{{ PP.sel.CW.hasDr }}"><div style="display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--color-accent);border-radius:12px;padding:10px">
+                <span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--color-accent-800)">DRAFT READY</span>
+                <textarea class="input" value="{{ PP.sel.CW.dr }}" onChange="{{ PP.sel.CW.onDr }}" onPaste="{{ PP.sel.CW.drPaste }}" rows="6" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;resize:vertical;line-height:1.45"></textarea>
+                <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ PP.sel.CW.send }}" style="flex:1;font-size:14px;padding:10px">Open in WhatsApp</button><button class="btn btn-secondary" onClick="{{ PP.sel.CW.copy }}" style="font-size:13px">{{ PP.sel.CW.copyL }}</button></div>
+                <button class="btn btn-ghost" onClick="{{ PP.sel.CW.done }}" style="align-self:flex-start;padding-left:0;font-size:12px">Already sent it? Move to thread</button>
+              </div></sc-if>
+              <sc-if value="{{ PP.sel.CW.noDr }}"><div style="display:flex;flex-direction:column;gap:8px;border:1.5px dashed var(--color-divider);border-radius:12px;padding:10px">
+                <span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--color-neutral-700)">NO DRAFT · PASTE FROM WHATSAPP</span>
+                <textarea class="input" value="{{ PP.sel.CW.paste }}" onChange="{{ PP.sel.CW.onPaste }}" onPaste="{{ PP.sel.CW.pasteIn }}" placeholder="Copy their messages in WhatsApp and paste here. They go straight into the thread." rows="4" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;resize:vertical"></textarea>
+                <sc-if value="{{ PP.sel.CW.hasPaste }}"><button class="btn btn-primary" onClick="{{ PP.sel.CW.addNow }}" style="font-size:14px;padding:9px">Add to thread</button></sc-if>
+              </div></sc-if>
+              <sc-if value="{{ PP.sel.CW.st }}"><span style="font-size:12px;color:var(--color-neutral-700)">{{ PP.sel.CW.st }}</span></sc-if>
+            </sc-if>
+            <sc-if value="{{ PP.sel.CW.threadOn }}"><div style="border:1px solid var(--color-divider);border-radius:12px;background:#efeae2;height:min(420px,60vh);overflow-y:auto;display:flex;flex-direction:column-reverse">
+              <div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px">
+                <sc-if value="{{ PP.sel.CW.none }}"><span style="align-self:center;font-size:12px;color:#54656f;background:#fff;padding:6px 10px;border-radius:6px">No messages yet. Paste them in the Draft tab.</span></sc-if>
+                <sc-for list="{{ PP.sel.CW.days }}" as="g" hint-placeholder-count="1">
+                  <span style="align-self:center;font-size:11px;color:#54656f;background:#fff;padding:3px 10px;border-radius:6px;margin:6px 0">{{ g.d }}</span>
+                  <sc-for list="{{ g.msgs }}" as="m" hint-placeholder-count="2"><div style="align-self:{{ m.al }};max-width:78%;background:{{ m.bg }};border-radius:{{ m.br }};padding:6px 9px 4px;box-shadow:0 1px 0.5px rgba(0,0,0,.13);display:flex;flex-direction:column;color:#111b21"><span style="font-size:13px;white-space:pre-wrap;text-wrap:pretty">{{ m.txt }}</span><span style="align-self:flex-end;font-size:10px;color:#667781">{{ m.time }}</span></div></sc-for>
+                </sc-for>
+              </div>
+            </div></sc-if>
+          </div></sc-if>
           <sc-if value="{{ PP.sel.hasStats }}"><div style="font-size:13px;color:var(--color-neutral-800)">{{ PP.sel.statL }}</div></sc-if>
           <sc-if value="{{ PP.sel.hasSq }}"><div style="display:flex;flex-direction:column;gap:8px">
             <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--color-accent-700)">QUOTES FOR JOBS · {{ PP.sel.sqN }}</span>
@@ -1100,6 +1128,16 @@ class Component extends DCLogic {
     this._live=setTimeout(()=>{if(this.state.finds.some(f=>f.id===LIVE_FIND.id))return;this.setState(st=>({finds:[{...LIVE_FIND},...st.finds],toast:st.alerts==='Live'?LIVE_FIND.id:null}));},12000);}
   componentWillUnmount(){clearInterval(this._t);clearTimeout(this._live);if(this.map)this.map.remove();if(this.cmap)this.cmap.remove();}
 
+  // Supplier WhatsApp: same #TTS-WA / #TTS-DRAFT blocks as job pages, kept on the supplier's TTS CONTACTS page.
+  async conWaSave(nid,add,sentHead){const u=(this.state.sups||[]).find(x=>x.nid===nid);if(!u)return;if(u.wa==null){this.setState({cSt:'Still loading their messages. Try again in a moment.'});return;}
+    const old=u.wa||[],msgs=waMerge(old,add),n=msgs.length-old.length;if(!n&&!sentHead){this.setState({cSt:'Nothing new: already in the thread.',cPaste:''});return;}
+    const now=new Date(),pd=x=>String(x).padStart(2,'0'),stamp=pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear()+' '+now.toTimeString().slice(0,5),body=waBody(msgs,stamp);
+    this.setState({cSt:'Saving…'});
+    try{const ups=[];if(u.waRaw)ups.push({old_str:u.waRaw,new_str:body});if(sentHead)ups.push({old_str:sentHead,new_str:sentHead.replace(/^#TTS-DRAFT/,'#TTS-SENT '+stamp+' ·')});
+      if(ups.length)await mcpCall(SV_N,'notion-update-page',{page_id:nid,command:'update_content',content_updates:ups,allow_async:false});
+      if(!u.waRaw)await mcpCall(SV_N,'notion-update-page',{page_id:nid,command:'insert_content',position:{type:'end'},content:'### 💬 WhatsApp thread\n```plain text\n'+body+'\n```',allow_async:false});
+      this.setState(st=>({sups:(st.sups||[]).map(y=>y.nid===nid?{...y,wa:msgs,waRaw:body,...(sentHead?{draft:'',drHead:''}:{})}:y),cPaste:'',cSt:(n?'Added '+n+' new. ':'')+'Saved to Notion · '+stamp}));}
+    catch(e){this.setState({cSt:'Not saved: '+errMsg(e,SV_N)});}}
   async conSave(c,f){const tr=v=>String(v||'').trim();
     if(String(f.phone||'').replace(/\D/g,'').replace(/^44/,'0')===OWN_PH){this.lvNote("That's your own number. Not saved on a contact.",true);return;}
     const map={name:['Name',0],phone:['Phone',1],email:['Email',1],pc:['Postcode',0],addr:['Address',0],web:['Website',1],supplies:['Supplies / services',0],trade:['Trade account',1],nact:['Next Action',0],notes:['Notes',0],ctype:['Contact type',1]};
@@ -1116,7 +1154,7 @@ class Component extends DCLogic {
       document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(this._lvAt||0)>300000)this.liveLoad();});});}
   async conList(){let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={data_source_id:CDS_ID,page_size:100};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
     return rows.map(rowToCon).filter(x=>x.nid);}
-  async supLoad(){const L=this.state.sups||[];for(const x of L){try{const p=await mcpCall(SV_N,'notion-fetch',{id:x.nid});const t=typeof p==='string'?p:(p&&p.text)||'';const sq=[];(t.match(/```json\s*([\s\S]*?)```/g)||[]).forEach(b=>{try{const o=JSON.parse(b.replace(/```json|```/g,'').replace(/\\([_*\[\]])/g,'$1'));if(o&&o.sup&&Array.isArray(o.items))sq.push(o);}catch(e){}});this.setState(st=>({sups:(st.sups||[]).map(y=>y.nid===x.nid?{...y,sq}:y)}));}catch(e){}}}
+  async supLoad(){const L=this.state.sups||[];for(const x of L){try{const p=await mcpCall(SV_N,'notion-fetch',{id:x.nid});const t=typeof p==='string'?p:(p&&p.text)||'';const sq=[];(t.match(/```json\s*([\s\S]*?)```/g)||[]).forEach(b=>{try{const o=JSON.parse(b.replace(/```json|```/g,'').replace(/\\([_*\[\]])/g,'$1'));if(o&&o.sup&&Array.isArray(o.items))sq.push(o);}catch(e){}});const waRaw=waFind(t),draft=drFind(t),drHead=(String(t).match(/```[^\n]*\n(#TTS-DRAFT[^\n]*)\n/)||[])[1]||'';this.setState(st=>({sups:(st.sups||[]).map(y=>y.nid===x.nid?{...y,sq,waRaw:waRaw||'',wa:waRaw?waParse(waRaw):[],draft,drHead}:y)}));}catch(e){}}}
   async liveLoad(){if(this._lvBusy)return;this._lvBusy=true;this.setState(st=>({lv:{...(st.lv||{}),busy:true}}));
     try{let rows=[],cur=null;for(let pg=0;pg<5;pg++){const d={mode:'view',view_url:NVIEW,page_size:100};if(cur)d.start_cursor=cur;const p=await mcpCall(SV_N,'notion-query-data-sources',{data:d});const r=p&&p.results;if(!Array.isArray(r))throw {code:'tool_error',message:'Notion sent an unexpected reply'};rows=rows.concat(r);if(!p.has_more||!p.next_cursor)break;cur=p.next_cursor;}
       const all=rows.map(rowToJob).filter(j=>j.nid);const nj=all.filter(j=>j.ctype!=='Supplier');let cons=null,sups=null;try{cons=await this.conList();sups=cons.filter(x=>x.ctype==='Supplier');}catch(e){this.lvNote('Suppliers not loaded. '+errMsg(e,SV_N),true);}let retry=[];
@@ -1125,7 +1163,7 @@ class Component extends DCLogic {
           return o?{...o,...j,qs:o.qs?qsOf(o):o.qs,id:o.id,phone:j.phone||o.phone,email:j.email||o.email,booked:j.jd?(o.jd===j.jd&&o.booked?o.booked:d2(j.jd)):o.booked}:{...j,q:null,ac:{},log:[{d:j.recv||TODAY,t:'Lead received ('+j.src+')'}],booked:j.jd?d2(j.jd):null};});
         const local=st.jobs.filter(j=>!j.nid&&typeof j.id==='number'&&j.id>=100).map(j=>({...j,nfail:false}));retry=local.filter(j=>!j.ncreating).map(j=>j.id);
         const jobs=[...merged,...local];const sel=jobs.some(j=>j.id===st.sel)?st.sel:(jobs.find(j=>j.st!=='Lost')||jobs[0]||{}).id;
-        return {jobs,sel,contacts:cons||st.contacts,sups:sups?sups.map(x=>({...x,sq:((st.sups||[]).find(o=>o.nid===x.nid)||{}).sq||null})):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);this.calLoad();});
+        return {jobs,sel,contacts:cons||st.contacts,sups:sups?sups.map(x=>{const o=(st.sups||[]).find(o=>o.nid===x.nid)||{};return {...x,sq:o.sq||null,wa:o.wa,waRaw:o.waRaw,draft:o.draft,drHead:o.drHead};}):st.sups,lv:{st:'ok',msg:'TTS App live: reading and saving to Notion TTS JOBS',at:new Date().toTimeString().slice(0,5),busy:false}};},()=>{this._live=true;retry.forEach(id=>this.liveCreate(id));this.supLoad();this.detLoad(this.state.sel);this.calLoad();});
       this._lvAt=Date.now();
     }catch(e){const m=errMsg(e,SV_N);this.setState(st=>({lv:{st:'err',msg:m,at:st.lv&&st.lv.at,busy:false}}));this.lvNote(m,true);}
     finally{this._lvBusy=false;}}
@@ -1536,7 +1574,7 @@ class Component extends DCLogic {
       types:['All',...CON_TYPES].map(t=>({label:t==='Letting agent / B2B'?'Letting / B2B':t,n:t==='All'?ppl.length:ppl.filter(p=>p.type===t).length,...(pT===t?ON:OFF),onClick:()=>set({pType:t,pSelK:null})})),empty:!pf.length,has:!!psel,
       list:pf.map(p=>{const t=conTh(p.type);return {name:p.name,sub:(p.c&&p.type==='Supplier'&&p.c.supplies)||[p.ph,p.pcs].filter(Boolean).join(' · ')||p.em||'No phone or email on file',pcs:p.pcs,
         icon:t.icon,avBg:t.soft,hasPh:!!p.ph,telU:telOf(p.ph),stop:e=>e.stopPropagation(),
-        bg:psel&&p.k===psel.k?'var(--color-accent-100)':'transparent',bar:psel&&p.k===psel.k?'inset 4px 0 0 var(--color-accent)':'none',onClick:()=>{set({pSelK:p.k,pEd:null});if(window.innerWidth<700)setTimeout(()=>{const el=document.querySelector('.pcard');el&&el.scrollIntoView({behavior:'smooth',block:'start'});},60);}};}),
+        bg:psel&&p.k===psel.k?'var(--color-accent-100)':'transparent',bar:psel&&p.k===psel.k?'inset 4px 0 0 var(--color-accent)':'none',onClick:()=>{set({pSelK:p.k,pEd:null,cSt:'',cPaste:''});if(window.innerWidth<700)setTimeout(()=>{const el=document.querySelector('.pcard');el&&el.scrollIntoView({behavior:'smooth',block:'start'});},60);}};}),
       sel:psel?(()=>{const c=psel.c,t=conTh(psel.type),ed=!!(c&&s.pEd&&s.pEd.nid===c.nid),sup=psel.type==='Supplier',cli=!c||psel.type==='Client';
         const where=c?(c.addr||psel.pcs):psel.pcs,web=c&&c.web?(/^https?:/i.test(c.web)?c.web:'https://'+c.web):'';
         const acts=[psel.ph&&{icon:'💬',label:'WhatsApp',href:'https://wa.me/'+intl(psel.ph),tgt:'_blank',bg:'#ddf7e6'},psel.em&&{icon:'✉️',label:'Email',href:'mailto:'+psel.em,tgt:'_self',bg:'#ffefd1'},
@@ -1544,7 +1582,18 @@ class Component extends DCLogic {
         const facts=(c?[[sup?'Branch':'Address',c.addr||psel.pcs],[sup||cli?'':'Services',sup||cli?'':c.supplies],['Trade account',c.trade],['Email',psel.em],...(cli?[['Client type',c.cltype]]:[]),['Next action',c.nact],['Notes',c.notes]]:[['Postcode',psel.pcs],['Email',psel.em],['Prefers',psel.pref]]).filter(x=>x[1]).map(([k,v])=>({k,v}));
         const sq=(()=>{const u=c&&sup&&(s.sups||[]).find(x=>x.nid===psel.k);return u?sqRows(u,s.jobs).map(r=>({...r,cur:r.j?'pointer':'default',open:()=>{if(r.j){set({sel:r.j.id,view:'jobs',q:'',filt:'All',pTab:'job'});window.scrollTo(0,0);}}})):[];})();
         const f=ed?s.pEd.f:{},fld=(k,label,im,ph)=>({k,label,val:f[k]||'',im:im||'text',ph:ph||'',onC:e=>{const v=e.target.value;this.setState(st=>({pEd:{...st.pEd,f:{...st.pEd.f,[k]:v}}}));}});
-        return {th:t,name:psel.name,ph:psel.ph,hasPh:!!psel.ph,noPh:!psel.ph,noPhT:c?' · tap Edit to add one':'',telU:telOf(psel.ph),
+        const wu=sup&&(s.sups||[]).find(x=>x.nid===psel.k),waOn=!!(wu&&isMobile(psel.ph)),ct=s.cTab==='thread'?'thread':'draft';
+        const CW=(()=>{if(!waOn)return {};const msgs=wu.wa||[],days=[];msgs.forEach(o=>{const d=o.ts.slice(0,10);let g=days[days.length-1];if(!g||g.k!==d){g={k:d,d:dLong(d),msgs:[]};days.push(g);}g.msgs.push({txt:o.txt.replace(/\n\s*\n+/g,'\n'),time:o.ts.slice(11,16),al:o.me?'flex-end':'flex-start',bg:o.me?'#d9fdd3':'#ffffff',br:o.me?'8px 0 8px 8px':'0 8px 8px 8px'});});
+          const d0=(wu.draft||'').trim(),sig=d0.slice(0,80),de=(s.cDrEd||{})[wu.nid],dr=de&&de.sig===sig?de.t:d0,now=()=>{const t=new Date(),pd=x=>String(x).padStart(2,'0');return t.getFullYear()+'-'+pd(t.getMonth()+1)+'-'+pd(t.getDate())+'T'+pd(t.getHours())+':'+pd(t.getMinutes());};
+          const add=raw=>{raw=String(raw||'').trim();if(!raw)return;let a=waParse(raw);if(!a.length)a=[{ts:now(),who:wu.name,txt:raw,me:false}];this.conWaSave(wu.nid,a);};
+          const out=()=>this.conWaSave(wu.nid,[{ts:now(),who:'Sher',txt:dr,me:true}],wu.drHead);
+          return {tabs:[['draft','Draft'],['thread','Thread']].map(([k,l])=>{const on=ct===k;return {label:l,fw:on?'600':'400',bg:on?'var(--color-accent-100)':'transparent',fg:on?'var(--color-accent-900)':'var(--color-neutral-700)',bar:on?'inset 0 -2px 0 var(--color-accent)':'none',onClick:()=>set({cTab:k})};}),
+            draftOn:ct==='draft',threadOn:ct==='thread',loading:wu.wa==null,hasDr:!!d0,noDr:!d0&&wu.wa!=null,dr,none:!msgs.length,days,n:msgs.length,st:s.cSt||'',
+            onDr:e=>{const v=e.target.value;this.setState(st=>({cDrEd:{...(st.cDrEd||{}),[wu.nid]:{sig,t:v}}}));},
+            drPaste:e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(!t||!waParse(t).length)return;e.preventDefault();add(t);},
+            send:()=>{window.open(waLink(psel.ph,dr),'_blank','noopener');out();},copy:()=>this.copy(dr,'cwa'),copyL:s.copied==='cwa'?'Copied':'Copy',done:out,
+            paste:s.cPaste||'',hasPaste:!!(s.cPaste||'').trim(),onPaste:e=>set({cPaste:e.target.value}),pasteIn:e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(!t||!t.trim())return;e.preventDefault();add(t);},addNow:()=>add(this.state.cPaste)};})();
+        return {waOn,CW,th:t,name:psel.name,ph:psel.ph,hasPh:!!psel.ph,noPh:!psel.ph,noPhT:c?' · tap Edit to add one':'',telU:telOf(psel.ph),
           subL:sup?(c.supplies||''):[psel.type,c&&c.cltype,psel.won?psel.won+' won':''].filter(Boolean).join(' · '),
           acts,hasActs:acts.length>0,facts,hasFacts:facts.length>0,sq,hasSq:sq.length>0,sqN:sq.length,
           hasStats:cli&&psel.js.length>0,statL:psel.js.length+(psel.js.length>1?' jobs':' job')+' · '+psel.open+' open · '+psel.won+' won'+(psel.wonV?' ('+g0(psel.wonV)+')':'')+(psel.srcs?' · from '+psel.srcs:''),
