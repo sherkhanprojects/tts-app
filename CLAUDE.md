@@ -26,7 +26,8 @@ Owner: Sher Khan. Dyslexic + ADHD: reply short, plain English, one step at a tim
 - Keep changes small. Test logic with node before pushing.
 
 ## Messages tab
-- The Drafts box shows for any job with a `#TTS-DRAFT` block in Notion (not only Leads).
-- The Messages tab shows "Loaded from Notion at HH:MM" or "Couldn't load: <reason>". If drafts are missing, read that line first.
-- One draft box under the thread. "Open in WhatsApp" adds the message to the thread (#TTS-WA) and relabels the Notion block #TTS-DRAFT -> #TTS-SENT <time>. Nothing is ever sent automatically.
-- Pasting copied WhatsApp messages into the box adds them to the thread straight away (duplicates skipped).
+- Job title shows on the Job tab only. Messages and Quote tabs show a pinned "<First name>'s messages / quote" line instead.
+- Grey line top right: "Synced HH:MM · Tu 9 Dec" (tap to reload). Errors show in red: "Couldn't load from Notion: <reason>". If drafts are missing, read that line first.
+- Two sub-tabs: **Draft** (first) and **Thread**.
+- Draft tab has ONE box. If there is a draft (#TTS-DRAFT in Notion, or the standard intro for a new lead), it shows in the box and can be edited. "Open in WhatsApp" adds the (edited) text to the thread (#TTS-WA) and relabels #TTS-DRAFT -> #TTS-SENT <time>; the box then empties. Nothing is ever sent automatically.
+- When there is no draft, the same box takes pasted WhatsApp messages; they go straight into the thread (duplicates skipped). Pasting WhatsApp-format lines into a draft box also goes to the thread and leaves the draft alone.
