@@ -220,8 +220,6 @@ body{margin:0;background:var(--color-bg)}a{color:var(--color-accent-700)}a:hover
             <span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--color-accent-800)">{{ DR.boxL }}</span>
             <textarea class="input" value="{{ DR.wa }}" onChange="{{ DR.onEdit }}" onPaste="{{ DR.pasteIn }}" rows="9" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;resize:vertical;line-height:1.45"></textarea>
             <div style="display:flex;gap:6px"><button class="btn btn-primary" onClick="{{ DR.send }}" style="flex:1;font-size:14px;padding:10px">{{ DR.sendL }}</button><button class="btn btn-secondary" onClick="{{ DR.copyWa }}" style="font-size:13px">{{ DR.copyWaL }}</button></div>
-            <sc-if value="{{ DR.mNo }}"><span style="font-size:12px;font-weight:600;color:var(--color-accent-800)">{{ DR.mNoL }}</span></sc-if><sc-if value="{{ DR.gmHas2 }}"><a class="btn btn-ghost" href="{{ DR.gmOpen2 }}" target="_blank" rel="noopener" style="align-self:flex-start;padding-left:0;font-size:12px">Open Gmail drafts</a></sc-if>
-            <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-ghost" onClick="{{ DR.done }}" style="padding-left:0;font-size:12px">Already sent it? Move to thread</button><button class="btn btn-ghost" onClick="{{ DR.swap }}" style="padding-left:0;font-size:12px">{{ DR.swapL }}</button></div>
           </div>
         </sc-if>
         <sc-if value="{{ DR.noShow }}">
