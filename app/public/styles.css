@@ -1,17 +1,17 @@
 /* Industry — design-system tokens and component classes. This file is the source of truth for the system's look; retune it here and see readme.md. */
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap');
 
 :root {
-  --color-bg: #fff9f2;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-text: #2b1f17;
-  --color-accent: #5980a6;
-  --color-accent-2: #728fab;
+  --color-accent: #B87333;
+  --color-accent-2: #1B2A41;
   --color-divider: color-mix(in srgb, #8a5a32 22%, transparent);
 
   /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
      same step of any role matches the others in visual value. */
-  --color-neutral-100: #faf5f0;
+  --color-neutral-100: #F7F1EA;
   --color-neutral-200: #f0e7de;
   --color-neutral-300: #e0d3c7;
   --color-neutral-400: #c4b3a4;
@@ -21,29 +21,29 @@
   --color-neutral-800: #4a3c32;
   --color-neutral-900: #2b1f17;
 
-  --color-accent-100: #eef6ff;
-  --color-accent-200: #d6ebff;
-  --color-accent-300: #b5d9fd;
-  --color-accent-400: #94bce3;
-  --color-accent-500: #749dc4;
-  --color-accent-600: #597ea3;
-  --color-accent-700: #416180;
-  --color-accent-800: #2c455d;
-  --color-accent-900: #1d2d3d;
+  --color-accent-100: #FBF6F0;
+  --color-accent-200: #F7F1EA;
+  --color-accent-300: #E8CDB0;
+  --color-accent-400: #D6A777;
+  --color-accent-500: #B87333;
+  --color-accent-600: #9E5F27;
+  --color-accent-700: #82491B;
+  --color-accent-800: #663713;
+  --color-accent-900: #4A2C18;
 
-  --color-accent-2-100: #eef6ff;
-  --color-accent-2-200: #d6ebff;
-  --color-accent-2-300: #bdd8f2;
-  --color-accent-2-400: #9ebbd8;
-  --color-accent-2-500: #7e9cb8;
-  --color-accent-2-600: #627d98;
-  --color-accent-2-700: #486077;
-  --color-accent-2-800: #314457;
-  --color-accent-2-900: #1f2d3a;
+  --color-accent-2-100: #EEF1F6;
+  --color-accent-2-200: #D8DEE8;
+  --color-accent-2-300: #B3BED0;
+  --color-accent-2-400: #8494AE;
+  --color-accent-2-500: #57698A;
+  --color-accent-2-600: #3A4C6A;
+  --color-accent-2-700: #283A55;
+  --color-accent-2-800: #1B2A41;
+  --color-accent-2-900: #111B2B;
 
-  --font-heading: "Barlow Condensed", system-ui, sans-serif;
-  --font-heading-weight: 600;
-  --font-body: "Barlow", system-ui, sans-serif;
+  --font-heading: "Anton", Impact, system-ui, sans-serif;
+  --font-heading-weight: 400;
+  --font-body: "Montserrat", system-ui, sans-serif;
 
   --space-1: 3.4px;
   --space-2: 6.8px;
@@ -58,17 +58,25 @@
 
   /* Elevation — derived from the ground: soft ink-tinted shadows on a
      light theme, a hairline edge + ambient darkness on a dark one. */
+  --color-danger: #E10600;
+  --color-walnut: #4A2C18;
+  --color-navy: #1B2A41;
+  --color-panel: #F7F1EA;
+
   --shadow-sm: 0 1px 2px color-mix(in srgb, #2b2b2d 14%, transparent);
   --shadow-md: 0 3px 10px color-mix(in srgb, #2b2b2d 16%, transparent);
   --shadow-lg: 0 12px 32px color-mix(in srgb, #2b2b2d 22%, transparent);
 }
 
 body {
+  font-synthesis: none;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
 }
-h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); color: var(--color-walnut); }
+/* Brand: Anton headings in Walnut (unless a parent sets its own colour) */
+[style*="font-family:var(--font-heading)"]:not([style*="color:"] *):not(.th *){color:var(--color-walnut)}
 
 .blueprint {
   position: relative;
